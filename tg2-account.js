@@ -33,6 +33,43 @@ function activateStorage(){
  const api={getItem:k=>allowed.includes(k)?state[k]??null:null,setItem:(k,v)=>update(k,v),removeItem:k=>update(k,null)};
  window.tg2Storage=new Proxy(api,{get(t,k){return Object.hasOwn(t,k)?t[k]:t.getItem(k)},set(t,k,v){t.setItem(k,v);return true}});
 }
+// Upgrade the existing material highlighter without changing the original word/ruby layout.
+function charMarkerSource(source){
+ const needle="const data=pageData();\n for(const el of box.querySelectorAll('[data-mark-id]'))mark(el,data[el.dataset.markId]);";
+ if(!source.includes(needle))return source;
+ const splitCode=`function splitMarkUnits(root){
+  const data=pageData();let migrated=false;
+  const seg=typeof Intl.Segmenter==='function'?new Intl.Segmenter(undefined,{granularity:'grapheme'}):null;
+  for(const token of [...root.querySelectorAll('[data-mark-id]')]){
+   const legacy=token.dataset.markId;
+   if(!legacy||legacy.includes(':c'))continue;
+   const old=data[legacy];let index=0;
+   // Do not split or color the furigana/translation above the text.
+   const walker=document.createTreeWalker(token,NodeFilter.SHOW_TEXT);
+   const nodes=[];let n;
+   while(n=walker.nextNode())if(!n.parentElement.closest('.hr,.am,rt,rp,svg,summary'))nodes.push(n);
+   for(const t of nodes){
+    const frag=document.createDocumentFragment();
+    const parts=seg?Array.from(seg.segment(t.nodeValue),x=>x.segment):Array.from(t.nodeValue);
+    for(const ch of parts){
+     if(!ch.trim()){frag.append(ch);continue;}
+     const span=document.createElement('span');span.className='tg2-mark-token tg2-mark-char';
+     const id=legacy+':c'+index++;span.dataset.markId=id;span.textContent=ch;
+     if(old&&Object.hasOwn(palette,old)&&!Object.hasOwn(data,id)){data[id]=old;migrated=true;}
+     frag.append(span);
+    }
+    t.replaceWith(frag);
+   }
+   if(index){
+    token.classList.remove('tg2-mark-token');delete token.dataset.markId;delete token.dataset.paint;
+    if(Object.hasOwn(data,legacy)){delete data[legacy];migrated=true;}
+   }
+  }
+  if(migrated)save();
+ }
+ `;
+ return source.replace('function setMode(next){',splitCode+'function setMode(next){').replace(needle,"splitMarkUnits(main);if(translation)splitMarkUnits(translation);\n "+needle);
+}
 async function initApp(){
  if(started)return;
  const response=await fetch('./TG2_Premium.html',{cache:'no-cache'});
@@ -46,7 +83,7 @@ async function initApp(){
  const originals=[...source.querySelectorAll('script')]; originals.forEach(x=>x.remove());
  source.querySelectorAll('style,link[rel=stylesheet],link[rel=preconnect]').forEach(x=>x.remove());
  for(const child of [...source.body.children])document.body.append(document.importNode(child,true));
- for(const old of originals){if(old.src)continue;const script=document.createElement('script');script.textContent=old.textContent.replace(/\blocalStorage\b/g,'tg2Storage');document.body.append(script);}
+ for(const old of originals){if(old.src)continue;const script=document.createElement('script');script.textContent=charMarkerSource(old.textContent.replace(/\blocalStorage\b/g,'tg2Storage'));document.body.append(script);}
  if(!document.querySelector('.wrap .layout')||!document.querySelector('#dash'))throw new Error('Materi gagal diinisialisasi');
  started=true;
 }
