@@ -75,7 +75,7 @@ function examBankSource(source){
   source=source.replace('/* ---------- Static text & language ---------- */','window.tg2NewExamBank({UJIAN,SOAL_BANK,TR,JV_BY_Q,VOCAB});\n/* ---------- Static text & language ---------- */');
   source=source.replace('const trFor=(p,it)=>{','const trFor=(p,it)=>{if(it.newTranslations){return it.newTranslations[LANG]||{};}');
   source=source.replace('const expl=(it,p)=>{','const expl=(it,p)=>{if(it.newBank){const d=tr(p,it.id);return EXPL===\'jv\'?it.e:EXPL===\'ja\'?d.ej:d.ei;}');
-  source=source.replace('Array.from({length:20},(_,k)=>k+1)','Array.from({length:41},(_,k)=>k+1)');
+  source=source.replace('Array.from({length:20},(_,k)=>k+1)','Array.from({length:51},(_,k)=>k+1)');
   source=source.replace('data-ujian="${n}">${T(\'ujianLabel\')(n)}','data-ujian="${n}">${T(\'ujianLabel\')(n)}${n>=21?(LANG===\'ja\'?\' · 新作\':LANG===\'jv\'?\' · Anyar\':\' · Baru\'):\'\'}');
   source=source.replace('const cnts = [20, 50, 100];','const cnts = [20, 50, 100, 9999];');
   source=source.replace("100 soal latihan per bab (referensi pola ujian OTAFF: 学科 + 実技/hitungan/tabel/kasus). Pilih jumlah soal sekali latihan:","Bank soal bab lama + soal baru orisinal. Pilih jumlah dan kelompok soal:");
@@ -90,10 +90,10 @@ function examBankSource(source){
   source=source.replace('${esc(q.q)}</strong>${trq(', '${q.rubyQ||esc(q.q)}</strong>${trq(');
   source=source.replace('${esc(t)}${isPicked','${q.rubyO?.[k]||esc(t)}${isPicked');
   source=source.replace('p>=70?', 'p>=80?').replace('<p class="prompt">Nilai: ${p}%</p>','<p class="prompt">Nilai: ${p}% · ${c>=40?(LANG===\'ja\'?\'合格\':LANG===\'jv\'?\'Lolos\':\'Lulus\'):(LANG===\'ja\'?\'不合格\':LANG===\'jv\'?\'Durung lolos\':\'Belum lulus\')} (40/50)</p>');
-  source=source.replace('Setiap ujian: 50 soal · waktu 70 menit · skor dihitung setelah dikumpulkan.', 'Setiap ujian: 50 soal · 70 menit · lulus latihan 40/50. Paket 21–41: latihan orisinal; teori diulang terjadwal dan soal praktik menggunakan variasi angka.');
+  source=source.replace('Setiap ujian: 50 soal · waktu 70 menit · skor dihitung setelah dikumpulkan.', 'Setiap ujian: 50 soal · 70 menit · lulus latihan 40/50. Paket 21–51: latihan orisinal; teori diulang terjadwal dan soal praktik menggunakan variasi angka.');
   source=source.replace("${esc(src||'Belum ditemukan')}", "${esc(q.newBank?'Latihan orisinal – tanpa nomor halaman spesifik':src||'Belum ditemukan')}");
  }
- return source.replaceAll('20 paket · 50','41 paket · 50');
+ return source.replaceAll('20 paket · 50','51 paket · 50');
 }
 async function initApp(){
  if(started)return;
@@ -121,13 +121,16 @@ function selectMode(m){
  document.getElementById('auth-signup').hidden=m!=='login';document.getElementById('auth-forgot').hidden=m!=='login';document.getElementById('auth-back').hidden=m==='login'||m==='recovery';
  setStatus('');
 }
+function finishBoot(){document.getElementById('tg2-boot').hidden=true;}
 function showGate(){
- document.documentElement.classList.remove('tg2-signed-in');authBox.hidden=false;userbar.hidden=true;
+ document.documentElement.classList.remove('tg2-signed-in');authBox.hidden=false;userbar.hidden=true;finishBoot();
 }
 async function enter(session){
  if(loading||started)return;
  if(!session?.user){showGate();return;}
- loading=true;setStatus('Memuat progres…');const verified=await client.auth.getUser();if(verified.error||!verified.data.user||verified.data.user.id!==session.user.id){loading=false;showGate();setStatus('Sesi tidak valid. Silakan masuk lagi.');return;}uid=session.user.id;state=readJSON(cacheKey());dirty=readJSON(dirtyKey());
+ loading=true;setStatus('Memuat progres…');let verified;
+ try{verified=await client.auth.getUser();}catch(_){loading=false;showGate();setStatus('Gagal memeriksa sesi. Coba lagi.');return;}
+ if(verified.error||!verified.data.user||verified.data.user.id!==session.user.id){loading=false;showGate();setStatus('Sesi tidak valid. Silakan masuk lagi.');return;}uid=session.user.id;state=readJSON(cacheKey());dirty=readJSON(dirtyKey());
  try{
   const {data,error}=await client.from('tg2_user_state').select('state_key,state_value').eq('user_id',uid);
   if(error)throw error;
@@ -136,15 +139,15 @@ async function enter(session){
   for(const [k,v] of Object.entries(dirty))if(allowed.includes(k)){if(v===null)delete remote[k];else remote[k]=v;}
   state=remote;syncStatus.textContent='Tersinkron';
  }catch(_){syncStatus.textContent='Offline / sync tertunda';}
- persist();activateStorage();try{await initApp()}catch(err){loading=false;setStatus('Materi gagal dimuat. Muat ulang halaman untuk mencoba lagi.');return}
+ persist();activateStorage();try{await initApp()}catch(err){loading=false;if(!document.getElementById('tg2-boot').hidden){document.getElementById('tg2-boot-msg').textContent='Materi gagal dimuat. Segarkan halaman untuk mencoba lagi.';document.querySelector('#tg2-boot .boot-ring').hidden=true;}else setStatus('Materi gagal dimuat. Muat ulang halaman untuk mencoba lagi.');return}
  document.querySelector('#tg2-userbar .uemail').textContent=session.user.email||'Akun TG2';
- document.documentElement.classList.add('tg2-signed-in');authBox.hidden=true;userbar.hidden=false;loading=false;
+ document.documentElement.classList.add('tg2-signed-in');authBox.hidden=true;userbar.hidden=false;finishBoot();loading=false;document.title='TG2 Master Pro';
  if(Object.keys(dirty).length)schedule();
 }
 document.getElementById('auth-signup').onclick=()=>selectMode('signup');
 document.getElementById('auth-forgot').onclick=()=>selectMode('forgot');
 document.getElementById('auth-back').onclick=()=>selectMode('login');
-if(!conf.url||!conf.publishableKey||!window.supabase){submit.disabled=true;setStatus('Layanan akun belum terhubung.');return}
+if(!conf.url||!conf.publishableKey||!window.supabase){submit.disabled=true;showGate();setStatus('Layanan akun belum terhubung.');return}
 if(mode==='recovery')selectMode('recovery');
 client=window.supabase.createClient(conf.url,conf.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 form.addEventListener('submit',async e=>{
@@ -172,6 +175,7 @@ client.auth.onAuthStateChange((event,session)=>{
  if(event==='SIGNED_OUT'&&started){location.reload();return;}
  if(session&&mode!=='recovery'&&!started)setTimeout(()=>enter(session),0);
 });
-try{const {data,error}=await client.auth.getSession();if(error)throw error;if(data.session&&mode!=='recovery')await enter(data.session);else if(mode!=='recovery')setStatus('');}
-catch(_){setStatus('Gagal membuka sesi. Silakan masuk lagi.')}
+try{const {data,error}=await client.auth.getSession();if(error)throw error;if(data.session&&mode!=='recovery')await enter(data.session);else if(mode==='recovery'){showGate();}else if(!loading&&!started){showGate();setStatus('');}}
+catch(_){if(!loading&&!started){showGate();setStatus('Gagal membuka sesi. Silakan masuk lagi.')}}
 })();
+
