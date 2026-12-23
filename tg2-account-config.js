@@ -1,0 +1,1 @@
+window.TG2_AUTH_CONFIG = Object.freeze({"url":"https://bqxmbizvckuvopxrcugl.supabase.co","publishableKey":"sb_publishable_mbSGlUim_zogGRqmFFLuow_etnsd4St","redirect":"https://dexter1-gas.github.io/tokutei-ginou-2-pengolahan-makanan/"});\n
