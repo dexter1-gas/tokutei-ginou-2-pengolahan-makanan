@@ -70,6 +70,31 @@ function charMarkerSource(source){
  `;
  return source.replace('function setMode(next){',splitCode+'function setMode(next){').replace(needle,"splitMarkUnits(main);if(translation)splitMarkUnits(translation);\n "+needle);
 }
+function examBankSource(source){
+ if(source.includes('/* ---------- Static text & language ---------- */')){
+  source=source.replace('/* ---------- Static text & language ---------- */','window.tg2NewExamBank({UJIAN,SOAL_BANK,TR,JV_BY_Q,VOCAB});\n/* ---------- Static text & language ---------- */');
+  source=source.replace('const trFor=(p,it)=>{','const trFor=(p,it)=>{if(it.newTranslations){return it.newTranslations[LANG]||{};}');
+  source=source.replace('const expl=(it,p)=>{','const expl=(it,p)=>{if(it.newBank){const d=tr(p,it.id);return EXPL===\'jv\'?it.e:EXPL===\'ja\'?d.ej:d.ei;}');
+  source=source.replace('Array.from({length:20},(_,k)=>k+1)','Array.from({length:41},(_,k)=>k+1)');
+  source=source.replace('data-ujian="${n}">${T(\'ujianLabel\')(n)}','data-ujian="${n}">${T(\'ujianLabel\')(n)}${n>=21?(LANG===\'ja\'?\' · 新作\':LANG===\'jv\'?\' · Anyar\':\' · Baru\'):\'\'}');
+  source=source.replace('const cnts = [20, 50, 100];','const cnts = [20, 50, 100, 9999];');
+  source=source.replace("100 soal latihan per bab (referensi pola ujian OTAFF: 学科 + 実技/hitungan/tabel/kasus). Pilih jumlah soal sekali latihan:","Bank soal bab lama + soal baru orisinal. Pilih jumlah dan kelompok soal:");
+  source=source.replace('各章100問（OTAFF試験傾向：学科＋実技・計算・表・現場判断）。1回の出題数を選択：','従来問題と新作の章別問題。出題数と範囲を選択：');
+  source=source.replace("n===100?(LANG!=='ja'?'Semua 100 soal':'全100問')","n===9999?(LANG!=='ja'?'Semua soal':'全問題')");
+  source=source.replace('<div class="chips">${Object.keys(SOAL_BANK)', '<div class="chips"><button class="chip" data-bscope="all" aria-pressed="${!bab.newOnly}">${LANG===\'ja\'?\'全問題\':LANG===\'jv\'?\'Kabeh soal\':\'Semua bank soal\'}</button><button class="chip" data-bscope="new" aria-pressed="${!!bab.newOnly}">${LANG===\'ja\'?\'新作のみ\':LANG===\'jv\'?\'Soal anyar wae\':\'Soal baru saja\'}</button></div><div class="chips">${Object.keys(SOAL_BANK)');
+  source=source.replace('${SOAL_BANK[c].length} ${T(\'soal\')}','${SOAL_BANK[c].filter(q=>!bab.newOnly||q.newBank).length} ${T(\'soal\')}');
+  source=source.replace('const raw = bab.count < SOAL_BANK[ch].length ? shuffle(SOAL_BANK[ch]).slice(0, bab.count) : shuffle(SOAL_BANK[ch]);','const pool=SOAL_BANK[ch].filter(q=>!bab.newOnly||q.newBank); const raw=shuffle(pool).slice(0,bab.count);');
+  source=source.replace("const cntBtn=e.target.closest('[data-bcnt]');","const scope=e.target.closest('[data-bscope]');if(scope){bab.newOnly=scope.dataset.bscope==='new';renderBabMenu();return;}\n const cntBtn=e.target.closest('[data-bcnt]');");
+  source=source.replaceAll('${esc(cur.q)}${trq(', '${cur.rubyQ||esc(cur.q)}${trq(');
+  source=source.replaceAll('${esc(x.t)}${tro(', '${cur.rubyO?.[x.k]||esc(x.t)}${tro(');
+  source=source.replace('${esc(q.q)}</strong>${trq(', '${q.rubyQ||esc(q.q)}</strong>${trq(');
+  source=source.replace('${esc(t)}${isPicked','${q.rubyO?.[k]||esc(t)}${isPicked');
+  source=source.replace('p>=70?', 'p>=80?').replace('<p class="prompt">Nilai: ${p}%</p>','<p class="prompt">Nilai: ${p}% · ${c>=40?(LANG===\'ja\'?\'合格\':LANG===\'jv\'?\'Lolos\':\'Lulus\'):(LANG===\'ja\'?\'不合格\':LANG===\'jv\'?\'Durung lolos\':\'Belum lulus\')} (40/50)</p>');
+  source=source.replace('Setiap ujian: 50 soal · waktu 70 menit · skor dihitung setelah dikumpulkan.', 'Setiap ujian: 50 soal · 70 menit · lulus latihan 40/50. Paket 21–41: latihan orisinal; teori diulang terjadwal dan soal praktik menggunakan variasi angka.');
+  source=source.replace("${esc(src||'Belum ditemukan')}", "${esc(q.newBank?'Latihan orisinal – tanpa nomor halaman spesifik':src||'Belum ditemukan')}");
+ }
+ return source.replaceAll('20 paket · 50','41 paket · 50');
+}
 async function initApp(){
  if(started)return;
  const response=await fetch('./TG2_Premium.html',{cache:'no-cache'});
@@ -83,7 +108,7 @@ async function initApp(){
  const originals=[...source.querySelectorAll('script')]; originals.forEach(x=>x.remove());
  source.querySelectorAll('style,link[rel=stylesheet],link[rel=preconnect]').forEach(x=>x.remove());
  for(const child of [...source.body.children])document.body.append(document.importNode(child,true));
- for(const old of originals){if(old.src)continue;const script=document.createElement('script');script.textContent=charMarkerSource(old.textContent.replace(/\blocalStorage\b/g,'tg2Storage'));document.body.append(script);}
+ for(const old of originals){if(old.src)continue;const script=document.createElement('script');script.textContent=examBankSource(charMarkerSource(old.textContent.replace(/\blocalStorage\b/g,'tg2Storage')));document.body.append(script);}
  if(!document.querySelector('.wrap .layout')||!document.querySelector('#dash'))throw new Error('Materi gagal diinisialisasi');
  started=true;
 }
