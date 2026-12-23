@@ -72,7 +72,7 @@ function charMarkerSource(source){
 }
 function examBankSource(source){
  if(source.includes('/* ---------- Static text & language ---------- */')){
-  source=source.replace('/* ---------- Static text & language ---------- */','window.tg2NewExamBank({UJIAN,SOAL_BANK,TR,JV_BY_Q,VOCAB});\n/* ---------- Static text & language ---------- */');
+  source=source.replace('/* ---------- Static text & language ---------- */',"window.tg2NewExamBank({UJIAN,SOAL_BANK,TR,JV_BY_Q,VOCAB});\nwindow.tg2V1Public=(()=>{\n const convert=(q,key)=>({q:q.q,o:q.o,a:q.a,trans:{id:q.newTranslations?.id,jv:q.newTranslations?.jv},ex:{id:TR[key+'-'+q.id]?.ei,jv:q.e,ja:TR[key+'-'+q.id]?.ej}});\n const chapters=Object.keys(SOAL_BANK).map(ch=>({bank_id:'chapter-'+ch,kind:'chapter',title:'Bab '+ch,chapter:Number(ch),duration_minutes:70,questions:SOAL_BANK[ch].filter(q=>q.newBank).map(q=>convert(q,'b'+ch))}));\n const exams=Object.keys(UJIAN).map(Number).filter(n=>n>=21).map(n=>({bank_id:'sim-'+(n-20),kind:'simulation',title:'Paket '+(n-20),exam_date:null,duration_minutes:70,questions:UJIAN[n].map(q=>convert(q,'u'+n))}));\n return [...chapters,...exams];\n})();\n/* ---------- Static text & language ---------- */");
   source=source.replace('const trFor=(p,it)=>{','const trFor=(p,it)=>{if(it.newTranslations){return it.newTranslations[LANG]||{};}');
   source=source.replace('const expl=(it,p)=>{','const expl=(it,p)=>{if(it.newBank){const d=tr(p,it.id);return EXPL===\'jv\'?it.e:EXPL===\'ja\'?d.ej:d.ei;}');
   source=source.replace('Array.from({length:20},(_,k)=>k+1)','Array.from({length:51},(_,k)=>k+1)');
@@ -150,6 +150,7 @@ async function enter(session){
  persist();activateStorage();try{await initApp()}catch(err){loading=false;if(!document.getElementById('tg2-boot').hidden){document.getElementById('tg2-boot-msg').textContent='Materi gagal dimuat. Segarkan halaman untuk mencoba lagi.';document.querySelector('#tg2-boot .boot-ring').hidden=true;}else setStatus('Materi gagal dimuat. Muat ulang halaman untuk mencoba lagi.');return}
  document.querySelector('#tg2-userbar .uemail').textContent=session.user.email||'Akun TG2';
  document.documentElement.classList.add('tg2-signed-in');authBox.hidden=true;userbar.hidden=false;finishBoot();loading=false;document.title='TG2 Master Pro';
+ if(window.tg2V1Setup)window.tg2V1Setup({client,uid}).catch(err=>console.error('V1 setup failed',err));
  if(Object.keys(dirty).length)schedule();
 }
 document.getElementById('auth-signup').onclick=()=>selectMode('signup');
