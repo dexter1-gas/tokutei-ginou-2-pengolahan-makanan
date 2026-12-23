@@ -85,10 +85,11 @@ function examBankSource(source){
   source=source.replace('${SOAL_BANK[c].length} ${T(\'soal\')}','${SOAL_BANK[c].filter(q=>!bab.newOnly||q.newBank).length} ${T(\'soal\')}');
   source=source.replace('const raw = bab.count < SOAL_BANK[ch].length ? shuffle(SOAL_BANK[ch]).slice(0, bab.count) : shuffle(SOAL_BANK[ch]);','const pool=SOAL_BANK[ch].filter(q=>!bab.newOnly||q.newBank); const raw=shuffle(pool).slice(0,bab.count);');
   source=source.replace("const cntBtn=e.target.closest('[data-bcnt]');","const scope=e.target.closest('[data-bscope]');if(scope){bab.newOnly=scope.dataset.bscope==='new';renderBabMenu();return;}\n const cntBtn=e.target.closest('[data-bcnt]');");
-  source=source.replaceAll('${esc(cur.q)}${trq(', '${cur.rubyQ||esc(cur.q)}${trq(');
-  source=source.replaceAll('${esc(x.t)}${tro(', '${cur.rubyO?.[x.k]||esc(x.t)}${tro(');
-  source=source.replace('${esc(q.q)}</strong>${trq(', '${q.rubyQ||esc(q.q)}</strong>${trq(');
-  source=source.replace('${esc(t)}${isPicked','${q.rubyO?.[k]||esc(t)}${isPicked');
+  // Keep furigana in chapter and graph practice, not in the mock exam or its review.
+  source=source.replaceAll("${esc(cur.q)}${trq('b'+", "${cur.rubyQ||esc(cur.q)}${trq('b'+");
+  source=source.replaceAll("${esc(cur.q)}${trq('g',", "${cur.rubyQ||esc(cur.q)}${trq('g',");
+  source=source.replaceAll("${esc(x.t)}${tro('b'+", "${cur.rubyO?.[x.k]||esc(x.t)}${tro('b'+");
+  source=source.replaceAll("${esc(x.t)}${tro('g',", "${cur.rubyO?.[x.k]||esc(x.t)}${tro('g',");
   source=source.replace('p>=70?', 'p>=80?').replace('<p class="prompt">Nilai: ${p}%</p>','<p class="prompt">Nilai: ${p}% · ${c>=40?(LANG===\'ja\'?\'合格\':LANG===\'jv\'?\'Lolos\':\'Lulus\'):(LANG===\'ja\'?\'不合格\':LANG===\'jv\'?\'Durung lolos\':\'Belum lulus\')} (40/50)</p>');
   source=source.replace('Setiap ujian: 50 soal · waktu 70 menit · skor dihitung setelah dikumpulkan.', 'Setiap ujian: 50 soal · 70 menit · lulus latihan 40/50. Paket 21–51: latihan orisinal; teori diulang terjadwal dan soal praktik menggunakan variasi angka.');
   source=source.replace("${esc(src||'Belum ditemukan')}", "${esc(q.newBank?'Latihan orisinal – tanpa nomor halaman spesifik':src||'Belum ditemukan')}");
