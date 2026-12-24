@@ -4,6 +4,39 @@ window.tg2V1Setup=async function({client,uid}){
  const nav=document.querySelector('.wrap nav'),main=document.querySelector('.wrap main');
  if(!nav||!main||document.getElementById('v1-public'))return;
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+ const figHTML=f=>{
+ if(!f||typeof f!=='object')return '';
+ const num=v=>Number.isFinite(Number(v))?Number(v):0;
+ const color=c=>/^#[0-9a-f]{3,8}$/i.test(c||'')?c:'#16857e';
+ const txt=(x,y,t,extra='')=>'<text x="'+x+'" y="'+y+'" fill="currentColor" font-size="12" '+extra+'>'+esc(t)+'</text>';
+ const svg=(body,h=240,w=480)=>'<svg class="v1figure-svg" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(f.title||'図')+'">'+body+'</svg>';
+ const legend=items=>'<div class="v1legend">'+items.map(a=>'<span><i style="color:'+color(a.color)+'">■</i> '+esc(a.label)+'</span>').join('')+'</div>';
+ const rect=(x,y,w,h,c,stroke='')=>'<rect x="'+x+'" y="'+y+'" width="'+Math.max(0,w)+'" height="'+Math.max(0,h)+'" fill="'+color(c)+'" '+stroke+'/>';
+ let body='';
+ if(f.type==='pair')return '<div class="v1figure-pair">'+(f.figures||[]).map(figHTML).join('')+'</div>';
+ if(f.type==='table'){
+ body=(f.note?'<p>'+esc(f.note)+'</p>':'')+'<div class="v1table-wrap"><table><thead><tr>'+f.headers.map(t=>'<th>'+esc(t)+'</th>').join('')+'</tr></thead><tbody>'+f.rows.map(r=>'<tr>'+r.map(t=>'<td>'+esc(t)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+ }else if(f.type==='chart'){
+ const min=num(f.minX),mx=num(f.maxX)||1,my=num(f.maxY)||1,X=x=>45+(num(x)-min)/(mx-min||1)*395,Y=y=>196-num(y)/my*162;
+ let g='<path d="M45 24V196H445" fill="none" stroke="currentColor" stroke-width="1.5"/>';
+ if(!f.hideTicks){const ticks=f.ticks||Array.from({length:5},(_,i)=>Math.round(min+(mx-min)*i/4));g+=ticks.map(t=>'<path d="M'+X(t)+' 196v4" stroke="currentColor"/>'+txt(X(t),214,t,'text-anchor="middle"')).join('');}
+ g+=txt(45,15,f.yLabel||'')+txt(440,232,f.xLabel||'','text-anchor="end"');
+ for(const a of f.series||[]){const p=a.points||[],c=color(a.color);if(a.mode!=='scatter')g+='<polyline points="'+p.map(([x,y])=>X(x)+','+Y(y)).join(' ')+'" stroke="'+c+'" stroke-width="2" fill="none" '+(a.mode==='dash'?'stroke-dasharray="5 5"':'')+'/>'; if(a.mode==='scatter'||a.mode==='line'&&p.length>2)g+=p.map(([x,y])=>'<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="4" fill="'+c+'"/>').join('');}
+ body=svg(g)+legend(f.series||[]);
+ }else if(f.type==='hist'){
+ const a=f.values||[],m=Math.max(1,...a.map(num)),w=390/(a.length||1);let g='<path d="M40 200H440" stroke="currentColor" fill="none"/>';
+ g+=a.map((v,i)=>rect(40+i*w,200-num(v)/m*156,w,num(v)/m*156,'#9bbf78','stroke="#426238"')).join('');body=svg(g,220);
+ }else if(f.type==='stacked'){
+ let g='<path d="M45 28V200H440" stroke="currentColor" fill="none"/>'; for(let i=0;i<=100;i+=20)g+=txt(38,204-i*1.65,i,'text-anchor="end"');
+ (f.values||[]).forEach((vs,i)=>{let y=200,x=74+i*(345/Math.max(1,f.values.length));vs.forEach((v,k)=>{const h=num(v)*1.65;y-=h;g+=rect(x,y,63,h,(f.colors||[])[k]);});g+=txt(x+31,220,(f.labels||[])[i],'text-anchor="middle"');});
+ body=svg(g,236)+legend((f.categories||[]).map((label,i)=>({label,color:(f.colors||[])[i]})));
+ }else if(f.type==='timeline'){
+ const start=num(f.start),end=num(f.end),X=t=>70+(num(t)-start)/(end-start||1)*375;
+ let g='';for(let t=start;t<=end;t++)g+=txt(X(t),20,t+':00','text-anchor="middle"');(f.rows||[]).forEach((r,i)=>{const y=36+i*48;g+=txt(60,y+22,r.label,'text-anchor="end"')+'<rect x="70" y="'+y+'" width="375" height="27" fill="#e8edf1" stroke="#526170"/>';for(const a of r.stops||[])g+=rect(X(a[0]),y,X(a[1])-X(a[0]),27,'#d33342');});body=svg(g,148)+(f.note?'<small>'+esc(f.note)+'</small>':'');
+ }else return '';
+ return '<figure class="v1figure">'+(f.title?'<figcaption>'+esc(f.title)+'</figcaption>':'')+body+(f.approx?'<small>図の再作成（概形）</small>':'')+'</figure>';
+ };
  const lang=()=>document.getElementById('langBtn')?.value||'id';
  const lx=(i,j,a)=>lang()==='jv'?j:lang()==='ja'?a:i;
  const tt=(q,type,k)=>{const data=q.trans?.[lang()];return type==='o'?data?.o?.[k]:type==='e'?q.ex?.[lang()]:data?.q;};
@@ -11,7 +44,7 @@ window.tg2V1Setup=async function({client,uid}){
  const label=kind=>kind==='chapter'?lx('Soal Bab V1','Soal Bab V1','章別問題 V1'):lx('Simulasi Ujian V1','Simulasi Ujian V1','模擬試験 V1');
  const accessLabel=p=>p?lx('V1 Pribadi','V1 Pribadi','V1 個人用'):lx('V1 Publik','V1 Publik','V1 共通');
  const pub=window.tg2V1Public||[];
- const style=document.createElement('style');style.textContent='.v1box .v1grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:16px 0}.v1box .v1tile{text-align:left;border:1px solid var(--line);color:var(--ink);background:var(--card);padding:14px;border-radius:14px;cursor:pointer;font:inherit}.v1box .v1tile:hover{border-color:var(--accent)}.v1box .v1tile strong{display:block}.v1box .v1tile small{color:var(--muted)}.v1box .v1heading{margin:0 0 8px}.v1box .v1meta{color:var(--muted);font-size:.88rem}.v1box .v1review{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}.v1box .v1review p{margin:6px 0}.v1box .v1review .good{color:#14805c;font-weight:700}.v1box .v1review .bad{color:#cb5353;font-weight:700}.v1box .v1nums{display:flex;flex-wrap:wrap;gap:5px;margin:14px 0}.v1box .v1nums button{min-width:34px}.v1box .v1nums button[aria-pressed=true]{outline:2px solid var(--indigo)}.v1box .v1nums button.answered{background:#19765c;color:#fff}.v1box .v1import{margin:14px 0;display:grid;gap:8px}.v1box pre{white-space:pre-wrap;word-break:break-word;font-size:12px}.v1box .v1row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.v1box .v1calc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0}.v1box .v1calc input{max-width:100px;width:100%}.v1box .v1calc output{font-weight:700}';document.head.append(style);
+ const style=document.createElement('style');style.textContent='.v1box .v1grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:16px 0}.v1box .v1tile{text-align:left;border:1px solid var(--line);color:var(--ink);background:var(--card);padding:14px;border-radius:14px;cursor:pointer;font:inherit}.v1box .v1tile:hover{border-color:var(--accent)}.v1box .v1tile strong{display:block}.v1box .v1tile small{color:var(--muted)}.v1box .v1heading{margin:0 0 8px}.v1box .v1meta{color:var(--muted);font-size:.88rem}.v1box .v1review{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}.v1box .v1review p{margin:6px 0}.v1box .v1review .good{color:#14805c;font-weight:700}.v1box .v1review .bad{color:#cb5353;font-weight:700}.v1box .v1nums{display:flex;flex-wrap:wrap;gap:5px;margin:14px 0}.v1box .v1nums button{min-width:34px}.v1box .v1nums button[aria-pressed=true]{outline:2px solid var(--indigo)}.v1box .v1nums button.answered{background:#19765c;color:#fff}.v1box .v1import{margin:14px 0;display:grid;gap:8px}.v1box pre{white-space:pre-wrap;word-break:break-word;font-size:12px}.v1box .v1row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.v1box .v1calc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0}.v1box .v1calc input{max-width:100px;width:100%}.v1box .v1calc output{font-weight:700}';style.textContent+='.v1figure{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden}.v1figure figcaption{font-weight:700;margin-bottom:8px}.v1figure-svg{width:100%;max-height:360px;display:block}.v1figure-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}.v1figure-pair .v1figure{margin:0}.v1legend{display:flex;flex-wrap:wrap;gap:8px;font-size:.85rem}.v1table-wrap{overflow:auto}.v1figure table{border-collapse:collapse;width:100%;font-size:.95rem}.v1figure th,.v1figure td{border:1px solid var(--line);padding:7px;text-align:center;white-space:nowrap}.v1box .prompt,.v1review strong{white-space:pre-line}';document.head.append(style);
  let privateOK=false,privateBanks=[],active='public',privateLoading=false,privateStatus='',timer=null;
  const state={public:{kind:null,run:null},private:{kind:null,run:null}};
  const icon=priv=>priv?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 7h10M7 12h10M7 17h6"/></svg>';
@@ -47,10 +80,11 @@ window.tg2V1Setup=async function({client,uid}){
  function name(r,key){return key==='public'&&r.bank.kind==='chapter'?lx('Bab ','Bab ','第')+r.bank.chapter+(lang()==='ja'?'章':''):key==='public'?lx('Paket V1','Paket V1','V1セット')+' '+r.bank.bank_id.split('-').at(-1):r.bank.title;}
  function renderRun(box,key,r){const n=r.qs.length,q=r.qs[r.i],cnt=Object.keys(r.answers).length,correct=r.qs.filter((q,i)=>r.answers[i]===q.a).length;
  let html='<div class="v1row"><button class="chip" data-v1="back">'+esc(lx('Kembali','Bali','戻る'))+'</button><strong>'+esc(name(r,key))+'</strong></div>';
+ if(r.qs.some(q=>q.provisional))html+='<p class="v1meta">'+esc(lx('Kunci latihan sementara; belum diverifikasi dengan kunci sumber.','Kunci latihan sementara, durung dicocogake karo kunci sumber.','暫定解答（原本の正解未確認）'))+'</p>';
  if(r.done){html+='<p class="score">'+correct+' / '+n+' ('+Math.round(correct/n*100)+'%)</p><p>'+esc(r.bank.kind==='simulation'?(correct/n>=.8?lx('Lulus latihan','Lolos latihan','合格'):lx('Belum lulus latihan','Durung lolos latihan','不合格')):lx('Selesai','Rampung','終了'))+'</p><button class="btn" data-v1="review">'+esc(lx('Lihat pembahasan','Deleng andharan','解説を見る'))+'</button>';
- if(r.review)html+=r.qs.map((q,i)=>'<div class="v1review"><p><strong>'+(i+1)+'. '+esc(q.q)+'</strong>'+(key==='private'?sv(tt(q,'q')):'')+'</p>'+q.o.map((o,k)=>'<p class="'+(k===q.a?'good':r.answers[i]===k?'bad':'')+'">'+String.fromCharCode(65+k)+'. '+esc(o)+(key==='private'?sv(tt(q,'o',k)):'')+'</p>').join('')+'<p>'+esc(tt(q,'e')||lx('Pembahasan bahasa ini belum tersedia.','Andharan basa iki durung ana.','この言語の解説は未収録です。'))+'</p></div>').join('');
+ if(r.review)html+=r.qs.map((q,i)=>'<div class="v1review"><p><strong>'+(i+1)+'. '+esc(q.q)+'</strong>'+(key==='private'?sv(tt(q,'q')):'')+'</p>'+figHTML(q.figure)+q.o.map((o,k)=>'<p class="'+(k===q.a?'good':r.answers[i]===k?'bad':'')+'">'+String.fromCharCode(65+k)+'. '+esc(o)+(key==='private'?sv(tt(q,'o',k)):'')+'</p>').join('')+'<p>'+esc(tt(q,'e')||lx('Pembahasan bahasa ini belum tersedia.','Andharan basa iki durung ana.','この言語の解説は未収録です。'))+'</p></div>').join('');
  box.innerHTML=html;return;}
- html+='<div class="exam-top"><p class="prog">'+esc(lx('Soal','Soal','問題'))+' '+(r.i+1)+' / '+n+' · '+cnt+'/'+n+'</p>'+(r.endAt?'<div class="timer" data-v1-clock>'+fmt(clock(r))+'</div>':'')+'</div><div class="exam-progress"><span style="width:'+cnt/n*100+'%"></span></div><p class="prompt">'+esc(q.q)+(key==='private'?sv(tt(q,'q')):'')+'</p>';
+ html+='<div class="exam-top"><p class="prog">'+esc(lx('Soal','Soal','問題'))+' '+(r.i+1)+' / '+n+' · '+cnt+'/'+n+'</p>'+(r.endAt?'<div class="timer" data-v1-clock>'+fmt(clock(r))+'</div>':'')+'</div><div class="exam-progress"><span style="width:'+cnt/n*100+'%"></span></div>'+figHTML(q.figure)+'<p class="prompt">'+esc(q.q)+(key==='private'?sv(tt(q,'q')):'')+'</p>';
  html+='<div class="opts">'+q.o.map((t,k)=>'<button class="opt '+(r.answers[r.i]===k?'right':'')+'" data-answer="'+k+'" aria-pressed="'+(r.answers[r.i]===k)+'">'+esc(t)+(key==='private'?sv(tt(q,'o',k)):'')+'</button>').join('')+'</div>';
  html+='<div class="v1row"><button class="chip" data-v1="prev" '+(r.i===0?'disabled':'')+'>'+esc(lx('Sebelumnya','Sadurunge','前へ'))+'</button><button class="chip" data-v1="next" '+(r.i===n-1?'disabled':'')+'>'+esc(lx('Berikutnya','Sabanjure','次へ'))+'</button><button class="btn" data-v1="finish">'+esc(lx('Kumpulkan','Kumpulke','提出'))+'</button></div><div class="v1nums">'+r.qs.map((_,i)=>'<button class="chip '+(r.answers[i]!==undefined?'answered':'')+'" data-jump="'+i+'" aria-pressed="'+(r.i===i)+'">'+(i+1)+'</button>').join('')+'</div>';
  html+='<div class="v1calc"><input type="number" step="any" aria-label="A" data-val="a"><select data-val="op" aria-label="Operator"><option>+</option><option>−</option><option>×</option><option>÷</option><option>%</option></select><input type="number" step="any" aria-label="B" data-val="b"><button class="chip" data-v1="calc">=</button><output data-v1-out></output></div>';
