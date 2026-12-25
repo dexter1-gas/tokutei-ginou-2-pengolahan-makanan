@@ -2336,7 +2336,7 @@ header #langBtn:focus-visible,header #themeBtn:focus-visible{outline:2px solid #
 #tg2-marker-bar button:disabled{opacity:.45;cursor:default}
 #tg2-marker-bar button:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
 #tg2-marker-status{font-size:11px;color:var(--muted);width:100%;text-align:center;line-height:1.2}
-#matBox.tg2-drawing .mtext,#matBox.tg2-drawing .mtr{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair}
+#matBox.tg2-drawing :is(.mtext,.mtr,.mtext .tbw,.mtext .fm,.mtext .frb,.mtext .fmb,.tg2-mark-char){touch-action:none!important;user-select:none!important;-webkit-user-select:none!important;-webkit-touch-callout:none;cursor:crosshair}
 #matBox.tg2-drawing .mtr summary{touch-action:auto;cursor:pointer}
 .tg2-mark-token[data-paint],.tg2-mark-gap[data-paint]{--marker-color:rgba(250,204,21,.43)}
 [data-paint=green].tg2-mark-token,[data-paint=green].tg2-mark-gap{--marker-color:rgba(52,211,153,.42)}
@@ -2472,7 +2472,7 @@ function splitMarkUnits(root){
   }
   if(migrated)save();
  }
-let frame=0, geometryDirty=true, gapLinks=[];
+let geometryDirty=true, gapLinks=[];
 const markable='.tg2-mark-char[data-mark-id]';
 function linkGaps(root){
  // Bridge only whitespace inside the same body block and between two painted characters.
@@ -2510,7 +2510,7 @@ function updateBar(){
  bar.querySelector('[data-mark-tool=undo]').disabled=!undo.some(x=>x.page===mat.p);
  bar.querySelector('[data-mark-tool=clear]').disabled=!Object.keys(pageData()).length;
  const count=Object.keys(pageData()).length;
- const status=mode==='brush'?msg('Usap teks untuk mewarnai · ketuk Stabilo untuk scroll','Usap teks kanggo nandhani · pencet Stabilo kanggo scroll','なぞってマーク · オフでスクロール'):mode==='erase'?msg('Usap teks untuk menghapus','Usap kanggo mbusak tandha','なぞって消去'):msg('Stabilo mati · scroll seperti biasa','Stabilo mati · scroll kaya biasane','マーカーオフ · スクロール可能');
+ const status=mode==='brush'?msg('Seret jari langsung di atas huruf · ketuk Stabilo untuk scroll','Geser driji langsung ing huruf · pencet Stabilo kanggo scroll','なぞってマーク · オフでスクロール'):mode==='erase'?msg('Usap teks untuk menghapus','Usap kanggo mbusak tandha','なぞって消去'):msg('Stabilo mati · scroll seperti biasa','Stabilo mati · scroll kaya biasane','マーカーオフ · スクロール可能');
  bar.querySelector('#tg2-marker-status').textContent=status+' · '+count+' '+msg('tanda','tandha','箇所')+(storageFailed?' · '+msg('Gagal menyimpan','Gagal nyimpen','保存失敗'):'');
 }
 function applyPage(){
@@ -2588,25 +2588,18 @@ function paint(el,stroke){
  if(after)data[id]=after;else delete data[id];
  mark(el,after);return true;
 }
+// Apply each movement immediately; only persist to storage when the finger lifts.
 function point(e){return {x:e.clientX,y:e.clientY};}
-function queue(e){
- if(!active)return;
- const samples=typeof e.getCoalescedEvents==='function'?e.getCoalescedEvents():[];
- for(const sample of samples)active.points.push(point(sample));
- const p=point(e),last=active.points[active.points.length-1];
- if(!last||last.x!==p.x||last.y!==p.y)active.points.push(p);
- if(!frame)frame=requestAnimationFrame(flushStroke);
-}
-function flushStroke(){
- if(frame){cancelAnimationFrame(frame);frame=0;}
- const stroke=active;if(!stroke||!stroke.points.length)return;
- if(geometryDirty){stroke.hits=hitMap();stroke.last=stroke.points[0];}
+function advance(points){
+ const stroke=active;if(!stroke||!points.length)return;
+ if(geometryDirty){stroke.hits=hitMap();stroke.last=points[0];}
  let changed=false;
- const tolerance=stroke.touch?6:3,pad=stroke.touch?3:1;
- for(const p of stroke.points.splice(0)){
+ const tolerance=stroke.touch?9:3,pad=stroke.touch?5:1;
+ for(const p of points){
   const a=stroke.last;
-  if(Math.hypot(p.x-a.x,p.y-a.y)<.3){changed=paint(nearest(stroke.hits,p.x,p.y,tolerance),stroke)||changed;}
-  else{
+  if(!a||Math.hypot(p.x-a.x,p.y-a.y)<.3){
+   changed=paint(nearest(stroke.hits,p.x,p.y,tolerance),stroke)||changed;
+  }else{
    let hit=false;
    for(const r of stroke.hits)if(intersects(a,p,r,pad)){hit=true;changed=paint(r.el,stroke)||changed;}
    if(!hit)changed=paint(nearest(stroke.hits,p.x,p.y,tolerance),stroke)||changed;
@@ -2618,24 +2611,58 @@ function flushStroke(){
 function pushUndo(entry){undo.push(entry);if(undo.length>100)undo.shift();}
 function finish(){
  if(!active)return;
- flushStroke();const stroke=active;active=null;
+ const stroke=active;active=null;
  if(Object.keys(stroke.changes).length){pushUndo({page:stroke.page,changes:stroke.changes});save();}
- try{if(box.hasPointerCapture(stroke.id))box.releasePointerCapture(stroke.id);}catch(_){}
+ if(stroke.kind==='pointer')try{if(box.hasPointerCapture(stroke.id))box.releasePointerCapture(stroke.id);}catch(_){}
  updateBar();
 }
+function canDraw(target){
+ return mode!=='off'&&!!target.closest('.mtext,.mtr')&&!target.closest('summary,button,a,input,select,textarea');
+}
+function beginStroke(kind,id,p,touch){
+ finish();
+ active={page:mat.p,id,kind,mode,color,touch,last:null,hits:hitMap(),changes:{}};
+ advance([p]);
+}
+// Mobile uses native non-passive touch events so a live swipe always paints
+// directly, rather than being interpreted as scrolling or a delayed gesture.
+const nativeTouch='ontouchstart' in window||navigator.maxTouchPoints>0;
+function touchById(list,id){for(let i=0;i<list.length;i++)if(list[i].identifier===id)return list[i];return null;}
+box.addEventListener('touchstart',e=>{
+ if(!nativeTouch||!canDraw(e.target)||e.touches.length!==1)return;
+ e.preventDefault();
+ const t=e.changedTouches[0];if(t)beginStroke('touch',t.identifier,point(t),true);
+},{passive:false});
+box.addEventListener('touchmove',e=>{
+ if(active?.kind!=='touch')return;
+ const t=touchById(e.changedTouches,active.id)||touchById(e.touches,active.id);
+ if(!t)return;
+ e.preventDefault();
+ if(e.touches.length>1){finish();return;}
+ advance([point(t)]);
+},{passive:false});
+box.addEventListener('touchend',e=>{
+ if(active?.kind!=='touch')return;
+ const t=touchById(e.changedTouches,active.id);if(!t)return;
+ e.preventDefault();advance([point(t)]);finish();
+},{passive:false});
+box.addEventListener('touchcancel',e=>{if(active?.kind==='touch')finish();},{passive:true});
+// Mouse, stylus and browsers with pointer-only touch retain pointer capture.
 box.addEventListener('pointerdown',e=>{
- if(mode==='off'||e.button!==0||!e.isPrimary||!e.target.closest('.mtext,.mtr')||e.target.closest('summary'))return;
- e.preventDefault();finish();
- const p=point(e);active={page:mat.p,id:e.pointerId,mode,color,touch:e.pointerType==='touch',last:p,points:[p],hits:hitMap(),changes:{}};
+ if((nativeTouch&&e.pointerType==='touch')||e.button!==0||!e.isPrimary||!canDraw(e.target))return;
+ e.preventDefault();
+ beginStroke('pointer',e.pointerId,point(e),e.pointerType==='touch');
  try{box.setPointerCapture(e.pointerId)}catch(_){}
- flushStroke();
 },{passive:false});
 box.addEventListener('pointermove',e=>{
- if(!active||active.id!==e.pointerId)return;
- e.preventDefault();queue(e);
+ if(active?.kind!=='pointer'||active.id!==e.pointerId)return;
+ e.preventDefault();
+ const samples=typeof e.getCoalescedEvents==='function'?e.getCoalescedEvents():[];
+ const points=Array.from(samples,point);points.push(point(e));
+ advance(points);
 },{passive:false});
-box.addEventListener('pointerup',e=>{if(active?.id===e.pointerId){queue(e);finish();}});
-for(const ev of ['pointercancel','lostpointercapture'])box.addEventListener(ev,e=>{if(active?.id===e.pointerId)finish();});
+box.addEventListener('pointerup',e=>{if(active?.kind==='pointer'&&active.id===e.pointerId){advance([point(e)]);finish();}});
+for(const ev of ['pointercancel','lostpointercapture'])box.addEventListener(ev,e=>{if(active?.kind==='pointer'&&active.id===e.pointerId)finish();});
 box.addEventListener('contextmenu',e=>{if(mode!=='off'&&e.target.closest('.mtext,.mtr:not(summary)')&&!e.target.closest('summary'))e.preventDefault();});
 window.addEventListener('scroll',()=>{geometryDirty=true;},{capture:true,passive:true});
 window.addEventListener('resize',()=>{geometryDirty=true;},{passive:true});
