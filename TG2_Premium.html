@@ -2327,32 +2327,50 @@ header #langBtn:focus-visible,header #themeBtn:focus-visible{outline:2px solid #
 @media(max-width:330px){header .lang-control{width:130px}}
 /* Material highlighter */
 #tg2-marker-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%;justify-content:center;border-top:1px solid var(--line);padding-top:7px;order:3}
-#tg2-marker-bar button{font:600 12px system-ui,sans-serif;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;min-height:34px;padding:6px 9px;line-height:1.1}
+#tg2-marker-bar button{font:650 12px system-ui,sans-serif;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;min-height:34px;padding:6px 10px;line-height:1.1;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #tg2-marker-bar button[aria-pressed=true]{background:#0a705f;color:#fff;border-color:#0a705f}
-#tg2-marker-bar .tg2-color{padding:0;width:31px;height:31px;min-height:31px;border:2px solid var(--line);border-radius:50%;background:var(--swatch)!important;color:#263228!important}
+#tg2-marker-bar .tg2-marker-tools,#tg2-marker-bar .tg2-marker-palette{display:flex;align-items:center;gap:6px;justify-content:center;width:100%;flex-wrap:nowrap}
+#tg2-marker-bar .tg2-color{position:relative;padding:0;width:34px;height:34px;min-height:34px;flex:0 0 auto;border:2px solid var(--line);border-radius:50%;background:var(--swatch)!important;color:#17212b!important}
 #tg2-marker-bar .tg2-color[aria-pressed=true]{outline:2px solid var(--indigo);outline-offset:1px;border-color:var(--card)}
+#tg2-marker-bar .tg2-color[aria-pressed=true]::after{content:'✓';font-size:16px;font-weight:800;text-shadow:0 0 2px #fff,0 0 3px #fff}
 #tg2-marker-bar button:disabled{opacity:.45;cursor:default}
+#tg2-marker-bar button:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
 #tg2-marker-status{font-size:11px;color:var(--muted);width:100%;text-align:center;line-height:1.2}
-#matBox.tg2-drawing .mtext,#matBox.tg2-drawing .mtr{touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+#matBox.tg2-drawing .mtext,#matBox.tg2-drawing .mtr{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair}
 #matBox.tg2-drawing .mtr summary{touch-action:auto;cursor:pointer}
-.tg2-mark-token[data-paint]{--marker-color:rgba(250,204,21,.43)}
-.tg2-mark-token[data-paint=green]{--marker-color:rgba(52,211,153,.4)}
-.tg2-mark-token[data-paint=pink]{--marker-color:rgba(244,114,182,.4)}
-.tg2-mark-token[data-paint=blue]{--marker-color:rgba(96,165,250,.38)}
-.tg2-mark-token[data-paint]:not(.w):not(.rb),.tg2-mark-token[data-paint].w>.wb,.tg2-mark-token[data-paint].rb>.kj{
- background-color:var(--marker-color)!important;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone
+.tg2-mark-token[data-paint],.tg2-mark-gap[data-paint]{--marker-color:rgba(250,204,21,.43)}
+[data-paint=green].tg2-mark-token,[data-paint=green].tg2-mark-gap{--marker-color:rgba(52,211,153,.42)}
+[data-paint=pink].tg2-mark-token,[data-paint=pink].tg2-mark-gap{--marker-color:rgba(244,114,182,.42)}
+[data-paint=blue].tg2-mark-token,[data-paint=blue].tg2-mark-gap{--marker-color:rgba(96,165,250,.42)}
+[data-paint=orange].tg2-mark-token,[data-paint=orange].tg2-mark-gap{--marker-color:rgba(251,146,60,.45)}
+[data-paint=purple].tg2-mark-token,[data-paint=purple].tg2-mark-gap{--marker-color:rgba(167,139,250,.46)}
+[data-paint=cyan].tg2-mark-token,[data-paint=cyan].tg2-mark-gap{--marker-color:rgba(34,211,238,.42)}
+[data-paint=red].tg2-mark-token,[data-paint=red].tg2-mark-gap{--marker-color:rgba(248,113,113,.42)}
+.tg2-mark-token[data-paint]:not(.w):not(.rb),.tg2-mark-token[data-paint].w>.wb,.tg2-mark-token[data-paint].rb>.kj,.tg2-mark-gap[data-paint]{
+ background-color:var(--marker-color)!important;border-radius:0;box-decoration-break:clone;-webkit-box-decoration-break:clone
 }
-[data-theme=dark] .tg2-mark-token[data-paint=yellow]{--marker-color:rgba(250,204,21,.28)}
-[data-theme=dark] .tg2-mark-token[data-paint=green]{--marker-color:rgba(52,211,153,.28)}
-[data-theme=dark] .tg2-mark-token[data-paint=pink]{--marker-color:rgba(244,114,182,.28)}
-[data-theme=dark] .tg2-mark-token[data-paint=blue]{--marker-color:rgba(96,165,250,.28)}
-#materi{padding-bottom:230px!important}
+[data-theme=dark] :is(.tg2-mark-token,.tg2-mark-gap)[data-paint=yellow]{--marker-color:rgba(250,204,21,.32)}
+[data-theme=dark] :is(.tg2-mark-token,.tg2-mark-gap)[data-paint=green]{--marker-color:rgba(52,211,153,.32)}
+[data-theme=dark] :is(.tg2-mark-token,.tg2-mark-gap)[data-paint=pink]{--marker-color:rgba(244,114,182,.32)}
+[data-theme=dark] :is(.tg2-mark-token,.tg2-mark-gap)[data-paint=blue]{--marker-color:rgba(96,165,250,.34)}
+[data-theme=dark] :is(.tg2-mark-token,.tg2-mark-gap)[data-paint=orange]{--marker-color:rgba(251,146,60,.34)}
+[data-theme=dark] :is(.tg2-mark-token,.tg2-mark-gap)[data-paint=purple]{--marker-color:rgba(167,139,250,.38)}
+[data-theme=dark] :is(.tg2-mark-token,.tg2-mark-gap)[data-paint=cyan]{--marker-color:rgba(34,211,238,.30)}
+[data-theme=dark] :is(.tg2-mark-token,.tg2-mark-gap)[data-paint=red]{--marker-color:rgba(248,113,113,.32)}
+#materi{padding-bottom:280px!important}
 @media(max-width:440px){
  #tg2-marker-bar{gap:5px}
- #tg2-marker-bar button{padding:5px 7px;font-size:11px}
- #tg2-marker-bar .tg2-color{width:26px;height:26px;min-height:26px;padding:0}
+ #tg2-marker-bar button{padding:5px 9px;font-size:11px}
+ #tg2-marker-bar .tg2-marker-palette{gap:5px}
+ #tg2-marker-bar .tg2-color{width:31px;height:31px;min-height:31px;padding:0}
  #matBox .mtools{padding:7px 8px calc(7px + env(safe-area-inset-bottom,0px))!important}
- #materi{padding-bottom:270px!important}
+ #materi{padding-bottom:300px!important}
+}
+@media(max-width:350px){
+ #tg2-marker-bar .tg2-marker-palette{gap:4px}
+ #tg2-marker-bar .tg2-color{width:27px;height:27px;min-height:27px}
+ #tg2-marker-bar .tg2-marker-tools{gap:4px}
+ #tg2-marker-bar button{padding:5px 7px}
 }
 /* Floating calculator */
 #tg2-calc-open[hidden],#tg2-calc[hidden]{display:none!important}
@@ -2380,7 +2398,8 @@ body>[role="dialog"]{z-index:10001!important}
 const box=document.getElementById('matBox'),langSelect=document.getElementById('langBtn'),wrapper=document.createElement('span');
 wrapper.className='lang-control';langSelect.before(wrapper);wrapper.append(langSelect);
 const msg=(id,jv,ja)=>LANG==='jv'?jv:LANG==='ja'?ja:id;
-const palette={yellow:'#facc15',green:'#34d399',pink:'#f472b6',blue:'#60a5fa'};
+const palette={yellow:'#facc15',green:'#34d399',pink:'#f472b6',blue:'#60a5fa',orange:'#fb923c',purple:'#a78bfa',cyan:'#22d3ee',red:'#f87171'};
+const colorNames={yellow:['Kuning','Kuning','黄色'],green:['Hijau','Ijo','緑'],pink:['Merah muda','Jambon','ピンク'],blue:['Biru','Biru','青'],orange:['Oranye','Oranye','オレンジ'],purple:['Ungu','Ungu','紫'],cyan:['Sian','Sian','シアン'],red:['Merah','Abang','赤']};
 const storageKey='tg2_marker_v1';
 let records={};
 try{const parsed=JSON.parse(localStorage.getItem(storageKey)||'{}');if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))records=parsed;}catch(_){}
@@ -2393,7 +2412,9 @@ function save(){
  try{localStorage.setItem(storageKey,JSON.stringify(records));storageFailed=false;}catch(_){storageFailed=true;}
 }
 function mark(el,c){
- if(c&&Object.hasOwn(palette,c))el.dataset.paint=c;else delete el.dataset.paint;
+ const after=c&&Object.hasOwn(palette,c)?c:undefined;
+ if(el.dataset.paint===after)return;
+ if(after)el.dataset.paint=after;else delete el.dataset.paint;
 }
 function wrapText(root,prefix){
  let i=0;
@@ -2419,7 +2440,68 @@ function wrapText(root,prefix){
   el.classList.add('tg2-mark-token');el.dataset.markId=prefix+'w'+(j++);
  }
 }
-function setMode(next){mode=next;box.classList.toggle('tg2-drawing',mode!=='off');updateBar()}
+
+// The legacy character IDs are kept so saved marks and page/language keys remain valid.
+function splitMarkUnits(root){
+  const data=pageData();let migrated=false;
+  const seg=typeof Intl.Segmenter==='function'?new Intl.Segmenter(undefined,{granularity:'grapheme'}):null;
+  for(const token of [...root.querySelectorAll('[data-mark-id]')]){
+   const legacy=token.dataset.markId;
+   if(!legacy||legacy.includes(':c'))continue;
+   const old=data[legacy];let index=0;
+   // Do not split or color the furigana/translation above the text.
+   const walker=document.createTreeWalker(token,NodeFilter.SHOW_TEXT);
+   const nodes=[];let n;
+   while(n=walker.nextNode())if(!n.parentElement.closest('.hr,.am,rt,rp,svg,summary'))nodes.push(n);
+   for(const t of nodes){
+    const frag=document.createDocumentFragment();
+    const parts=seg?Array.from(seg.segment(t.nodeValue),x=>x.segment):Array.from(t.nodeValue);
+    for(const ch of parts){
+     if(!ch.trim()){frag.append(ch);continue;}
+     const span=document.createElement('span');span.className='tg2-mark-token tg2-mark-char';
+     const id=legacy+':c'+index++;span.dataset.markId=id;span.textContent=ch;
+     if(old&&Object.hasOwn(palette,old)&&!Object.hasOwn(data,id)){data[id]=old;migrated=true;}
+     frag.append(span);
+    }
+    t.replaceWith(frag);
+   }
+   if(index){
+    token.classList.remove('tg2-mark-token');delete token.dataset.markId;delete token.dataset.paint;
+    if(Object.hasOwn(data,legacy)){delete data[legacy];migrated=true;}
+   }
+  }
+  if(migrated)save();
+ }
+let frame=0, geometryDirty=true, gapLinks=[];
+const markable='.tg2-mark-char[data-mark-id]';
+function linkGaps(root){
+ // Bridge only whitespace inside the same body block and between two painted characters.
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ const spaces=[];let n;
+ while(n=walker.nextNode()){
+  if(n.nodeValue&&/^\s+$/u.test(n.nodeValue)&&!n.parentElement.closest('.hr,.am,rt,rp,svg,summary,script,style,button,.tg2-mark-gap'))spaces.push(n);
+ }
+ for(const t of spaces){
+  const gap=document.createElement('span');gap.className='tg2-mark-gap';gap.textContent=t.nodeValue;t.replaceWith(gap);
+ }
+ const sequence=[...root.querySelectorAll(markable+',.tg2-mark-gap')];
+ const block=el=>el?.closest('p,td,th,.fr,.fq,.fm,.fx')||root;
+ for(let i=0;i<sequence.length;i++){
+  const gap=sequence[i];if(!gap.classList.contains('tg2-mark-gap'))continue;
+  const left=sequence[i-1],right=sequence[i+1];
+  if(left?.matches(markable)&&right?.matches(markable)&&block(left)===block(gap)&&block(right)===block(gap))gapLinks.push({gap,left,right});
+ }
+}
+function refreshGaps(){
+ for(const {gap,left,right} of gapLinks){
+  const c=left.dataset.paint;
+  mark(gap,c&&c===right.dataset.paint?c:undefined);
+ }
+}
+function setMode(next){
+ if(active)finish();
+ mode=next;box.classList.toggle('tg2-drawing',mode!=='off');updateBar();
+}
 function updateBar(){
  const bar=box.querySelector('#tg2-marker-bar');if(!bar)return;
  bar.querySelector('[data-mark-tool=brush]').setAttribute('aria-pressed',mode==='brush');
@@ -2428,54 +2510,140 @@ function updateBar(){
  bar.querySelector('[data-mark-tool=undo]').disabled=!undo.some(x=>x.page===mat.p);
  bar.querySelector('[data-mark-tool=clear]').disabled=!Object.keys(pageData()).length;
  const count=Object.keys(pageData()).length;
- const status=mode==='brush'?msg('Geser di atas teks untuk menandai','Usap teks kanggo nandhani','文字をなぞってマーク'):mode==='erase'?msg('Geser untuk menghapus tanda','Usap kanggo mbusak tandha','なぞって消去'):msg('Stabilo mati · scroll seperti biasa','Stabilo mati · scroll kaya biasane','マーカーオフ · スクロール可能');
+ const status=mode==='brush'?msg('Usap teks untuk mewarnai · ketuk Stabilo untuk scroll','Usap teks kanggo nandhani · pencet Stabilo kanggo scroll','なぞってマーク · オフでスクロール'):mode==='erase'?msg('Usap teks untuk menghapus','Usap kanggo mbusak tandha','なぞって消去'):msg('Stabilo mati · scroll seperti biasa','Stabilo mati · scroll kaya biasane','マーカーオフ · スクロール可能');
  bar.querySelector('#tg2-marker-status').textContent=status+' · '+count+' '+msg('tanda','tandha','箇所')+(storageFailed?' · '+msg('Gagal menyimpan','Gagal nyimpen','保存失敗'):'');
+}
+function applyPage(){
+ const data=pageData();
+ for(const el of box.querySelectorAll(markable))mark(el,data[el.dataset.markId]);
+ refreshGaps();
 }
 function decorate(){
  const main=box.querySelector('.mtext'),translation=box.querySelector('.mtr'),tools=box.querySelector('.mtools');if(!main||!tools)return;
- wrapText(main,'jp:');
- if(translation)wrapText(translation,'tr:'+LANG+':');
- const data=pageData();
- for(const el of box.querySelectorAll('[data-mark-id]'))mark(el,data[el.dataset.markId]);
+ if(tools.querySelector('#tg2-marker-bar'))return;
+ gapLinks=[];
+ wrapText(main,'jp:');splitMarkUnits(main);linkGaps(main);
+ if(translation){wrapText(translation,'tr:'+LANG+':');splitMarkUnits(translation);linkGaps(translation);}
+ applyPage();geometryDirty=true;
  const bar=document.createElement('div');bar.id='tg2-marker-bar';
- bar.innerHTML=`<button type="button" data-mark-tool="brush" aria-pressed="false">✎ ${msg('Stabilo','Stabilo','マーカー')}</button>
- ${Object.entries(palette).map(([k,v],i)=>'<button type="button" class="tg2-color" data-mark-color="'+k+'" aria-label="'+[msg('Kuning','Kuning','黄色'),msg('Hijau','Ijo','緑'),msg('Merah muda','Jambon','ピンク'),msg('Biru','Biru','青')][i]+'" aria-pressed="false" style="--swatch:'+v+'"></button>').join('')}
- <button type="button" data-mark-tool="erase" aria-pressed="false">${msg('Hapus','Busak','消しゴム')}</button><button type="button" data-mark-tool="undo">↶ Undo</button><button type="button" data-mark-tool="clear">${msg('Reset','Reset','全消去')}</button><small id="tg2-marker-status" aria-live="polite"></small>`;
- tools.append(bar);setMode(mode);
+ const controls=document.createElement('div');controls.className='tg2-marker-tools';
+ controls.innerHTML='<button type="button" data-mark-tool="brush" aria-pressed="false">✎ '+msg('Stabilo','Stabilo','マーカー')+'</button>'+
+ '<button type="button" data-mark-tool="erase" aria-pressed="false">'+msg('Hapus','Busak','消しゴム')+'</button><button type="button" data-mark-tool="undo">↶ Undo</button><button type="button" data-mark-tool="clear">'+msg('Reset','Reset','全消去')+'</button>';
+ const colors=document.createElement('div');colors.className='tg2-marker-palette';colors.setAttribute('role','group');colors.setAttribute('aria-label',msg('Warna stabilo','Werna stabilo','マーカー色'));
+ for(const [key,value] of Object.entries(palette)){
+  const swatch=document.createElement('button');swatch.type='button';swatch.className='tg2-color';swatch.dataset.markColor=key;
+  const name=msg(...colorNames[key]);swatch.setAttribute('aria-label',name);swatch.title=name;swatch.setAttribute('aria-pressed','false');swatch.style.setProperty('--swatch',value);colors.append(swatch);
+ }
+ const status=document.createElement('small');status.id='tg2-marker-status';status.setAttribute('aria-live','polite');
+ bar.append(controls,colors,status);tools.append(bar);setMode(mode);
 }
 const original=renderMateri;
 renderMateri=function(){finish();original();decorate();};
-function paintAt(x,y){
- if(!active)return;
- const el=document.elementFromPoint(x,y)?.closest('[data-mark-id]');
- if(!el||!box.contains(el))return;
- const id=el.dataset.markId,data=pageData(active.page),before=data[id],after=mode==='erase'?undefined:color;
- if(before===after)return;
- if(!Object.hasOwn(active.changes,id))active.changes[id]=before??null;
- if(after)data[id]=after;else delete data[id];
- mark(el,after);
+// Cache visible glyph rectangles once per stroke; no repeated DOM hit-testing during a drag.
+function hitMap(){
+ const hits=[],clipCache=new Map(),dock=box.querySelector('.mtools')?.getBoundingClientRect();
+ const bottom=dock&&dock.top>0&&dock.top<innerHeight?dock.top:innerHeight;
+ for(const el of box.querySelectorAll(markable)){
+  const r=el.getBoundingClientRect();if(!r.width||!r.height||r.bottom<0||r.top>bottom||r.right<0||r.left>innerWidth)continue;
+  let left=Math.max(0,r.left),right=Math.min(innerWidth,r.right),top=Math.max(0,r.top),base=Math.min(bottom,r.bottom);
+  // A horizontally scrollable formula/table can contain invisible glyphs beyond its clip.
+  for(let p=el.parentElement;p&&p!==box;p=p.parentElement){
+   if(!p.matches('.tbw,.fm,.frb,.fmb'))continue;
+   let clip=clipCache.get(p);if(!clip){clip=p.getBoundingClientRect();clipCache.set(p,clip);}
+   left=Math.max(left,clip.left);right=Math.min(right,clip.right);
+   top=Math.max(top,clip.top);base=Math.min(base,clip.bottom);
+  }
+  if(right>left&&base>top)hits.push({el,left,right,top,bottom:base});
+ }
+ geometryDirty=false;return hits;
 }
+function nearest(hits,x,y,pad){
+ let best=null,score=Infinity;
+ for(const r of hits){
+  const dx=Math.max(r.left-x,0,x-r.right),dy=Math.max(r.top-y,0,y-r.bottom);
+  if(dx>pad||dy>pad)continue;
+  const rank=dy*3+dx+Math.abs(x-(r.left+r.right)/2)*.001+Math.abs(y-(r.top+r.bottom)/2)*.001;
+  if(rank<score){score=rank;best=r.el;}
+ }
+ return best;
+}
+// Segment/rectangle intersection: fills skipped glyphs even when event sampling is sparse.
+function intersects(a,b,r,pad){
+ let t0=0,t1=1;
+ const dx=b.x-a.x,dy=b.y-a.y;
+ const left=r.left+.1,right=r.right-.1,top=r.top-pad,bottom=r.bottom+pad;
+ if(Math.max(a.x,b.x)<left||Math.min(a.x,b.x)>right||Math.max(a.y,b.y)<top||Math.min(a.y,b.y)>bottom)return false;
+ for(const [origin,delta,min,max] of [[a.x,dx,left,right],[a.y,dy,top,bottom]]){
+  if(Math.abs(delta)<1e-6){if(origin<min||origin>max)return false;continue;}
+  const x=(min-origin)/delta,y=(max-origin)/delta;
+  t0=Math.max(t0,Math.min(x,y));t1=Math.min(t1,Math.max(x,y));if(t0>t1)return false;
+ }
+ return true;
+}
+function paint(el,stroke){
+ if(!el||!el.isConnected)return false;
+ const id=el.dataset.markId,data=pageData(stroke.page),before=data[id],after=stroke.mode==='erase'?undefined:stroke.color;
+ if(before===after)return false;
+ if(!Object.hasOwn(stroke.changes,id))stroke.changes[id]=before??null;
+ if(after)data[id]=after;else delete data[id];
+ mark(el,after);return true;
+}
+function point(e){return {x:e.clientX,y:e.clientY};}
+function queue(e){
+ if(!active)return;
+ const samples=typeof e.getCoalescedEvents==='function'?e.getCoalescedEvents():[];
+ for(const sample of samples)active.points.push(point(sample));
+ const p=point(e),last=active.points[active.points.length-1];
+ if(!last||last.x!==p.x||last.y!==p.y)active.points.push(p);
+ if(!frame)frame=requestAnimationFrame(flushStroke);
+}
+function flushStroke(){
+ if(frame){cancelAnimationFrame(frame);frame=0;}
+ const stroke=active;if(!stroke||!stroke.points.length)return;
+ if(geometryDirty){stroke.hits=hitMap();stroke.last=stroke.points[0];}
+ let changed=false;
+ const tolerance=stroke.touch?6:3,pad=stroke.touch?3:1;
+ for(const p of stroke.points.splice(0)){
+  const a=stroke.last;
+  if(Math.hypot(p.x-a.x,p.y-a.y)<.3){changed=paint(nearest(stroke.hits,p.x,p.y,tolerance),stroke)||changed;}
+  else{
+   let hit=false;
+   for(const r of stroke.hits)if(intersects(a,p,r,pad)){hit=true;changed=paint(r.el,stroke)||changed;}
+   if(!hit)changed=paint(nearest(stroke.hits,p.x,p.y,tolerance),stroke)||changed;
+  }
+  stroke.last=p;
+ }
+ if(changed)refreshGaps();
+}
+function pushUndo(entry){undo.push(entry);if(undo.length>100)undo.shift();}
 function finish(){
  if(!active)return;
- if(Object.keys(active.changes).length){undo.push({page:active.page,changes:active.changes});if(undo.length>100)undo.shift();save();}
- active=null;updateBar();
+ flushStroke();const stroke=active;active=null;
+ if(Object.keys(stroke.changes).length){pushUndo({page:stroke.page,changes:stroke.changes});save();}
+ try{if(box.hasPointerCapture(stroke.id))box.releasePointerCapture(stroke.id);}catch(_){}
+ updateBar();
 }
 box.addEventListener('pointerdown',e=>{
  if(mode==='off'||e.button!==0||!e.isPrimary||!e.target.closest('.mtext,.mtr')||e.target.closest('summary'))return;
- e.preventDefault();finish();active={page:mat.p,id:e.pointerId,x:e.clientX,y:e.clientY,changes:{}};
+ e.preventDefault();finish();
+ const p=point(e);active={page:mat.p,id:e.pointerId,mode,color,touch:e.pointerType==='touch',last:p,points:[p],hits:hitMap(),changes:{}};
  try{box.setPointerCapture(e.pointerId)}catch(_){}
- paintAt(e.clientX,e.clientY);
-});
+ flushStroke();
+},{passive:false});
 box.addEventListener('pointermove',e=>{
  if(!active||active.id!==e.pointerId)return;
- e.preventDefault();const dx=e.clientX-active.x,dy=e.clientY-active.y,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/5));
- for(let i=1;i<=n;i++)paintAt(active.x+dx*i/n,active.y+dy*i/n);
- active.x=e.clientX;active.y=e.clientY;
-});
-for(const ev of ['pointerup','pointercancel','lostpointercapture'])box.addEventListener(ev,e=>{if(active?.id===e.pointerId)finish();});
+ e.preventDefault();queue(e);
+},{passive:false});
+box.addEventListener('pointerup',e=>{if(active?.id===e.pointerId){queue(e);finish();}});
+for(const ev of ['pointercancel','lostpointercapture'])box.addEventListener(ev,e=>{if(active?.id===e.pointerId)finish();});
+box.addEventListener('contextmenu',e=>{if(mode!=='off'&&e.target.closest('.mtext,.mtr:not(summary)')&&!e.target.closest('summary'))e.preventDefault();});
+window.addEventListener('scroll',()=>{geometryDirty=true;},{capture:true,passive:true});
+window.addEventListener('resize',()=>{geometryDirty=true;},{passive:true});
+window.addEventListener('blur',finish);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mode!=='off')setMode('off');});
 box.addEventListener('click',e=>{
  const c=e.target.closest('[data-mark-color]'),b=e.target.closest('[data-mark-tool]');
- if(c){color=c.dataset.markColor;setMode('brush');return;}
+ if(c&&Object.hasOwn(palette,c.dataset.markColor)){color=c.dataset.markColor;setMode('brush');return;}
  if(!b)return;
  finish();const act=b.dataset.markTool;
  if(act==='brush'||act==='erase'){setMode(mode===act?'off':act);return;}
@@ -2483,14 +2651,13 @@ box.addEventListener('click',e=>{
   const index=undo.map(x=>x.page).lastIndexOf(mat.p);if(index<0)return;
   const change=undo.splice(index,1)[0].changes,data=pageData();
   for(const [id,before] of Object.entries(change)){if(before)data[id]=before;else delete data[id];}
-  for(const el of box.querySelectorAll('[data-mark-id]'))mark(el,data[el.dataset.markId]);
-  save();updateBar();return;
+  applyPage();save();updateBar();return;
  }
  if(act==='clear'){
   const page=mat.p;
   askConfirm(msg('Hapus semua tanda di halaman ini?','Busak kabeh tandha ing kaca iki?','このページのマークをすべて消しますか？'),()=>{
-   const prev={...pageData(page)};undo.push({page,changes:prev});records[page]={};
-   if(mat.p===page)for(const el of box.querySelectorAll('[data-mark-id]'))mark(el,null);
+   const prev={...pageData(page)};pushUndo({page,changes:prev});records[page]={};
+   if(mat.p===page)applyPage();
    save();updateBar();
   });
  }
