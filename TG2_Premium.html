@@ -1734,48 +1734,73 @@ $('#babBox').addEventListener('click',e=>{
   $('#bNext').onclick=()=>{ bab.i++; renderBab(); };
 });
 
-/* ---------- Tebak Kanji (Mode Pencet Metu Arti) ---------- */
-const quiz = {started:false, ch:0, list:[], openAll:false};
+/* ---------- Tebak Kanji · single flip flashcard ---------- */
+const quiz = {started:false,ch:0,list:[],i:0,flipped:false};
 function startQuiz(){
-  quiz.list = STUDY_VOCAB.filter(v => quiz.ch===0 || v.ch===quiz.ch);
-  renderQuiz();
+  quiz.list=STUDY_VOCAB.filter(v=>quiz.ch===0||v.ch===quiz.ch);
+  quiz.i=0;quiz.flipped=false;renderQuiz();
+}
+function quizFlipState(){
+  const card=$('#kfCard'),front=$('#kfFront'),back=$('#kfBack');
+  if(!card||!quiz.list.length)return;
+  const v=quiz.list[quiz.i];
+  card.classList.toggle('kf-flipped',quiz.flipped);
+  card.setAttribute('aria-pressed',String(quiz.flipped));
+  front.setAttribute('aria-hidden',String(quiz.flipped));
+  back.setAttribute('aria-hidden',String(!quiz.flipped));
+  const label=quiz.flipped?[v.jp,v.y||v.jp,LANG==='ja'?'':meaning(v.id),lx('Ketuk untuk kembali','Pencet kanggo bali','タップして表へ')]:[v.jp,lx('Ketuk untuk melihat jawaban','Pencet kanggo ndeleng jawaban','タップして答えを表示')];
+  card.setAttribute('aria-label',label.filter(Boolean).join(' · '));
+}
+function updateQuizCard(){
+  const card=$('#kfCard');if(!card)return;
+  const total=quiz.list.length;quiz.i=Math.max(0,Math.min(quiz.i,total-1));quiz.flipped=false;
+  const v=quiz.list[quiz.i];if(!v)return;
+  card.classList.add('kf-instant');
+  $('#kfFrontWord').textContent=v.jp;$('#kfBackWord').textContent=v.jp;
+  $('#kfFrontWord').classList.toggle('kf-long',Array.from(v.jp).length>10);
+  $('#kfBackWord').classList.toggle('kf-long',Array.from(v.jp).length>10);
+  $('#kfReading').textContent=v.y||v.jp;
+  $('#kfMeaning').hidden=LANG==='ja';
+  $('#kfMeaning').textContent=LANG==='ja'?'':meaning(v.id);
+  $('#kfChapter').textContent=T('chapterLabel')(v.ch);
+  $('#kfProgress').textContent=(quiz.i+1)+' / '+total;
+  $('#kfBar').style.width=((quiz.i+1)/total*100)+'%';
+  $('#kfPrev').disabled=quiz.i===0;$('#kfNext').disabled=quiz.i===total-1;
+  quizFlipState();
+  // Reset to the front instantly between cards; only tapping the card animates.
+  void card.offsetWidth;card.classList.remove('kf-instant');
 }
 function renderQuiz(){
-  const box = $('#quizBox');
-  const chLabels = [T('all'), ...[1,2,3,4,5,6].map(n=>T('chapterLabel')(n))];
-  const chipsHtml = chLabels.map((l,i)=>`<button class="chip" aria-pressed="${i===quiz.ch}" data-kch="${i}">${l} (${STUDY_COUNTS[i]})</button>`).join('');
-  const cardsHtml = quiz.list.map((v,idx)=>`
-    <button type="button" class="kcard${quiz.openAll?' open':''}" data-kidx="${idx}" aria-expanded="${quiz.openAll}">
-      <span class="kjp">${esc(v.jp)}</span>
-      <span class="krev">
-        ${v.y?`<span class="kyomi">${esc(v.y)}</span>`:''}
-        <span class="kid">${esc(meaning(v.id))}</span>
-      </span>
-      <span class="khint">${LANG!=='ja'?'Pencet kanggo ndeleng arti':'タップで意味を表示'}</span>
-    </button>`).join('');
-  box.innerHTML = `
-    <p class="prog">${LANG!=='ja'?'Mode Kartu Kanji · Pencet kanji kanggo metu furigana & arti Indonesia':'漢字カード・タップすると読みとインドネシア語訳が表示されます'} (${quiz.list.length})</p>
-    <div class="chips">${chipsHtml}</div>
-    <div class="chips">
-      <button class="chip" type="button" data-kact="shuffle">${LANG!=='ja'?'Acak Urutan':'シャッフル'}</button>
-      <button class="chip" type="button" data-kact="toggleAll">${quiz.openAll?(LANG!=='ja'?'Tutup Kabeh':'すべて隠す'):(LANG!=='ja'?'Buka Kabeh':'すべて表示')}</button>
-    </div>
-    <div class="kgrid">${cardsHtml}</div>`;
+  const box=$('#quizBox');
+  const labels=[T('all'),...[1,2,3,4,5,6].map(n=>T('chapterLabel')(n))];
+  const chips=labels.map((l,i)=>'<button type="button" class="chip" data-kch="'+i+'" aria-pressed="'+(i===quiz.ch)+'">'+esc(l)+' ('+STUDY_COUNTS[i]+')</button>').join('');
+  box.innerHTML='<div class="kf-toolbar"><div class="chips">'+chips+'</div><div class="kf-tools"><button type="button" class="chip" data-kact="shuffle">↻ '+lx('Acak','Acak','シャッフル')+'</button><button type="button" class="chip" data-kact="restart">'+lx('Ulangi','Baleni','最初から')+'</button></div></div>'+
+   '<div class="kf-deck"><div class="kf-meta"><span id="kfChapter"></span><strong id="kfProgress" aria-live="polite"></strong></div><div class="kf-track"><span id="kfBar"></span></div>'+
+   '<button type="button" id="kfCard" class="kf-card" aria-pressed="false"><span class="kf-inner"><span class="kf-face kf-front" id="kfFront"><span class="kf-word" id="kfFrontWord" lang="ja"></span><span class="kf-hint">'+lx('Ketuk untuk membalik','Pencet kanggo mbalik','タップして裏返す')+' ↻</span></span>'+
+   '<span class="kf-face kf-back" id="kfBack" aria-hidden="true"><span class="kf-answer-label">'+lx('Jawaban','Wangsulan','答え')+'</span><span class="kf-answer-word" id="kfBackWord" lang="ja"></span><span class="kf-reading" id="kfReading" lang="ja"></span><span class="kf-meaning" id="kfMeaning"></span><span class="kf-hint">'+lx('Ketuk untuk kembali','Pencet kanggo bali','タップして表へ')+' ↻</span></span></span></button>'+
+   '<div class="kf-nav"><button type="button" id="kfPrev" class="btn secondary" data-kact="prev">‹ '+lx('Sebelumnya','Sadurunge','前へ')+'</button><button type="button" id="kfNext" class="btn" data-kact="next">'+lx('Berikutnya','Sabanjure','次へ')+' ›</button></div></div>';
+  updateQuizCard();
 }
-function refreshQuiz(){ if(quiz.started) renderQuiz(); }
-$('#quizBox').addEventListener('click', e=>{
-  const chBtn = e.target.closest('[data-kch]');
-  if(chBtn){ quiz.ch = Number(chBtn.dataset.kch); quiz.openAll = false; startQuiz(); return; }
-  const actBtn = e.target.closest('[data-kact]');
-  if(actBtn){
-    if(actBtn.dataset.kact==='shuffle'){ quiz.list = shuffle(quiz.list); renderQuiz(); return; }
-    if(actBtn.dataset.kact==='toggleAll'){ quiz.openAll = !quiz.openAll; renderQuiz(); return; }
-  }
-  const card = e.target.closest('.kcard');
-  if(card){
-    const opened = card.classList.toggle('open');
-    card.setAttribute('aria-expanded', opened ? 'true' : 'false');
-  }
+function refreshQuiz(){
+  if(quiz.started){const flipped=quiz.flipped;renderQuiz();quiz.flipped=flipped;quizFlipState();}
+}
+function moveQuiz(step){
+  const next=quiz.i+step;if(next<0||next>=quiz.list.length)return;
+  quiz.i=next;updateQuizCard();
+}
+$('#quizBox').addEventListener('click',e=>{
+  const ch=e.target.closest('[data-kch]');
+  if(ch){quiz.ch=Number(ch.dataset.kch);startQuiz();return;}
+  const act=e.target.closest('[data-kact]')?.dataset.kact;
+  if(act==='shuffle'){quiz.list=shuffle(quiz.list);quiz.i=0;updateQuizCard();return;}
+  if(act==='restart'){quiz.i=0;updateQuizCard();return;}
+  if(act==='prev'){moveQuiz(-1);return;}
+  if(act==='next'){moveQuiz(1);return;}
+  if(e.target.closest('#kfCard')){quiz.flipped=!quiz.flipped;quizFlipState();}
+});
+$('#quizBox').addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();moveQuiz(e.key==='ArrowLeft'?-1:1);}
 });
 
 /* ---------- Simulasi Ujian ---------- */
@@ -2447,6 +2472,40 @@ header #langBtn:focus-visible,header #themeBtn:focus-visible{outline:2px solid #
 .tg2-ref-link,.tg2-ref-back{font:650 13px inherit;font-family:inherit;font-weight:650;font-size:13px;cursor:pointer;border:1px solid var(--indigo);color:var(--indigo);background:var(--card);border-radius:8px;padding:7px 10px;min-height:38px;touch-action:manipulation;text-align:left}
 .tg2-ref-link:hover,.tg2-ref-back:hover{background:var(--indigo-soft)}
 .tg2-ref-back{position:sticky;top:6px;z-index:40;margin:0 0 10px;box-shadow:0 2px 8px #0002}
+
+
+/* Single-card Kanji flashcards */
+#quizBox .kf-toolbar{display:flex;flex-direction:column;gap:8px}
+#quizBox .kf-toolbar .chips{margin:0}
+#quizBox .kf-tools{display:flex;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+#quizBox .kf-deck{max-width:540px;margin:16px auto 2px;display:grid;gap:12px}
+.kf-meta{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:13px;font-weight:600}
+.kf-meta strong{font-variant-numeric:tabular-nums;color:var(--ink)}
+.kf-track{height:5px;background:var(--line);border-radius:99px;overflow:hidden}
+.kf-track span{display:block;height:100%;background:var(--indigo);border-radius:99px;transition:width .2s ease}
+#quizBox .kf-card{display:block;width:100%;padding:0;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer;perspective:1200px;text-align:center;border-radius:22px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#quizBox .kf-card:focus-visible{outline:3px solid var(--indigo);outline-offset:4px}
+.kf-inner{display:grid;grid-template-columns:minmax(0,1fr);width:100%;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .48s cubic-bezier(.2,.7,.25,1)}
+.kf-card.kf-flipped .kf-inner{transform:rotateY(180deg)}
+.kf-card.kf-instant .kf-inner{transition:none!important}
+.kf-face{grid-area:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:28px 20px;min-height:clamp(250px,38vh,360px);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow-sm);backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow-wrap:anywhere;min-width:0}
+.kf-front{background:var(--surface-2,var(--card));transform:rotateY(0deg)}
+.kf-back{background:var(--indigo-soft);border-color:var(--indigo);transform:rotateY(180deg)}
+.kf-word,.kf-answer-word{display:block;font-family:"Noto Serif JP","Noto Sans JP",serif;font-weight:750;line-height:1.4;color:var(--ink);max-width:100%;overflow-wrap:anywhere}
+.kf-word{font-size:clamp(2.15rem,8vw,3.6rem)}
+.kf-answer-word{font-size:clamp(1.5rem,5.8vw,2.5rem)}
+.kf-word.kf-long{font-size:clamp(1.55rem,5vw,2.2rem)}
+.kf-answer-word.kf-long{font-size:clamp(1.15rem,4vw,1.8rem)}
+.kf-answer-label{font-size:12px;font-weight:700;color:var(--indigo)}
+.kf-reading{font-size:clamp(1rem,4vw,1.35rem);font-weight:650;color:var(--indigo);max-width:100%;overflow-wrap:anywhere}
+.kf-meaning{font-size:clamp(1rem,4vw,1.2rem);line-height:1.5;font-weight:600;max-width:100%;overflow-wrap:anywhere}
+.kf-meaning[hidden]{display:none!important}
+.kf-hint{margin-top:6px;color:var(--muted);font-size:12px;font-weight:500}
+.kf-nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#quizBox .kf-nav .btn{width:100%;min-height:46px;font-size:14px;white-space:normal}
+#quizBox .kf-nav .btn:disabled{opacity:.45;cursor:default}
+@media(max-width:380px){.kf-face{padding:24px 14px;min-height:250px}.kf-nav{gap:6px}#quizBox .kf-nav .btn{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.kf-inner,.kf-track span{transition:none!important}}
 
 /* Material highlighter */
 #tg2-marker-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%;justify-content:center;border-top:1px solid var(--line);padding-top:7px;order:3}
