@@ -1884,15 +1884,130 @@ function startExamStudy(n){
   exam.flags=new Set();exam.i=0;exam.answers={};exam.mode='review';exam.submitted=true;exam.studyMode=true;
   renderExamReview();
 }
+
+/* ---------- Navigable material references in exam explanations ---------- */
+let tg2ReferenceIndex=null;
+const tg2RefNorm=s=>String(s??'').normalize('NFKC').toLowerCase().replace(/[\s\u3000]/gu,'');
+const tg2RefChapter=p=>MG.findIndex(([a,b])=>p>=a&&p<=b);
+function tg2BuildReferenceIndex(){
+ if(tg2ReferenceIndex)return tg2ReferenceIndex;
+ const pages=MATERI.filter(p=>p.p>=11&&p.p<=152&&![30,62,94,120,142].includes(p.p));
+ const words=new Map();
+ const generic=new Set(['職長','作業者','作業','会社','現場','必要','確認','適切','正しい','最も','製品','食品','製造','工程','管理','対応','場合','こと','方法','行う','問題','使用','判断','実施','結果','重要','部下','上司','人','内容','対策','説明','状況','実際','設置','対象','状態','基本'].map(tg2RefNorm));
+ for(const page of pages){
+  for(const i of page.v){
+   const w=tg2RefNorm(gv(i)?.jp);
+   if(w.length<2||!/[一-龯々ァ-ヶa-z]/u.test(w)||generic.has(w)||/^[0-9]+$/.test(w))continue;
+   if(!words.has(w))words.set(w,new Set());words.get(w).add(page.p);
+  }
+ }
+ const terms=[...words.entries()].filter(([w,p])=>p.size<=65).map(([w,p])=>({w,p:[...p],weight:Math.min(2.4,Math.log((pages.length+1)/(p.size+1)))*Math.min(1.8,1+w.length/10)}));
+ const questionMap=new Map();
+ for(const bank of [...Object.values(UJIAN),...Object.values(SOAL_BANK)])
+  for(const q of bank)if(q.q&&(!questionMap.has(q.q)||(!questionMap.get(q.q).srcPages?.length&&q.srcPages?.length)))questionMap.set(q.q,q);
+ const cache=new Map();
+ tg2ReferenceIndex={terms,questionMap,cache};return tg2ReferenceIndex;
+}
+// These topics point to the relevant worked examples or terminology in the
+// December 2025 module, not to the original source of an invented exercise.
+const tg2TopicPages=[
+ [/1人1時間当たりの生産量|人時生産性|工数.*MH|MH.*工数/iu,[98,100]],
+ [/歩留[ままりり]*|歩留り/iu,[103,104,106,107]],
+ [/不良率/iu,[78,80,107]],
+ [/時間稼働率|負荷時間.*停止|稼働率/iu,[109,110,111]],
+ [/標準偏差|3σ|３σ/iu,[81,82]],
+ [/平均値は|平均重量|平均値.*ばらつき/iu,[78,81,82]],
+ [/全体の最大生産能力|ボトルネック/iu,[102,117]],
+ [/原単位/iu,[97]],
+ [/達成率|計画.*実績/iu,[98,99,101]],
+ [/サイクルタイム|理論生産数|1時間当たり.*何時間/iu,[98,100,111]],
+ [/廃棄量.*削減率/iu,[116,144,152]],
+ [/延べ労働時間.*災害件数/iu,[121]],
+ [/保留数量.*隔離/iu,[58,60]],
+ [/教育修了者.*修了率/iu,[22,23]],
+ [/PDCA|SDCA/iu,[64,65]],
+ [/フローダイアグラム|製造工程一覧図/iu,[51,52,53]],
+ [/パレート図/iu,[86]],[/ヒストグラム/iu,[88,89]],[/散布図|相関関係/iu,[87]],
+ [/管理図/iu,[90,92,93]],[/特性要因図/iu,[91]],
+ [/妥当性確認|Validation/iu,[59]],[/トレーサビリティ|トレースバック|トレースフォワード/iu,[77]],
+ [/OSHMS/iu,[152]],[/リスクアセスメント/iu,[133,134,135,136]],
+ [/フールプルーフ|フェールセーフ/iu,[131,132]],
+ [/ハラスメント/iu,[25,26,27,28,29]],
+ [/SDGs|ESG|デューデリジェンス/iu,[145,146]],
+ [/フードディフェンス/iu,[144,145]],[/永住許可|永住権/iu,[11,12]]
+];
+const tg2CuratedQuestions={"新人が手順を読んでも作業を再現できない。職長はどうするか。":[22,23],"交代時、未処理の異常品がある。引継ぎで最も必要な情報は何か。":[19,24],"外国人作業者が指示を聞き違えた。再発防止に適切なのはどれか。":[23,24],"班員が危険な近道を提案した。納期が厳しい場合の職長の判断は。":[19,21],"同じミスが複数の作業者に発生した。まず何を調べるか。":[21,22],"作業改善の提案を班員から受けた。適切な対応は。":[20,65],"朝礼で優先して共有するものは何か。":[20,21],"改善を行った後、PDCAのCheckでは何をするか。":[64,65],"作業者が改善案を出したとき、職長が最初にすることは何か。":[20,65],"作業手順を改訂した後、班全員に必要なことは何か。":[22,24],"部下が失敗した原因を確認するとき、適切な対応はどれか。":[21,25],"目標が達成できなかった場合、PDCAのCheckで行うことは何か。":[64,65],"技能表を使う主な目的は何か。":[22,23],"欠員が発生した際、最も適切な人員配置はどれか。":[21,123],"加熱工程の記録に欠測が見つかった。出荷前の対応は。":[57,58,60],"生肉用の器具が加熱後の製品に接触した。主なリスクは。":[44,45],"アレルゲンを含む製品から含まない製品へ切替える。必要なのは。":[36,69],"冷蔵庫の温度が管理基準を外れた。何を優先するか。":[43,58],"手袋に穴が開いたことに気づいた。最も適切な対応は。":[40,41],"清掃後に洗剤が残っている疑いがある。該当する危害要因は。":[32,33],"HACCPのモニタリングで基準逸脱を発見した。次に必要なのは。":[57,58,60],"製品回収の連絡を受けた。ロット追跡に役立つものは。":[77],"原材料のアレルゲン表示が仕様書と一致しない。どうするか。":[69,34],"加熱記録に測定値がなく署名だけがある。適切な対応は何か。":[57,60],"洗浄用具を区域別に色分けする目的は何か。":[36,54],"金属検出機の確認用テストピースが検出されなかったらどうするか。":[47,58],"冷却工程の管理限界を超えた製品に必要な処置は何か。":[56,58],"清潔区域へ入る手袋を床に落とした。どうするか。":[40,41],"管理図で連続した上昇傾向を見つけた。職長の対応は。":[90,92,93],"不良の種類別件数を整理し優先順位を決めたい。使う道具は。":[86],"製品重量の平均は同じだがばらつきが増えた。何を確認するか。":[81,82],"測定器が校正期限を過ぎている。最も適切なのは。":[71],"顧客から包装の破れが報告された。調査の初期段階で必要なのは。":[77,69],"特性要因図を使う目的は。":[91],"規格外の計量値を発見した。再検査前に行うことは。":[79,80],"散布図で二つの変数が正の相関を示す。正しい解釈は。":[87],"同一ロットの重量が規格内でも徐々に減少している。何を確認するか。":[90,92],"クレームが包装破れに集中している。まず何をするか。":[77,91],"測定器の校正期限が切れていた。適切な対応はどれか。":[71],"規格上限と管理上限の関係について正しい説明はどれか。":[79,90],"チェックシートの主な用途は何か。":[90,91],"異常発生後に対策の有効性を判断するには何が必要か。":[64,65],"前工程に在庫がたまり、後工程の処理が遅い。確認するべきは。":[102,117],"設備の小停止が増えている。改善に使う記録は。":[109,114],"原材料が不足しそうだ。納期管理で適切な行動は。":[96,101],"段取り替えの時間短縮で安全な方法は。":[98,113],"保全計画の目的として適切なのは。":[113,114],"生産計画と実績の差が大きい。何をするか。":[98,99,101],"仕掛品が増える問題を改善する指標は。":[101,102],"需要が減ったときに過剰生産を防ぐには。":[95,96],"前工程の生産量が後工程より多い。仕掛品が増え続ける場合の対策は何か。":[102,117],"受注数が変更された場合、計画担当者が確認すべき情報は何か。":[96,101],"段取り替え時間を短縮する際、適切な改善は何か。":[98,113],"生産計画で設備保全時間を考慮する理由は何か。":[96,113],"生産遅延が見込まれるとき、納期管理として何を行うか。":[95,96,101],"棚卸数量と帳簿数量が異なった場合、まずどうするか。":[101,114],"清掃のため機械内部に手を入れる必要がある。適切な事前措置は。":[131,136,137],"通路に水たまりがある。職長はどう対応するか。":[125,138],"ヒヤリハット報告を集める主な理由は。":[127,128],"リスクアセスメントで最初に行うのは。":[133],"重い原料袋の反復運搬で腰痛を予防する方法は。":[132,136,137],"保護具の使用前に必要なのは。":[123,136],"非常口前に材料を置いている。どうするか。":[125,139],"OSHMSの運用で大切なのは。":[152],"安全カバーを外さないと清掃できない機械では、何を優先するか。":[131,136,137],"濡れた床で転倒の危険がある場合、最初に何をするか。":[125,138],"リスクアセスメントで危険性を見積もる要素は何か。":[133,134],"OSHMSで定期的に仕組みを評価する目的は何か。":[152],"重量物を人力で運ぶ際、作業方法を選ぶ基準は何か。":[132,136,137],"ヒヤリハットの報告を集める目的は何か。":[127,128],"食品ロス削減の取り組みとして適切なのは。":[116,151],"会社の環境方針に沿って電力を削減したい。適切なのは。":[115,152],"原料調達で複数の関係者と協力する理由は。":[143],"多様な作業者がいる班で公平な運営を行うには。":[146,147],"顧客情報を含む帳票を扱うときの適切な対応は。":[141,145],"設備を省資源型へ更新する判断で必要なのは。":[115,146],"食品会社で社会的責任を果たすために必要なのは。":[145,146],"製品の品質に関する虚偽報告を求められた。適切な対応は。":[19,145],"廃棄物の分別容器に異なる種類のごみが混入した。どうするか。":[116,151],"排水の管理値に異常が見つかった。適切な対応は何か。":[115],"電力使用量の削減効果を比較するとき必要なことは何か。":[115,152]};
+function tg2ResolveReference(q,hint){
+ const idx=tg2BuildReferenceIndex(), original=idx.questionMap.get(q.q), ch=Number(q.bab||original?.bab||hint)||0;
+ const recorded=(q.srcPages?.length?q.srcPages:original?.srcPages)||[];
+ const valid=[...new Set(recorded.map(Number).filter(p=>Number.isInteger(p)&&p>=1&&p<=MATERI.length))];
+ if(valid.length)return {kind:'recorded',pages:valid};
+ const key=String(ch)+'|'+q.q+'|'+(q.o?.[q.a]||'');
+ if(idx.cache.has(key))return idx.cache.get(key);
+ const prompt=tg2RefNorm(q.q),correct=tg2RefNorm(q.o?.[q.a]||''),joined=prompt+' '+correct;
+ const rule=tg2TopicPages.find(([re])=>re.test(joined));
+ let result;
+ if(Object.hasOwn(tg2CuratedQuestions,q.q)){result={kind:'related',pages:tg2CuratedQuestions[q.q]};}
+ else if(rule){result={kind:'related',pages:rule[1]};}
+ else{
+  const scores=new Map(),matches=[];
+  for(const term of idx.terms){
+   const inQ=prompt.includes(term.w),inA=correct.includes(term.w);if(!inQ&&!inA)continue;
+   matches.push(term);
+   const w=term.weight*(inQ&&inA?1.4:inQ?1:0.75);
+   for(const p of term.p)scores.set(p,(scores.get(p)||0)+w);
+  }
+  const ranked=[...scores].filter(([p])=>ch<1||ch>6||ch===tg2RefChapter(p)).sort((a,b)=>b[1]-a[1]||a[0]-b[0]);
+  if(ranked.length&&ranked[0][1]>=2.2){
+   const top=ranked[0],selected=[top[0]];
+   for(const [p,score] of ranked.slice(1))if(selected.length<2&&score>=top[1]*.8&&Math.abs(p-top[0])<=8)selected.push(p);
+   result={kind:'related',pages:selected};
+  }else if(ch>=1&&ch<=6){result={kind:'chapter',pages:[MG[ch][0]]};}
+  else result={kind:'none',pages:[]};
+ }
+ idx.cache.set(key,result);return result;
+}
+function tg2ReferenceHTML(q,hint){
+ const r=tg2ResolveReference(q,hint);
+ const label=r.kind==='recorded'?lx('Rujukan modul tercatat','Rujukan modul kacathet','登録済み教材参照'):r.kind==='related'?lx('Materi terkait · saran topik','Materi sing cocog · saran topik','関連教材・自動提案'):r.kind==='chapter'?lx('Bab terkait · halaman tepat belum ditemukan','Bab terkait · kaca pas durung ditemokake','関連章・該当ページ未特定'):lx('Rujukan belum ditemukan','Rujukan durung ditemokake','参照先未特定');
+ if(!r.pages.length)return '<div class="tg2-ref"><strong>'+esc(label)+'</strong></div>';
+ const buttons=r.pages.map(p=>{
+   const c=tg2RefChapter(p),chapter=c>=1&&c<=6?T('chapterLabel')(c):T('mG')[c];
+   return '<button type="button" class="tg2-ref-link" data-tg2-ref-page="'+p+'">'+esc(chapter+' · '+pageLabel(p)+(p>9?' (PDF '+p+')':''))+' <span aria-hidden="true">↗</span></button>';
+ }).join('');
+ return '<div class="tg2-ref"><strong>'+esc(label)+'</strong><div class="tg2-ref-pages">'+buttons+'</div></div>';
+}
+window.tg2ReferenceHTML=tg2ReferenceHTML;
+let tg2RefReturn=null;
+document.addEventListener('click',e=>{
+ const go=e.target.closest('[data-tg2-ref-page]'),back=e.target.closest('[data-tg2-ref-back]');
+ if(go){
+  const p=Number(go.dataset.tg2RefPage);if(!Number.isInteger(p)||p<1||p>MATERI.length)return;
+  const tab=document.querySelector('nav [aria-selected="true"]')?.dataset.tab;
+  if(tab&&tab!=='materi')tg2RefReturn={tab,y:window.scrollY};
+  mat.p=p;mat.hl='';const already=mat.started;
+  document.querySelector('nav [data-tab="materi"]')?.click();
+  if(already)renderMateri();
+  const panel=document.getElementById('materi');let button=panel.querySelector('[data-tg2-ref-back]');
+  if(tg2RefReturn){
+   if(!button){button=document.createElement('button');button.type='button';button.className='tg2-ref-back';button.setAttribute('data-tg2-ref-back','');panel.prepend(button);}
+   button.textContent=lx('← Kembali ke pembahasan','← Bali neng andharan','← 解説に戻る');
+  }
+  window.scrollTo(0,0);
+ }else if(back&&tg2RefReturn){
+  const {tab,y}=tg2RefReturn;tg2RefReturn=null;back.remove();
+  document.querySelector('nav [data-tab="'+tab+'"]')?.click();
+  requestAnimationFrame(()=>window.scrollTo(0,y));
+ }
+});
+
 function renderExamReview(){
   const c=exam.list.reduce((n,q,i)=>n+(exam.answers[i]===q.a?1:0),0);
   $('#examBox').innerHTML=`<p class="prog">${T('ujianLabel')(exam.no)} · Pembahasan lengkap (${exam.list.length} soal)</p>
     ${exam.studyMode?'<button class="btn secondary" data-act="menu-exam">Kembali pilih ujian</button>':'<p class="score">'+c+' / '+exam.list.length+'</p><button class="btn secondary" data-act="back-result">Kembali ke hasil</button>'}
-    <p class="exam-meta">Rujukan halaman mengarah ke nomor halaman PDF modul OTAFF edisi Desember 2025. Status menunjukkan kecocokan topik/teks, bukan sertifikasi otomatis bahwa kunci adalah soal resmi.</p>
+    <p class="exam-meta">${lx('Ketuk bab/halaman untuk membuka materi. Rujukan tercatat dan saran topik dibedakan; nomor PDF ditampilkan bersama nomor halaman cetak.','Pencet bab/kaca kanggo mbukak materi. Rujukan kacathet lan saran topik dibedakake; nomer PDF lan kaca cetak ditampilake.','章・ページをタップして教材を開けます。登録済み参照と自動提案を区別しています。')}</p>
     ${exam.list.map((q,i)=>{
       const a=exam.answers[i], oe=(OE['u'+exam.no+'-'+q.id]||[]);
-      const src=(q.srcPages||[]).map(p=>'PDF hlm. '+p).join(', ');
-      const status=meaning(q.srcStatus||'Rujukan belum dipetakan');
       const correctText=q.o[q.a];
       return `<div class="review-item">
         <p><strong>${i+1}. ${esc(q.q)}</strong>${trq('u'+exam.no,q)}</p>${q.fig?`<div class="qfig">${q.fig}</div>`:''}
@@ -1905,11 +2020,11 @@ function renderExamReview(){
           }else if(oe[k]){
             reason=LANG==='jv'?jaw(oe[k]):oe[k];
           }else{
-            reason=`Opsi ini tidak tepat. Materi pada rujukan menegaskan jawaban yang benar: 「${correctText}」. Penjelasan inti: ${expl(q,'u'+exam.no)}.`;
+            reason=`Opsi ini tidak tepat. Jawaban benar: 「${correctText}」. Penjelasan inti: ${expl(q,'u'+exam.no)}.`;
           }
           return `<li class="${isRight?'ok':(isPicked?'picked':'')}"><strong>${'ABCD'[k]}. ${isRight?'BENAR':'SALAH'}</strong> — ${esc(t)}${isPicked&&!isRight?' ← pilihanmu':''}${tro('u'+exam.no,q,k)}<span class="trl">${esc(meaning(reason))}</span></li>`;
         }).join('')}</ul>
-        <p class="exam-meta"><strong>Rujukan modul:</strong> ${esc(src||'Belum ditemukan')} · <strong>${esc(status)}</strong> (skor kecocokan ${Number(q.srcScore||0).toFixed(3)})</p>
+        ${tg2ReferenceHTML(q)}
       </div>`;
     }).join('')}`;
 }
@@ -2325,6 +2440,14 @@ header #langBtn:focus-visible,header #themeBtn:focus-visible{outline:2px solid #
  header .lang-control{width:145px}
 }
 @media(max-width:330px){header .lang-control{width:130px}}
+
+.tg2-ref{margin:12px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2,var(--card));font-size:13px}
+.tg2-ref strong{display:block;color:var(--muted);font-size:12px}
+.tg2-ref-pages{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+.tg2-ref-link,.tg2-ref-back{font:650 13px inherit;font-family:inherit;font-weight:650;font-size:13px;cursor:pointer;border:1px solid var(--indigo);color:var(--indigo);background:var(--card);border-radius:8px;padding:7px 10px;min-height:38px;touch-action:manipulation;text-align:left}
+.tg2-ref-link:hover,.tg2-ref-back:hover{background:var(--indigo-soft)}
+.tg2-ref-back{position:sticky;top:6px;z-index:40;margin:0 0 10px;box-shadow:0 2px 8px #0002}
+
 /* Material highlighter */
 #tg2-marker-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%;justify-content:center;border-top:1px solid var(--line);padding-top:7px;order:3}
 #tg2-marker-bar button{font:650 12px system-ui,sans-serif;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;min-height:34px;padding:6px 10px;line-height:1.1;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
