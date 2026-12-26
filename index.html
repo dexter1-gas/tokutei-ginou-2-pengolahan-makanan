@@ -23,6 +23,12 @@
   .wrap.tg2-reading-active #menuBtn{display:flex!important;width:auto;background:var(--card);padding:8px 12px;margin-bottom:10px;font-size:14px}
 }
 </style><style id="tg2-page40-sentence-layout">
+/* First-line indent only for the real source paragraph opening. */
+#matBox .tg2-sentence{text-indent:0!important}
+#matBox .tg2-sentence.tg2-paragraph-start{text-indent:1em!important}
+#matBox .tg2-sentence.tg2-paragraph-continuation,#matBox .tg2-sentence.tg2-step-heading{text-indent:0!important}
+#matBox .tg2-sentence *{text-indent:0!important}
+
 #matBox > .tg2-reading-pair.tg2-sentence-pair{display:grid!important;grid-template-columns:minmax(0,1fr);gap:8px 16px;align-items:start;margin:12px 0 22px}
 #matBox > .tg2-reading-pair.tg2-sentence-pair > :is(.mtext,.mtr){display:contents!important}
 #matBox > .tg2-reading-pair.tg2-sentence-pair > .mtext::before{content:none!important;display:none!important}
@@ -91,7 +97,18 @@
     const jl=[...j.slice(0,6),a1,a2,j[7],j[8],b1,b2,b3];
     const tl=tr?t.flatMap((p,i)=>{const k=[3,5,6,8].indexOf(i);return k<0?[p]:splitSentence(p,[boundaries[k]]);}):[];
     jp.dataset.sentencePage='40';
-    for(const list of [jl,tl])list.forEach((p,i)=>{p.classList.add('tg2-sentence');p.style.setProperty('--sentence',String(i+1));if([1,5,10].includes(i))p.classList.add('tg2-step-heading');});
+    // Preserve Japanese source paragraph boundaries, not the artificial sentence breaks.
+    // The second sentence of original paragraph 6 and the final continuation
+    // after the step 3 opening sentence must remain flush with the left margin.
+    const sourceParagraphStarts=new Set([0,2,3,4,6,8,9,11]);
+    const stepHeadings=new Set([1,5,10]);
+    for(const list of [jl,tl])list.forEach((p,i)=>{
+      p.classList.add('tg2-sentence');
+      p.style.setProperty('--sentence',String(i+1));
+      if(stepHeadings.has(i))p.classList.add('tg2-step-heading');
+      else if(sourceParagraphStarts.has(i))p.classList.add('tg2-paragraph-start');
+      else p.classList.add('tg2-paragraph-continuation');
+    });
     if(pair&&tr&&jl.length===tl.length){
       pair.classList.add('tg2-sentence-pair');
       // Use a normal container on this page: native details content can create
