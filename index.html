@@ -1,25 +1,59 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>TG2 Master Pro</title><link rel="stylesheet" href="tg2-account.css"><style>body{margin:0}#tg2-auth[hidden],#tg2-boot[hidden]{display:none!important}#tg2-boot{min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:linear-gradient(145deg,#0e2a40,#0f776c);color:#fff;font:15px system-ui,sans-serif;text-align:center}#tg2-boot .boot-logo{display:grid;place-items:center;margin:0 auto 18px;width:68px;height:68px;border-radius:20px;background:#ffffff1a;border:1px solid #ffffff55;font-size:24px;font-weight:800}#tg2-boot .boot-ring{margin:18px auto 0;width:24px;height:24px;border-radius:50%;border:3px solid #ffffff33;border-top-color:#fff;animation:tg2-spin .9s linear infinite}@keyframes tg2-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#tg2-boot .boot-ring{animation:none}}</style><style id="tg2-exam-control-visibility">/* Translation toggle is hidden in all exam and chapter practice views. */
 .wrap:has(nav [role="tab"][aria-selected="true"]:is([data-tab="bab"],[data-tab="exam"],[data-tab="v1-public"],[data-tab="v1-private"])) #trBtn{display:none!important}
-</style><style id="tg2-responsive-reading">/* Responsive reading layout: the original material nodes and annotation state stay intact. */
-@media (min-width:740px){
-  body .wrap{max-width:1760px!important;width:100%;padding-inline:clamp(14px,2.2vw,32px)!important}
-  #tg2-userbar{width:min(1760px,calc(100% - 32px))}
-  #matBox:has(> .mtr){display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);column-gap:clamp(14px,1.8vw,30px);row-gap:14px;align-items:start}
-  #matBox:has(> .mtr)>*{grid-column:1/-1;min-width:0}
-  #matBox:has(> .mtr)>.mtext{grid-column:1;min-width:0;align-self:start;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:clamp(12px,1.5vw,22px)}
-  #matBox:has(> .mtr)>.mtext::before{content:"日本語 · Teks asli";display:block;color:var(--indigo);font-size:.82rem;font-weight:750;margin:0 0 14px;padding:0 0 9px;border-bottom:1px solid var(--line)}
-  html[lang="jv"] #matBox:has(> .mtr)>.mtext::before{content:"日本語 · Teks asli Jepang"}
-  #matBox:has(> .mtr)>.mtr{grid-column:2;min-width:0;align-self:start;margin:0!important;padding:clamp(12px,1.5vw,22px)!important}
-  #matBox:has(> .mtr)>.mtr>summary{margin:0 0 12px;padding-bottom:9px;border-bottom:1px solid var(--line);font-size:.86rem;line-height:1.5}
-  #matBox>.mtr p{line-height:1.85;overflow-wrap:anywhere}
+</style><style id="tg2-responsive-reading-v2">
+/* Mobile retains the original single-column reading order. */
+#matBox > .tg2-reading-pair{display:block;min-width:0;width:100%}
+@media(min-width:640px){
+  html body .wrap{max-width:1800px!important;width:100%!important;padding:0 clamp(12px,2vw,32px) 60px!important}
+  #tg2-userbar{width:min(1800px,calc(100% - 24px))}
+  #matBox > .tg2-reading-pair{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(12px,1.8vw,30px);align-items:start;margin:12px 0 20px}
+  #matBox > .tg2-reading-pair > .mtext,#matBox > .tg2-reading-pair > .mtr{display:block;min-width:0!important;width:100%!important;max-width:100%!important;align-self:start;box-sizing:border-box;margin:0!important}
+  #matBox > .tg2-reading-pair > .mtext{grid-column:1;grid-row:1;border:1px solid var(--line);border-radius:12px;padding:clamp(12px,1.3vw,22px);background:var(--card)}
+  #matBox > .tg2-reading-pair > .mtext::before{content:"日本語";display:block;color:var(--indigo);font-size:.87rem;font-weight:750;margin:0 0 12px;padding:0 0 9px;border-bottom:1px solid var(--line)}
+  #matBox > .tg2-reading-pair > .mtr{grid-column:2;grid-row:1;padding:clamp(12px,1.3vw,22px)!important;border-radius:12px}
+  #matBox > .tg2-reading-pair > .mtr > summary{margin:0 0 12px;padding-bottom:9px;border-bottom:1px solid var(--line);font-size:.87rem;line-height:1.5}
+  #matBox > .tg2-reading-pair .mtr p{line-height:1.85;overflow-wrap:anywhere}
   #matBox .mtools{max-width:min(1080px,calc(100vw - 28px))!important}
-  #matBox>.mtext .tbw,#matBox>.mtext .fm,#matBox>.mtext .frb,#matBox>.mtext .fmb{max-width:100%;overflow-x:auto}
+  .tg2-reading-pair .mtext :is(.tbw,.fm,.frb,.fmb){max-width:100%;overflow-x:auto}
 }
-/* On tablets and smaller laptops keep the reading canvas wide by collapsing the sidebar. */
-@media (min-width:851px) and (max-width:1199px){
-  .wrap:not(.home):has(#materi.on) .layout{display:block!important}
-  .wrap:not(.home):has(#materi.on) aside{display:none;position:static;max-height:none;margin-bottom:14px}
-  .wrap:not(.home):has(#materi.on) aside.open{display:block}
-  .wrap:not(.home):has(#materi.on) #menuBtn{display:flex!important;width:auto;background:var(--card);padding:8px 12px;margin-bottom:10px;font-size:14px}
+@media(min-width:851px) and (max-width:1299px){
+  html body .wrap.tg2-reading-active .layout{display:block!important}
+  .wrap.tg2-reading-active aside{display:none;position:static;max-height:none;margin-bottom:14px}
+  .wrap.tg2-reading-active aside.open{display:block}
+  .wrap.tg2-reading-active #menuBtn{display:flex!important;width:auto;background:var(--card);padding:8px 12px;margin-bottom:10px;font-size:14px}
 }
-</style></head><body><section id="tg2-boot" role="status" aria-live="polite"><div><div class="boot-logo">TG2</div><strong>TG2 Master Pro</strong><p id="tg2-boot-msg">Memuat…</p><div class="boot-ring" aria-hidden="true"></div></div></section><section id="tg2-auth" hidden><div class="login-card"><div class="login-logo">TG2</div><h1 id="auth-title">Masuk ke TG2</h1><p>特定技能2号 · Simpan progres dan lanjutkan belajar di perangkat lain.</p><form id="tg2-auth-form"><div id="auth-email-row"><label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" required></div><div id="auth-pass-row"><label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" required></div><button id="auth-submit" type="submit">Masuk</button></form><div class="auth-links"><button id="auth-signup" type="button">Daftar akun</button><button id="auth-forgot" type="button">Lupa password?</button><button id="auth-back" type="button" hidden>Kembali masuk</button></div><p id="auth-status" role="status" aria-live="polite">Memeriksa sesi...</p></div></section><div id="tg2-userbar" hidden><span class="uemail"></span><span id="tg2-sync-status"></span><button type="button" id="tg2-import-local">Impor progres lokal</button><button type="button" id="tg2-signout">Keluar</button></div><noscript><style>#tg2-boot{display:none!important}</style>Aktifkan JavaScript untuk masuk ke TG2.</noscript><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script><script src="tg2-account-config.js?v=2"></script><script src="tg2-new-exams.js?v=2"></script><script src="tg2-v1.js?v=4"></script><script src="tg2-account.js?v=8" onerror="document.getElementById('tg2-boot-msg').textContent='Gagal memuat. Segarkan halaman untuk mencoba lagi.';document.querySelector('#tg2-boot .boot-ring').hidden=true"></script></body></html>
+</style></head><body><section id="tg2-boot" role="status" aria-live="polite"><div><div class="boot-logo">TG2</div><strong>TG2 Master Pro</strong><p id="tg2-boot-msg">Memuat…</p><div class="boot-ring" aria-hidden="true"></div></div></section><section id="tg2-auth" hidden><div class="login-card"><div class="login-logo">TG2</div><h1 id="auth-title">Masuk ke TG2</h1><p>特定技能2号 · Simpan progres dan lanjutkan belajar di perangkat lain.</p><form id="tg2-auth-form"><div id="auth-email-row"><label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" required></div><div id="auth-pass-row"><label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" required></div><button id="auth-submit" type="submit">Masuk</button></form><div class="auth-links"><button id="auth-signup" type="button">Daftar akun</button><button id="auth-forgot" type="button">Lupa password?</button><button id="auth-back" type="button" hidden>Kembali masuk</button></div><p id="auth-status" role="status" aria-live="polite">Memeriksa sesi...</p></div></section><div id="tg2-userbar" hidden><span class="uemail"></span><span id="tg2-sync-status"></span><button type="button" id="tg2-import-local">Impor progres lokal</button><button type="button" id="tg2-signout">Keluar</button></div><noscript><style>#tg2-boot{display:none!important}</style>Aktifkan JavaScript untuk masuk ke TG2.</noscript><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script><script src="tg2-account-config.js?v=2"></script><script src="tg2-new-exams.js?v=2"></script><script src="tg2-v1.js?v=4"></script><script src="tg2-account.js?v=8" onerror="document.getElementById('tg2-boot-msg').textContent='Gagal memuat. Segarkan halaman untuk mencoba lagi.';document.querySelector('#tg2-boot .boot-ring').hidden=true"></script><script id="tg2-responsive-reading-runtime">
+(function(){
+  let box, panel, wrap, materialsObserver, panelObserver;
+  function syncView(){
+    if(wrap&&panel){
+      const active=panel.classList.contains('on')&&!wrap.classList.contains('home');
+      if(wrap.classList.contains('tg2-reading-active')!==active)wrap.classList.toggle('tg2-reading-active',active);
+    }
+  }
+  function pairMaterial(){
+    const children=Array.from(box.children);
+    const jp=children.find(el=>el.classList.contains('mtext'));
+    const tr=children.find(el=>el.classList.contains('mtr'));
+    if(!jp||!tr)return;
+    const pair=document.createElement('div');
+    pair.className='tg2-reading-pair';
+    jp.before(pair);
+    pair.append(jp,tr);
+  }
+  function attach(){
+    const next=document.getElementById('matBox');
+    if(!next||next===box)return;
+    materialsObserver?.disconnect();panelObserver?.disconnect();
+    box=next;panel=document.getElementById('materi');wrap=box.closest('.wrap');
+    materialsObserver=new MutationObserver(pairMaterial);
+    materialsObserver.observe(box,{childList:true});
+    panelObserver=new MutationObserver(syncView);
+    if(panel)panelObserver.observe(panel,{attributes:true,attributeFilter:['class']});
+    if(wrap)panelObserver.observe(wrap,{attributes:true,attributeFilter:['class']});
+    pairMaterial();syncView();
+  }
+  new MutationObserver(attach).observe(document.body,{childList:true});
+  attach();
+})();
+</script></body></html>
