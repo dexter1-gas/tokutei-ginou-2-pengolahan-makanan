@@ -88,6 +88,112 @@
 </style><style id="tg2-study-tips-style">
 #tips{padding-bottom:28px}#tips .tips-hero{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:24px;border-radius:18px;background:linear-gradient(130deg,#103c42,#176e60);color:#fff;margin-bottom:18px}#tips .tips-hero h2{font-size:clamp(22px,3vw,30px);margin:0 0 7px;line-height:1.3}#tips .tips-hero p{margin:0;max-width:620px;color:#e5f4ef;font-size:.92rem}#tips .tips-progress{min-width:180px;flex:0 1 220px;background:#ffffff18;border:1px solid #ffffff30;border-radius:12px;padding:12px 14px;display:grid;gap:4px}#tips .tips-progress strong{font-size:26px;font-variant-numeric:tabular-nums}#tips progress{width:100%;accent-color:#7ce2bd}#tips .tips-tools{padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--card);margin-bottom:20px}#tips input[type=search]{color:var(--ink);margin:0 0 10px}#tips .tips-filters,#tips .tips-refs{display:flex;flex-wrap:wrap;gap:7px}#tips .tips-remaining{display:flex;align-items:center;gap:6px;padding-top:9px;font-size:.9rem}#tips .tips-section{--priority:#a63839;margin:0 0 22px}#tips [data-priority="2"]{--priority:#b87512}#tips [data-priority="3"]{--priority:#238067}#tips .tips-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;border-left:4px solid var(--priority);padding:4px 12px;margin-bottom:12px}#tips .tips-section-head h3{font-size:1.03rem;margin:0}#tips .tips-section-head span{white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}#tips .tips-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}#tips .tips-card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card);min-width:0;gap:12px;box-shadow:0 3px 10px #00000008}#tips .tips-card.studied{border-color:#42977c}#tips .tips-card-title{display:flex;align-items:flex-start;gap:10px;min-width:0}#tips .tips-number{font-weight:800;color:var(--priority);font-size:1.05rem;margin-top:8px}#tips .tips-card-title>div{min-width:0}#tips ruby{font-size:1.1rem;font-weight:700;ruby-position:over;overflow-wrap:anywhere}#tips rt{font-size:.57em;font-weight:500;color:var(--muted)}#tips h4{font-size:1rem;margin:4px 0 0}#tips .tips-card p{font-size:.95rem;line-height:1.7;margin:0;overflow-wrap:anywhere}#tips .tips-formula{padding:10px 12px;border-radius:8px;background:var(--indigo-soft);display:grid;gap:2px;overflow-wrap:anywhere}#tips .tips-formula strong{font-size:.98rem;color:var(--ink)}#tips .tips-reference{margin-top:auto;display:grid;gap:7px}#tips .tips-reference small,#tips .tips-local{color:var(--muted)}#tips .tips-ref{font-size:.82rem;min-height:35px}#tips .tips-jump{display:flex;align-items:stretch;flex-wrap:wrap;gap:7px}#tips select{min-width:0;flex:1;font:inherit;font-size:.86rem;padding:8px;border-radius:8px;color:var(--ink);background:var(--card);border:1px solid var(--line)}#tips .tips-open{font:inherit;font-size:.86rem;border:0;border-radius:8px;background:#17695a;color:#fff;padding:8px 12px;cursor:pointer}#tips .tips-done{border-top:1px solid var(--line);padding-top:11px;display:flex;align-items:center;gap:8px;font-size:.9rem;cursor:pointer}#tips input[type=checkbox]{width:18px;height:18px;accent-color:#19775e;flex:none}#tips .tips-local{font-size:.85rem}#tips .tips-empty{padding:20px;border:1px solid var(--line);border-radius:12px}nav [data-tab="tips"]{font-weight:600}
 @media(max-width:600px){#tips .tips-hero{padding:18px;gap:12px}#tips .tips-progress{flex:1 1 100%}#tips .tips-card{padding:14px}#tips .tips-jump select,#tips .tips-open{min-height:44px}#tips .tips-card-title ruby{font-size:1rem}}
+</style>
+<style id="tg2-design-suite-v1">
+/* Five original dashboard architectures; reading geometry is separate. */
+html[data-tg2-design]{--design-radius:16px;--design-shadow:0 8px 22px #23374b14;--design-header:#253744;--design-primary:#8f3c20;--design-light:#faad80;--design-hero:#e6ebed;--design-hero-ink:#23313c;--design-hero-muted:#4d5e6c;--design-track:#bc4d26}
+html[data-tg2-design="circuit"]{--bg:#e2e5e7;--card:#f0f2f3;--surface-2:#e8edef;--ink:#26333c;--muted:#5b6e78;--line:#c0cbd0;--line-strong:#9aaab4;--indigo:#a44322;--indigo-hover:#84351d;--indigo-soft:#f4ded1;--glass:#f0f2f3ee;--design-radius:13px;--design-shadow:5px 7px 0 #bac5ca75,0 8px 20px #314c5b1b}
+html[data-tg2-design="forge"]{--bg:#101722;--card:#182331;--surface-2:#202f3f;--ink:#eaf3fa;--muted:#a8bdcb;--line:#31465a;--line-strong:#466079;--indigo:#65e3ed;--indigo-hover:#8bedf4;--indigo-soft:#203b4c;--glass:#182331ee;--design-radius:8px;--design-header:#0c1725;--design-hero:#0e1b2b;--design-hero-ink:#f1f8ff;--design-hero-muted:#bbd5e6;--design-primary:#0874a3;--design-light:#65e3ed;--design-track:#44dfeb;--design-shadow:0 8px 25px #0005}
+html[data-tg2-design="flow"]{--bg:#e9e8df;--card:#f9f8ef;--surface-2:#eeefdf;--ink:#26372b;--muted:#607064;--line:#c5cbb8;--line-strong:#a6b396;--indigo:#426b37;--indigo-hover:#34552c;--indigo-soft:#dfead0;--glass:#f9f8efee;--design-radius:12px;--design-header:#324b32;--design-hero:#dce7cd;--design-hero-ink:#263b25;--design-hero-muted:#415846;--design-primary:#38683b;--design-light:#c4dd9b;--design-track:#8eaa53}
+html[data-tg2-design="orbit"]{--bg:#151329;--card:#211e3b;--surface-2:#2c2548;--ink:#f1ebff;--muted:#bdb1d5;--line:#463c63;--line-strong:#62527e;--indigo:#d3a8ff;--indigo-hover:#e5cbff;--indigo-soft:#3b2b60;--glass:#211e3bee;--design-radius:24px;--design-header:#211737;--design-hero:#352252;--design-hero-ink:#fff;--design-hero-muted:#ded0f4;--design-primary:#7040ac;--design-light:#d3a8ff;--design-track:#bd90f0;--design-shadow:0 8px 25px #08051566}
+html[data-tg2-design="zen"]{--bg:#f0ebe3;--card:#fffdf8;--surface-2:#f1ebdf;--ink:#2e2a25;--muted:#776f63;--line:#ded4c4;--line-strong:#c9bba5;--indigo:#9b4936;--indigo-hover:#7d392c;--indigo-soft:#f2dfd7;--glass:#fffdf8ee;--design-radius:6px;--design-header:#533b31;--design-hero:#fffdf8;--design-hero-ink:#342e27;--design-hero-muted:#76685b;--design-primary:#a44834;--design-light:#f0c8b5;--design-track:#b75f4a}
+html[data-tg2-design]:is([data-tg2-design="circuit"],[data-tg2-design="flow"],[data-tg2-design="zen"])[data-theme="dark"]{--bg:#19232a;--card:#23313a;--surface-2:#2f404b;--ink:#f0f4f5;--muted:#a9bec8;--line:#435763;--line-strong:#566c78;--indigo:#f3b491;--indigo-soft:#473b36;--glass:#23313aee;--design-hero:#293a45;--design-hero-ink:#f1f6f8;--design-hero-muted:#c0d1da}
+html[data-tg2-design]:is([data-tg2-design="forge"],[data-tg2-design="orbit"])[data-theme="light"]{--bg:#e5eaf2;--card:#f9faff;--surface-2:#edf0f8;--ink:#28354a;--muted:#637188;--line:#c7d0e1;--line-strong:#a9b6ca;--indigo:#526ca9;--indigo-soft:#e1e7fa;--glass:#f9faffee;--design-hero:#dce5f4;--design-hero-ink:#23324e;--design-hero-muted:#4d5b73}
+html[data-tg2-design] .wrap header{background:var(--design-header)!important;box-shadow:0 0 0 100vmax var(--design-header)!important}
+html[data-tg2-design] .wrap header .brand-badge{background:var(--design-light)!important;color:#18232a!important;box-shadow:0 5px 15px #0003}
+html[data-tg2-design] .wrap :is(aside,.card,.list,.route,.stats>div){border-radius:var(--design-radius)!important}
+html[data-tg2-design] .wrap :is(aside,.route,.stats>div){box-shadow:var(--design-shadow)}
+html[data-tg2-design] .wrap :is(.hero b,.go){color:var(--design-hero-ink)}
+html[data-tg2-design] .wrap .hero{background:var(--design-hero)!important;color:var(--design-hero-ink)!important;border:1px solid var(--line);border-radius:var(--design-radius)!important;box-shadow:var(--design-shadow);min-height:210px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:26px;position:relative;overflow:hidden}
+html[data-tg2-design] .wrap .hero h2{color:var(--design-hero-ink)!important}
+html[data-tg2-design] .wrap .hero p{color:var(--design-hero-muted)!important;margin-bottom:14px}
+html[data-tg2-design] .wrap .hero>svg{display:none}
+html[data-tg2-design] .wrap .hero .go{background:var(--design-primary)!important;color:white!important;position:relative;z-index:1;max-width:100%}
+html[data-tg2-design] .wrap :is(#homeBtn.active,aside nav button[aria-selected=true]){background:var(--design-primary)!important;color:white!important}
+html[data-tg2-design] .wrap .route{margin:0;min-width:0;min-height:100px;align-items:center;padding:16px;transition:transform .18s,border-color .18s,box-shadow .18s;position:relative}
+html[data-tg2-design] .wrap .route:hover{transform:translateY(-3px);border-color:var(--indigo);box-shadow:0 10px 24px #0002}
+html[data-tg2-design] .wrap .route span{min-width:0;overflow-wrap:anywhere;font-size:12px}
+html[data-tg2-design] .wrap .route i{border-radius:var(--design-radius);border:1px solid var(--line);background:var(--indigo-soft);color:var(--indigo)}
+html[data-tg2-design] .wrap .route b{line-height:1.4}
+html[data-tg2-design] .wrap .stats{margin:0;gap:8px;min-width:0}
+html[data-tg2-design] .wrap .stats>div{min-width:0;padding:14px}
+html[data-tg2-design] .wrap .stats strong{line-height:1.35}
+html[data-tg2-design] .wrap #dash:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;grid-auto-flow:row dense;align-items:stretch;position:relative;isolation:isolate}
+html[data-tg2-design] .wrap #dash>h3{grid-column:1/-1;font-size:1rem;margin:5px 0 0}
+html[data-tg2-design] .wrap #dash .hero{grid-column:1/-1}
+html[data-tg2-design] .wrap #dash .stats{grid-column:1/-1}
+html[data-tg2-design] .wrap #dash .tg2-core{width:98px;height:98px;display:grid;place-items:center;border:1px solid var(--line);background:var(--card);box-shadow:5px 6px 0 var(--line),0 14px 24px #0002,inset 0 0 0 6px var(--surface-2);border-radius:20px;color:var(--indigo);font-size:37px;font-weight:800;line-height:1;margin-bottom:12px;flex:none;letter-spacing:-.08em}
+html[data-tg2-design] .wrap #dash .tg2-core small{display:block;font-size:9px;letter-spacing:.1em;margin-top:4px}
+html[data-tg2-design] .wrap #dash .hero::after{content:"";position:absolute;pointer-events:none;z-index:-1;inset:0;background:radial-gradient(var(--design-track) 1px,transparent 1px);background-size:15px 15px;opacity:.15}
+html[data-tg2-design="circuit"] .wrap #dash .hero{grid-column:2;grid-row:1/span 3;text-align:center;align-items:center;min-height:340px}
+html[data-tg2-design="circuit"] .wrap #dash .route{flex-direction:column;align-items:flex-start;gap:6px;background:linear-gradient(145deg,var(--card),var(--surface-2))}
+html[data-tg2-design="circuit"] .wrap #dash .route::after{content:"";position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--design-track);box-shadow:0 0 9px var(--design-track)}
+html[data-tg2-design="circuit"] .wrap #dash::before{content:"";position:absolute;z-index:-1;inset:10% 12%;background:repeating-linear-gradient(90deg,var(--design-track) 0 7px,transparent 7px 15px) center 20%/100% 4px no-repeat,repeating-linear-gradient(90deg,var(--design-track) 0 7px,transparent 7px 15px) center 45%/100% 4px no-repeat,repeating-linear-gradient(90deg,var(--design-track) 0 7px,transparent 7px 15px) center 70%/100% 4px no-repeat;opacity:.7;animation:tg2-path 1.5s linear infinite}
+@keyframes tg2-path{to{background-position:30px 20%, -30px 45%,30px 70%}}
+html[data-tg2-design="forge"] .wrap #dash{grid-template-columns:repeat(4,minmax(0,1fr))}
+html[data-tg2-design="forge"] .wrap #dash .hero{grid-column:2/-1;grid-row:1;min-height:230px;padding-right:120px}
+html[data-tg2-design="forge"] .wrap #dash .stats{grid-column:1;grid-row:1;display:flex;flex-direction:column;gap:7px}
+html[data-tg2-design="forge"] .wrap #dash .stats>div{flex:1}
+html[data-tg2-design="forge"] .wrap #dash .route{grid-column:span 2;min-height:80px}
+html[data-tg2-design="forge"] .wrap #dash .tg2-core{position:absolute;right:20px;top:calc(50% - 49px);border-radius:50%;color:var(--indigo);box-shadow:0 0 0 10px #44dfeb17,0 0 22px #44dfeb55}
+html[data-tg2-design="forge"] .wrap #dash .hero::after{background-image:linear-gradient(var(--design-track) 1px,transparent 1px),linear-gradient(90deg,var(--design-track) 1px,transparent 1px);background-size:25px 25px}
+html[data-tg2-design="flow"] .wrap #dash{grid-template-columns:repeat(3,minmax(0,1fr))}
+html[data-tg2-design="flow"] .wrap #dash .hero{grid-column:1/-1;min-height:210px;padding-right:150px}
+html[data-tg2-design="flow"] .wrap #dash .tg2-core{position:absolute;right:32px;top:calc(50% - 49px);transform:rotate(-8deg)}
+html[data-tg2-design="flow"] .wrap #dash .route{min-height:125px;flex-direction:column;align-items:flex-start;gap:8px;border-top:4px solid var(--design-track)}
+html[data-tg2-design="orbit"] .wrap #dash .hero{grid-column:2;grid-row:1/span 3;align-items:center;text-align:center;background:radial-gradient(ellipse at center,var(--design-hero),var(--card))!important;min-height:340px}
+html[data-tg2-design="orbit"] .wrap #dash .tg2-core{border-radius:50%;background:radial-gradient(circle at 33% 25%,#b18bea,#653a98 65%,#312448);color:#fff;border-color:#b18bea;box-shadow:0 0 0 11px #b18bea22,0 0 0 21px #b18bea12,0 0 35px #bb88f655}
+html[data-tg2-design="orbit"] .wrap #dash .route{border-radius:36px!important;min-height:100px}
+html[data-tg2-design="zen"] .wrap #dash{grid-template-columns:repeat(3,minmax(0,1fr))}
+html[data-tg2-design="zen"] .wrap #dash .hero{grid-column:2/-1;grid-row:1;min-height:235px;border-top:4px solid var(--design-track);padding-right:120px}
+html[data-tg2-design="zen"] .wrap #dash .stats{grid-column:1;grid-row:1;display:flex;flex-direction:column}
+html[data-tg2-design="zen"] .wrap #dash .stats>div{flex:1}
+html[data-tg2-design="zen"] .wrap #dash .hero h2{font-family:Georgia,"Noto Serif JP",serif!important;font-weight:500}
+html[data-tg2-design="zen"] .wrap #dash .tg2-core{position:absolute;right:20px;top:calc(50% - 49px);background:transparent;border:0;box-shadow:none;font-family:Georgia,serif;color:var(--design-track)}
+html[data-tg2-design="zen"] .wrap #dash .route{box-shadow:none;border-width:0 0 1px;background:var(--card)}
+html[data-tg2-design="zen"] .wrap #dash .hero::after{display:none}
+#tg2-design-picker{display:flex;align-items:center;gap:9px;flex-wrap:wrap;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 10px;margin:0 0 15px;color:var(--ink)}
+#tg2-design-picker label{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+#tg2-design-options{display:flex;flex:1;gap:6px;flex-wrap:wrap;min-width:0}
+#tg2-design-options button{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font:600 12px system-ui,sans-serif;border-radius:8px;padding:6px 10px;min-height:34px;cursor:pointer}
+#tg2-design-options button[aria-pressed=true]{background:var(--design-primary);color:white;border-color:var(--design-primary)}
+#tg2-design-options button:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+html[data-tg2-design] .wrap #matBox{color:var(--ink);background:var(--card)}
+html[data-tg2-design] #matBox .mtext :is(.am,.rb .am){color:var(--amber,#a85a1a)!important}
+html[data-tg2-design] #matBox .mtext .tg2-live-source{background:#58c6ed66!important;color:#10202c!important;box-shadow:inset 0 -2px #0284c7!important}
+html[data-tg2-design] #matBox .mtr .tg2-live-word{background:#57c6edaa!important;color:#10202c!important}
+html[data-tg2-design] #matBox .mtr .tg2-live-row{outline:2px solid #28a8db;outline-offset:-2px}
+html[data-tg2-design] #matBox .mtr .tg2-live-section{outline:1px solid #28a8db;outline-offset:-1px}
+::highlight(tg2-live-meaning){background-color:#57c6edbb;color:#10202c}
+@media(min-width:640px){
+ html[data-tg2-design] .wrap.tg2-reading-active .layout{display:block!important}
+ html[data-tg2-design] .wrap.tg2-reading-active aside{display:none;position:static;max-height:none;margin-bottom:14px}
+ html[data-tg2-design] .wrap.tg2-reading-active aside.open{display:block}
+ html[data-tg2-design] .wrap.tg2-reading-active #menuBtn{display:flex!important;width:auto;background:var(--card);padding:8px 12px;margin-bottom:10px;font-size:14px}
+ #matBox:not(.tg2-material-no-translation)>.tg2-reading-pair:not(.tg2-no-translation){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+ #matBox:not(.tg2-material-no-translation)>.tg2-reading-pair:not(.tg2-sentence-pair):not(.tg2-no-translation)>.mtr{display:block!important;grid-column:2!important}
+}
+@media(max-width:1050px){
+ html[data-tg2-design] .wrap #dash:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html[data-tg2-design] .wrap #dash .hero,html[data-tg2-design] .wrap #dash .stats{grid-column:1/-1!important;grid-row:auto!important}
+ html[data-tg2-design] .wrap #dash .hero{min-height:220px!important;text-align:left;align-items:flex-start;padding:24px 132px 24px 22px}
+ html[data-tg2-design] .wrap #dash .tg2-core{position:absolute;right:20px;top:calc(50% - 49px)}
+ html[data-tg2-design] .wrap #dash .stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))}
+ html[data-tg2-design] .wrap #dash .route{grid-column:auto!important;flex-direction:row;align-items:center;min-height:88px}
+ html[data-tg2-design] .wrap #dash::before{display:none}
+}
+@media(max-width:560px){
+ #tg2-design-picker{gap:5px;padding:8px}
+ #tg2-design-options{flex-basis:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #tg2-design-options button{font-size:11px;padding:6px 4px;white-space:normal}
+ html[data-tg2-design] .wrap #dash:not([hidden]){gap:9px}
+ html[data-tg2-design] .wrap #dash .hero{min-height:230px!important;padding:16px!important;text-align:center;align-items:center}
+ html[data-tg2-design] .wrap #dash .tg2-core{position:relative;inset:auto;width:70px;height:70px;font-size:27px;transform:none;margin:0 0 6px}
+ html[data-tg2-design] .wrap #dash .route{flex-direction:column;align-items:flex-start;gap:8px;padding:12px;min-height:110px}
+ html[data-tg2-design] .wrap #dash .stats>div{padding:8px;font-size:11px}
+ html[data-tg2-design] .wrap #dash .stats strong{font-size:19px}
+}
+@media(prefers-reduced-motion:reduce){html[data-tg2-design] .wrap #dash::before{animation:none!important}html[data-tg2-design] .wrap .route{transition:none!important}}
 </style></head><body><section id="tg2-boot" role="status" aria-live="polite"><div><div class="boot-logo">TG2</div><strong>TG2 Master Pro</strong><p id="tg2-boot-msg">Memuat…</p><div class="boot-ring" aria-hidden="true"></div></div></section><section id="tg2-auth" hidden><div class="login-card"><div class="login-logo">TG2</div><h1 id="auth-title">Masuk ke TG2</h1><p>特定技能2号 · Simpan progres dan lanjutkan belajar di perangkat lain.</p><form id="tg2-auth-form"><div id="auth-email-row"><label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" required></div><div id="auth-pass-row"><label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" required></div><button id="auth-submit" type="submit">Masuk</button></form><div class="auth-links"><button id="auth-signup" type="button">Daftar akun</button><button id="auth-forgot" type="button">Lupa password?</button><button id="auth-back" type="button" hidden>Kembali masuk</button></div><p id="auth-status" role="status" aria-live="polite">Memeriksa sesi...</p></div></section><div id="tg2-userbar" hidden><span class="uemail"></span><span id="tg2-sync-status"></span><button type="button" id="tg2-import-local">Impor progres lokal</button><button type="button" id="tg2-signout">Keluar</button></div><noscript><style>#tg2-boot{display:none!important}</style>Aktifkan JavaScript untuk masuk ke TG2.</noscript><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script><script src="tg2-account-config.js?v=2"></script><script src="tg2-new-exams.js?v=2"></script><script src="tg2-v1.js?v=4"></script><script src="tg2-account.js?v=8" onerror="document.getElementById('tg2-boot-msg').textContent='Gagal memuat. Segarkan halaman untuk mencoba lagi.';document.querySelector('#tg2-boot .boot-ring').hidden=true"></script><script id="tg2-responsive-reading-runtime">
 (function(){
   let box, panel, wrap, materialsObserver, panelObserver;
@@ -261,7 +367,7 @@
     const jl=j.flatMap((p,i)=>splitSentence(p,jOffsets[i]).map((node,k)=>markLine(node,jmap[i][1],k)));
     jp.dataset.sentencePage=String(number);
     if(!tr||!pair)return;
-    if(!tmap.length){pair.classList.add('tg2-no-translation');return;}
+    if(!tmap.length){if(!actual?.length)pair.classList.add('tg2-no-translation');return;}
     if(!validTranslation){return;}
     const tl=t.flatMap((p,i)=>splitSentence(p,tOffsets[i]).map((node,k)=>markLine(node,'b',k)));
     if(rows.reduce((n,r)=>n+r[0],0)!==jl.length||rows.reduce((n,r)=>n+r[1],0)!==tl.length)return;
@@ -288,14 +394,25 @@
   function pairMaterial(){
     const children=Array.from(box.children);
     const jp=children.find(el=>el.classList.contains('mtext'));
-    const tr=children.find(el=>el.classList.contains('mtr'));
+    let tr=children.find(el=>el.classList.contains('mtr'));
     if(!jp)return;
+    // Keep material translation available even with a Japanese interface; use the existing Indonesian text, never generate new source material.
+    if(!tr&&document.getElementById('langBtn')?.value==='ja'){
+      const page=Number(box.querySelector('#mSel')?.value),entries=typeof MTR!=='undefined'?MTR[page]:null;
+      if(Array.isArray(entries)&&entries.length){
+        tr=document.createElement('details');tr.className='mtr';tr.open=true;
+        const title=document.createElement('summary');title.className='mhead';title.textContent='インドネシア語訳';tr.append(title);
+        for(const entry of entries){const p=document.createElement('p');p.textContent=entry;tr.append(p)}
+        jp.after(tr);
+      }
+    }
     const sync=()=>jp.dispatchEvent(new Event('tg2-paired',{bubbles:true}));
     if(!tr){allMaterialSentences(jp,null,null);sync();return;}
     const pair=document.createElement('div');
     pair.className='tg2-reading-pair';
     jp.before(pair);
     pair.append(jp,tr);
+    if(tr.tagName==='DETAILS')tr.open=true;
     allMaterialSentences(jp,tr,pair);sync();
   }
   function attach(){
@@ -485,7 +602,7 @@
     if(!word.key||!word.terms.length)return;
     if(!hint){hint=document.createElement('div');hint.id='tg2-word-hint';hint.setAttribute('aria-hidden','true');document.body.append(hint);}
     hint.textContent=word.key+' · '+word.terms[0];hint.hidden=false;
-    const r=scope.getBoundingClientRect(),sr=word.element.getBoundingClientRect();
+    const r=scope.getBoundingClientRect(),sr=(word.element||scope).getBoundingClientRect();
     const y=Math.max(8,Math.min(innerHeight-hint.offsetHeight-8,Math.max(r.top,sr.top)-hint.offsetHeight-4));
     hint.style.top=y+'px';hint.style.left=Math.max(8,Math.min(innerWidth-hint.offsetWidth-8,r.left+12))+'px';
   }
@@ -722,26 +839,29 @@
   function handle(target,pointerType,point){
     if(!wide.matches||pointerType==='touch'||!(target instanceof Element)){clear();return;}
     const source=target.closest('#matBox .mtext'),box=source?.closest('#matBox');
-    if(!box||!box.closest('#materi.on')||(box.classList.contains('tg2-drawing')||box.classList.contains('tg2-material-no-translation'))){clear();return;}
+    if(!box||!box.closest('#materi.on')||box.classList.contains('tg2-drawing')){clear();return;}
     const pair=source.closest('.tg2-reading-pair'),translation=pair?.querySelector('.mtr');
-    if(!translation||pair.classList.contains('tg2-no-translation')){clear();const w=termOf(target,point);for(const hit of new Set(w.hits))add(hit,'tg2-live-source');return;}
+    if(!translation||box.classList.contains('tg2-material-no-translation')||pair.classList.contains('tg2-no-translation')){clear();const w=termOf(target,point);for(const hit of new Set(w.hits.length?w.hits:w.element?[w.element]:[]))add(hit,'tg2-live-source');return;}
     ensureObserver(box);
     const row=translatedRow(target,pair),word=termOf(target,point);
     const scope=row||translation;
     if(scope===currentRow&&word.element===currentWord&&word.key===currentKey)return;
     clear();currentRow=scope;currentWord=word.element;currentKey=word.key;
-    for(const hit of new Set(word.hits))add(hit,'tg2-live-source');
+    for(const hit of new Set(word.hits.length?word.hits:word.element?[word.element]:[]))add(hit,'tg2-live-source');
     const grammar={'は':'penanda topik','が':'penanda subjek','を':'penanda objek','に':'tujuan, waktu, atau lokasi','へ':'arah atau tujuan','の':'penghubung atau kepemilikan','と':'dan, bersama, atau kutipan','や':'contoh dalam daftar','も':'juga','で':'tempat atau cara','か':'pertanyaan atau pilihan','ます':'akhiran sopan','です':'bentuk sopan','ました':'bentuk lampau sopan','ません':'bentuk negatif sopan','て':'penghubung kata kerja'};
-    if(row&&Object.hasOwn(grammar,word.key)&&!word.gloss){showHint({...word,terms:[translateTerm(grammar[word.key])]},scope);return;}
+    if(row&&Object.hasOwn(grammar,word.key)&&!word.gloss){add(row,'tg2-live-row');showHint({...word,terms:[translateTerm(grammar[word.key])]},scope);return;}
     const lexicalFunction=!!row&&['または','もしくは','および','及び','そして','また','しかし','など','できる','できない'].includes(word.key);
     const jp=target.closest('.tg2-sentence');
     if(row&&word.terms.length&&paintWords(row,word,rowPeers(jp),lexicalFunction))return;
+    // On unaligned pages, only highlight a unique attested match in the full translation.
+    if(!row&&word.terms.length&&selectMeaning(textData(translation).text,word,[],false).length===1&&paintWords(translation,word,[],false))return;
     if(word.key&&word.terms.length){
       const gloss=word.gloss&&word.terms.includes(word.gloss)?word.gloss:word.terms.slice(0,2).join(' / ');
+      if(row)add(row,'tg2-live-row');else add(translation,'tg2-live-section');
       showHint({...word,terms:['Kamus · '+gloss]},scope);return;
     }
     if(row)add(row,'tg2-live-row');
-    else if(!pair.classList.contains('tg2-sentence-pair'))add(translation,'tg2-live-section');
+    else add(translation,'tg2-live-section');
   }
   function queue(e){
     pending={target:e.target,pointerType:e.pointerType,point:{x:e.clientX,y:e.clientY}};
@@ -995,7 +1115,7 @@ attach();
    const email=document.querySelector('#tg2-userbar .uemail')?.textContent?.trim().toLowerCase();
    if(!email)return '';
    let hash=2166136261;for(const ch of email){hash^=ch.codePointAt(0);hash=Math.imul(hash,16777619);}
-   return 'tg2-material-translation-v1:'+String(hash>>>0);
+   return 'tg2-material-translation-v2:'+String(hash>>>0);
  }
  function loadPreference(){
    const key=preferenceKey();
@@ -1008,14 +1128,13 @@ attach();
  }
  function label(){
    const lang=document.getElementById('langBtn')?.value||'id';
-   return lang==='jv'?{name:'Jarwan',on:'Tampilna jarwan',off:'Singidna jarwan'}:{name:'Terjemahan',on:'Tampilkan terjemahan',off:'Sembunyikan terjemahan'};
+   return lang==='ja'?{name:'翻訳',on:'翻訳を表示',off:'翻訳を隠す'}:lang==='jv'?{name:'Jarwan',on:'Tampilna jarwan',off:'Singidna jarwan'}:{name:'Terjemahan',on:'Tampilkan terjemahan',off:'Sembunyikan terjemahan'};
  }
  function apply(){
    if(!box)return;
    loadPreference();
    const tools=box.querySelector('.mtools'),hasTranslation=!!box.querySelector('.mtr');
-   const jpOnly=document.getElementById('langBtn')?.value==='ja';
-   const disabled=!hasTranslation||jpOnly;
+   const disabled=!hasTranslation;
    const hide=!disabled&&!visible;
    if(box.classList.contains('tg2-material-no-translation')!==hide)box.classList.toggle('tg2-material-no-translation',hide);
    if(!tools)return;
@@ -1028,7 +1147,7 @@ attach();
      btn.addEventListener('click',()=>{visible=!visible;savePreference();apply();});
    }
    const words=label(),action=visible?words.off:words.on;
-   btn.textContent=words.name;
+   btn.textContent=words.name+(visible?' ✓':' ×');
    btn.setAttribute('aria-pressed',String(visible));
    btn.setAttribute('aria-label',action);
    btn.title=action;
@@ -1044,6 +1163,74 @@ attach();
  new MutationObserver(attach).observe(document.body,{childList:true});
  new MutationObserver(()=>{loadPreference();apply();}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
  document.addEventListener('tg2-language',apply);
+ attach();
+})();
+</script>
+<script id="tg2-design-suite-runtime">
+(function(){
+ 'use strict';
+ const DESIGNS=[['circuit','Circuit Lab'],['forge','Night Control'],['flow','Production Flow'],['orbit','Orbit Academy'],['zen','Zen Workstation']];
+ const root=document.documentElement, key='tg2-design-suite-v1';
+ let selected='circuit',loadedDash=null,obs=null,authInitialized=false,hasSaved=false;
+ try{const value=localStorage.getItem(key);if(DESIGNS.some(d=>d[0]===value)){selected=value;hasSaved=true}}catch(_){}
+ root.dataset.tg2Design=selected;
+ function apply(choice,explicit){
+   if(!DESIGNS.some(d=>d[0]===choice))return;
+   selected=choice;root.dataset.tg2Design=choice;
+   if(explicit){
+     try{localStorage.setItem(key,choice);hasSaved=true}catch(_){}
+     const desired=['forge','orbit'].includes(choice)?'dark':'light';
+     const button=document.getElementById('themeBtn');
+     if(button&&root.getAttribute('data-theme')!==desired)button.click();
+   }
+   document.querySelectorAll('#tg2-design-options button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.design===choice)));
+ }
+ function language(){return document.getElementById('langBtn')?.value||'id'}
+ function label(){const el=document.querySelector('#tg2-design-picker label');if(el){const text={id:'Tema desain',jv:'Tema tampilan',ja:'デザインテーマ'}[language()]||'Tema desain';if(el.textContent!==text)el.textContent=text}}
+ function addRoutes(dash){
+   if(!dash||dash.hidden)return;
+   const hero=dash.querySelector('.hero');
+   if(hero&&!hero.querySelector('.tg2-core')){
+     const core=document.createElement('div');core.className='tg2-core';core.setAttribute('aria-hidden','true');
+     core.innerHTML='<div>特2<small>TG2 FOOD</small></div>';hero.prepend(core);
+   }
+   const extras=[['materi','文','Materi','教材','Materi','165 halaman','全165ページ','165 kaca'],['vocab','字','Kosakata','語彙','Kosakata','Jepang ⇄ Indonesia','日本語語彙','Jepang ⇄ Jawa'],['tips','✓','Tips belajar','学習のコツ','Tips sinau','Prioritas belajar','学習の優先事項','Prioritas sinau']];
+   for(const [id,icon,ind,jp,jv,did,djp,djv] of extras){
+     const nav=document.querySelector('nav [data-tab="'+id+'"]');if(!nav)continue;
+     let b=dash.querySelector('[data-go="'+id+'"]');if(!b){
+       b=document.createElement('button');b.type='button';b.className='route';b.dataset.go=id;
+       const i=document.createElement('i');i.textContent=icon;
+       const s=document.createElement('span'),title=document.createElement('b'),description=document.createElement('small');
+       s.append(title,description);b.append(i,s);dash.append(b);
+     }
+     const l=language(), title={id:ind,ja:jp,jv:jv}[l], desc={id:did,ja:djp,jv:djv}[l];
+     if(b.querySelector('b')?.textContent!==title)b.querySelector('b').textContent=title;
+     if(b.querySelector('small')?.textContent!==desc)b.querySelector('small').textContent=desc;
+   }
+ }
+ function attach(){
+   const wrap=document.querySelector('body>.wrap'),dash=wrap?.querySelector('#dash');
+   if(!wrap||!dash)return;
+   if(!wrap.querySelector('#tg2-design-picker')){
+     const picker=document.createElement('div');picker.id='tg2-design-picker';
+     const labelEl=document.createElement('label');labelEl.id='tg2-design-label';
+     const buttons=document.createElement('div');buttons.id='tg2-design-options';buttons.setAttribute('role','group');buttons.setAttribute('aria-labelledby',labelEl.id);
+     for(const [id,name] of DESIGNS){const b=document.createElement('button');b.type='button';b.dataset.design=id;b.textContent=name;b.addEventListener('click',()=>apply(id,true));buttons.append(b)}
+     picker.append(labelEl,buttons);
+     const header=wrap.querySelector('header');header.after(picker);
+   }
+   apply(selected,false);label();
+   if(dash!==loadedDash){obs?.disconnect();loadedDash=dash;obs=new MutationObserver(()=>addRoutes(dash));obs.observe(dash,{childList:true});}
+   addRoutes(dash);
+ }
+ new MutationObserver(attach).observe(document.body,{childList:true});
+ new MutationObserver(()=>{
+   if(root.classList.contains('tg2-signed-in')&&!authInitialized){authInitialized=true;attach();apply(selected,!hasSaved)}
+   else if(!root.classList.contains('tg2-signed-in'))authInitialized=false;
+ }).observe(root,{attributes:true,attributeFilter:['class']});
+ document.addEventListener('tg2-language',()=>{label();addRoutes(loadedDash)});
+ // Tips is added dynamically to the real menu after authentication.
+ document.addEventListener('click',e=>{if(e.target.closest('#homeBtn'))queueMicrotask(()=>addRoutes(loadedDash))});
  attach();
 })();
 </script></body></html>
