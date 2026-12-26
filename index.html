@@ -194,6 +194,52 @@ html[data-tg2-design] #matBox .mtr .tg2-live-section{outline:1px solid #28a8db;o
  html[data-tg2-design] .wrap #dash .stats strong{font-size:19px}
 }
 @media(prefers-reduced-motion:reduce){html[data-tg2-design] .wrap #dash::before{animation:none!important}html[data-tg2-design] .wrap .route{transition:none!important}}
+</style>
+<style id="tg2-calculator-pro-v2">
+/* Larger, theme-aware floating calculator; no changes to the exam itself. */
+#tg2-calc-open{right:22px;bottom:calc(20px + env(safe-area-inset-bottom,0px));min-height:54px;padding:13px 20px;border-radius:17px;background:var(--design-primary,#0a705f)!important;font-size:16px;box-shadow:0 8px 25px #0004}
+#tg2-calc{right:22px;bottom:calc(86px + env(safe-area-inset-bottom,0px));width:min(480px,calc(100vw - 28px));max-height:calc(100dvh - 105px);padding:20px;border-radius:22px;box-shadow:0 18px 64px #0005,0 0 0 1px var(--line);overscroll-behavior:contain;scrollbar-width:thin;font-size:15px}
+#tg2-calc.tg2-calc-xl{width:min(570px,calc(100vw - 28px))}
+#tg2-calc .calc-head{gap:8px;align-items:center;margin-bottom:15px}
+#tg2-calc .calc-head #tg2-calc-title{flex:1;font-size:20px;letter-spacing:-.035em;cursor:grab;touch-action:none;user-select:none;min-width:0;padding:7px 0}
+#tg2-calc .calc-head #tg2-calc-title:active{cursor:grabbing}
+#tg2-calc .calc-head button{min-width:43px;height:43px;padding:0 10px;display:grid;place-items:center;border-radius:11px;border:1px solid var(--line);background:var(--surface-2,var(--card));color:var(--ink);cursor:pointer;font:700 16px system-ui,sans-serif}
+#tg2-calc .calc-head .calc-close{font-size:25px}
+#tg2-calc .calc-screen{padding:15px 17px;margin-bottom:14px;border-radius:15px;background:var(--surface-2,var(--card));box-shadow:inset 0 2px 5px #0001}
+#tg2-calc-input{font-size:24px;font-weight:600;line-height:1.5;min-height:39px;font-variant-numeric:tabular-nums}
+#tg2-calc-input:focus-visible{outline:2px solid var(--indigo);outline-offset:3px;border-radius:4px}
+#tg2-calc-result{font-size:clamp(26px,5vw,42px);min-height:50px;line-height:1.2;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.045em}
+#tg2-calc .calc-grid{gap:9px}
+#tg2-calc .calc-grid button{min-height:57px;border-radius:13px;font-size:23px;font-weight:650;box-shadow:0 3px 0 var(--line);touch-action:manipulation;transition:background .14s,transform .14s,box-shadow .14s}
+#tg2-calc .calc-grid button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+#tg2-calc .calc-grid button[data-calc=clear]{background:var(--accent-soft,#ffe8e0);color:var(--accent,#b8412e)}
+#tg2-calc .calc-grid button.op{font-size:25px;font-weight:750}
+#tg2-calc .calc-grid button.eval{background:var(--design-primary,#0a705f)!important;color:#fff;font-size:28px;border-color:transparent}
+#tg2-calc .calc-grid button:focus-visible,#tg2-calc button:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+#tg2-calc-hint{font-size:12px;line-height:1.4;margin-top:12px}
+#tg2-calc .tg2-calc-history{margin-top:14px;border-top:1px solid var(--line);padding-top:8px;color:var(--muted)}
+#tg2-calc .tg2-calc-history summary{font-weight:650;font-size:13px;cursor:pointer;color:var(--ink);padding:4px 0}
+#tg2-calc .tg2-calc-history-list{display:grid;gap:5px;margin-top:8px}
+#tg2-calc .tg2-calc-history-list button{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface-2,var(--card));color:var(--ink);display:flex;gap:8px;justify-content:space-between;text-align:left;cursor:pointer;font:14px system-ui,sans-serif;overflow-wrap:anywhere}
+#tg2-calc .tg2-calc-history-list b{color:var(--indigo)}
+#tg2-calc .tg2-calc-history-clear{border:0;background:none;color:var(--muted);font:12px system-ui,sans-serif;cursor:pointer;padding:8px 2px}
+#tg2-calc .tg2-calc-copy-status{min-height:0;font-size:12px;color:var(--muted)}
+#tg2-calc .tg2-calc-copy-status:empty{display:none}
+.v1box .v1calc{padding:15px!important;border:1px solid var(--line);background:var(--surface-2,var(--card));border-radius:14px;display:grid!important;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr) 56px;gap:9px!important}
+.v1box .v1calc input,.v1box .v1calc select,.v1box .v1calc button{width:100%!important;max-width:none!important;min-width:0;min-height:52px;font:600 21px system-ui,sans-serif;border:1px solid var(--line);border-radius:10px;color:var(--ink);background:var(--card);padding:8px}
+.v1box .v1calc button{background:var(--design-primary,#0a705f)!important;color:#fff!important}
+.v1box .v1calc output{display:block;grid-column:1/-1;font-size:27px;color:var(--indigo);text-align:right;min-height:36px;overflow-wrap:anywhere}
+@media(max-width:600px){
+ #tg2-calc{right:10px;bottom:calc(78px + env(safe-area-inset-bottom,0px));width:calc(100vw - 20px);max-height:calc(100dvh - 90px);padding:13px;border-radius:18px}
+ #tg2-calc-open{right:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px));min-height:51px}
+ #tg2-calc .calc-grid{gap:7px}#tg2-calc .calc-grid button{min-height:50px;font-size:21px}
+ #tg2-calc .calc-head #tg2-calc-title{font-size:18px}#tg2-calc .calc-screen{padding:10px 12px;margin-bottom:10px}
+ #tg2-calc .calc-head button[data-tg2-size]{display:none}
+ .v1box .v1calc{grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr) 45px;padding:10px!important;gap:5px!important}
+}
+@media(max-height:690px){#tg2-calc .calc-grid button{min-height:44px;font-size:20px}#tg2-calc .calc-head{margin-bottom:8px}#tg2-calc .calc-screen{margin-bottom:8px;padding:8px 12px}#tg2-calc-result{min-height:35px;font-size:30px}#tg2-calc-input{min-height:28px;font-size:20px}}
+@media(max-height:520px){#tg2-calc{bottom:72px;padding:10px}#tg2-calc .calc-grid button{min-height:35px;font-size:18px}#tg2-calc .calc-grid{gap:5px}#tg2-calc .calc-head button{height:34px;min-width:34px}}
+@media(prefers-reduced-motion:reduce){#tg2-calc .calc-grid button{transition:none}}
 </style></head><body><section id="tg2-boot" role="status" aria-live="polite"><div><div class="boot-logo">TG2</div><strong>TG2 Master Pro</strong><p id="tg2-boot-msg">Memuat…</p><div class="boot-ring" aria-hidden="true"></div></div></section><section id="tg2-auth" hidden><div class="login-card"><div class="login-logo">TG2</div><h1 id="auth-title">Masuk ke TG2</h1><p>特定技能2号 · Simpan progres dan lanjutkan belajar di perangkat lain.</p><form id="tg2-auth-form"><div id="auth-email-row"><label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" required></div><div id="auth-pass-row"><label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" required></div><button id="auth-submit" type="submit">Masuk</button></form><div class="auth-links"><button id="auth-signup" type="button">Daftar akun</button><button id="auth-forgot" type="button">Lupa password?</button><button id="auth-back" type="button" hidden>Kembali masuk</button></div><p id="auth-status" role="status" aria-live="polite">Memeriksa sesi...</p></div></section><div id="tg2-userbar" hidden><span class="uemail"></span><span id="tg2-sync-status"></span><button type="button" id="tg2-import-local">Impor progres lokal</button><button type="button" id="tg2-signout">Keluar</button></div><noscript><style>#tg2-boot{display:none!important}</style>Aktifkan JavaScript untuk masuk ke TG2.</noscript><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script><script src="tg2-account-config.js?v=2"></script><script src="tg2-new-exams.js?v=2"></script><script src="tg2-v1.js?v=4"></script><script src="tg2-account.js?v=8" onerror="document.getElementById('tg2-boot-msg').textContent='Gagal memuat. Segarkan halaman untuk mencoba lagi.';document.querySelector('#tg2-boot .boot-ring').hidden=true"></script><script id="tg2-responsive-reading-runtime">
 (function(){
   let box, panel, wrap, materialsObserver, panelObserver;
@@ -1232,5 +1278,95 @@ attach();
  // Tips is added dynamically to the real menu after authentication.
  document.addEventListener('click',e=>{if(e.target.closest('#homeBtn'))queueMicrotask(()=>addRoutes(loadedDash))});
  attach();
+})();
+</script>
+<script id="tg2-calculator-pro-runtime">
+(function(){
+ 'use strict';
+ let current=null;
+ const labels={
+ id:{history:'Riwayat hitungan',empty:'Belum ada hitungan',clear:'Hapus riwayat',copy:'Salin hasil',copied:'Hasil disalin',failed:'Tidak bisa menyalin hasil',size:'Perbesar / perkecil',drag:'Geser kalkulator'},
+ jv:{history:'Riwayat itungan',empty:'Durung ana itungan',clear:'Busak riwayat',copy:'Salin asil',copied:'Asil wis disalin',failed:'Ora isa nyalin asil',size:'Gedhekke / cilikke',drag:'Geser kalkulator'},
+ ja:{history:'計算履歴',empty:'履歴はありません',clear:'履歴を消去',copy:'結果をコピー',copied:'結果をコピーしました',failed:'コピーできませんでした',size:'サイズを変更',drag:'電卓を移動'}};
+ function t(){return labels[document.getElementById('langBtn')?.value]||labels.id}
+ function mount(){
+   const calc=document.getElementById('tg2-calc'),launch=document.getElementById('tg2-calc-open');
+   if(!calc||!launch||current===calc)return;
+   current=calc;
+   const head=calc.querySelector('.calc-head'),title=calc.querySelector('#tg2-calc-title'),input=calc.querySelector('input'),out=calc.querySelector('output'),close=head.querySelector('[data-calc-close]');
+   if(!head||!input||!out||!title||!close)return;
+   const make=(text,attr)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.setAttribute(attr,'');return b};
+   const copy=make('⧉','data-tg2-copy'),size=make('↗','data-tg2-size');
+   head.insertBefore(copy,close);head.insertBefore(size,close);
+   const status=document.createElement('div');status.className='tg2-calc-copy-status';status.setAttribute('role','status');head.after(status);
+   const history=document.createElement('details');history.className='tg2-calc-history';
+   const summary=document.createElement('summary'),list=document.createElement('div'),clear=make('','data-tg2-clear-history');
+   list.className='tg2-calc-history-list';clear.className='tg2-calc-history-clear';history.append(summary,list,clear);calc.append(history);
+   let recent=[],drag=null,moved=false;
+   function paint(){
+     const l=t();summary.textContent=l.history+(recent.length?' ('+recent.length+')':'');clear.textContent=l.clear;clear.hidden=!recent.length;size.title=l.size;size.setAttribute('aria-label',l.size);title.title=l.drag;copy.title=l.copy;copy.setAttribute('aria-label',l.copy);
+     list.replaceChildren();
+     if(!recent.length){const el=document.createElement('small');el.textContent=l.empty;list.append(el)}
+     for(const row of recent){
+       const b=document.createElement('button');b.type='button';const exp=document.createElement('span'),result=document.createElement('b');
+       exp.textContent=row.expression;result.textContent='= '+row.result;b.append(exp,result);b.addEventListener('click',()=>{input.value=row.expression;input.dispatchEvent(new Event('input',{bubbles:true}));input.setSelectionRange(input.value.length,input.value.length);calc.querySelector('[data-calc="equals"]').click()});list.append(b);
+     }
+   }
+   function record(){
+     const expression=input.value.trim(),result=out.textContent.trim();
+     if(!expression||!result||!Number.isFinite(Number(result)))return;
+     if(recent[0]?.expression===expression&&recent[0]?.result===result)return;
+     recent=[{expression,result},...recent.filter(r=>r.expression!==expression||r.result!==result)].slice(0,8);paint();
+   }
+   function clamp(){
+     if(!moved||calc.hidden)return;const r=calc.getBoundingClientRect(),w=window.innerWidth,h=window.innerHeight;
+     calc.style.left=Math.max(8,Math.min(r.left,w-r.width-8))+'px';
+     calc.style.top=Math.max(8,Math.min(r.top,h-r.height-8))+'px';
+   }
+   size.addEventListener('click',()=>{const big=calc.classList.toggle('tg2-calc-xl');size.textContent=big?'↙':'↗';size.setAttribute('aria-pressed',String(big));clamp()});
+   copy.addEventListener('click',async()=>{const v=out.textContent.trim();if(!v||!Number.isFinite(Number(v)))return;try{await navigator.clipboard.writeText(v);status.textContent=t().copied}catch(_){status.textContent=t().failed}});
+   clear.addEventListener('click',()=>{recent=[];paint()});
+   calc.addEventListener('click',e=>{if(e.target.closest('[data-calc="equals"]'))record();else if(e.target.closest('[data-calc]'))status.textContent=''});
+   calc.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target===input)record()});
+   // Retain the input caret for mouse-operated keys; native touch keyboard is not needed for the on-screen keypad.
+   calc.querySelector('.calc-grid').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.target.closest('button'))e.preventDefault()});
+   if(matchMedia('(pointer:coarse)').matches)input.setAttribute('inputmode','none');
+   title.addEventListener('pointerdown',e=>{
+     if(e.button!==0||window.innerWidth<=600)return;
+     const r=calc.getBoundingClientRect();drag={id:e.pointerId,x:e.clientX-r.left,y:e.clientY-r.top};
+     try{title.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();
+   });
+   title.addEventListener('pointermove',e=>{
+     if(!drag||drag.id!==e.pointerId)return;
+     moved=true;calc.style.right='auto';calc.style.bottom='auto';calc.style.left=(e.clientX-drag.x)+'px';calc.style.top=(e.clientY-drag.y)+'px';clamp();
+   });
+   const release=e=>{if(drag?.id===e.pointerId)drag=null};
+   title.addEventListener('pointerup',release);title.addEventListener('pointercancel',release);title.addEventListener('lostpointercapture',release);
+   history.addEventListener('toggle',clamp);
+   window.addEventListener('resize',()=>{if(window.innerWidth<=600&&moved){moved=false;for(const k of ['left','top','right','bottom'])calc.style.removeProperty(k)}else clamp()});
+   launch.addEventListener('click',()=>{status.textContent='';clamp()});
+   document.addEventListener('tg2-language',paint);paint();
+   // The original exam calculator is also available in the real V1 question view, without changing private access or exam data.
+   function syncV1(){
+     const wrap=document.querySelector('.wrap'),active=wrap?.querySelector('nav [aria-selected="true"]')?.dataset.tab;
+     if(!wrap)return;
+     if(wrap.classList.contains('home')||!['exam','bab','v1-public','v1-private'].includes(active)){
+       if(!launch.hidden)launch.hidden=true;
+       if(!calc.hidden)calc.hidden=true;
+       launch.setAttribute('aria-expanded','false');return;
+     }
+     if(active==='v1-public'||active==='v1-private'){
+       const panel=document.getElementById(active);
+       const inRun=!!panel?.querySelector('.v1calc');
+       if(inRun){if(launch.hidden)launch.hidden=false}
+       else {if(!launch.hidden)launch.hidden=true;if(!calc.hidden)calc.hidden=true;launch.setAttribute('aria-expanded','false')}
+     }
+   }
+   let queued=false;
+   const observer=new MutationObserver(()=>{if(!queued){queued=true;queueMicrotask(()=>{queued=false;syncV1()})}});
+   observer.observe(document.querySelector('.wrap'),{subtree:true,childList:true,attributes:true,attributeFilter:['aria-selected','class']});
+   syncV1();
+ }
+ new MutationObserver(mount).observe(document.body,{childList:true});mount();
 })();
 </script></body></html>
