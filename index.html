@@ -291,7 +291,7 @@
 (function(){
   'use strict';
   const wide=window.matchMedia('(min-width:640px)');
-  let currentRow=null,currentWord=null,changed=[],frame=0,pending=null,watchedBox=null,observer=null;
+  let currentRow=null,currentWord=null,currentKey='',changed=[],frame=0,pending=null,watchedBox=null,observer=null;
   const common=new Set(['yang','dan','atau','dari','untuk','dengan','dalam','pada','ke','di','ini','itu','ada','akan','dapat','oleh','agar','seperti','sebagai','sing','karo','saka','kanggo']);
   // Common alternate translations only; they are searched inside the already
   // aligned translation, never substituted for the source or stored.
@@ -321,12 +321,12 @@
     }
     return out;
   }
-  function findMeaningSpans(text,terms){
+  function findMeaningSpans(text,terms,allowCommon=false){
     const words=tokens(text), candidates=[...new Set(terms.map(normalize).filter(Boolean))];
     const exact=[];
     for(const term of candidates){
       const ts=tokens(term).map(t=>t.v);
-      if(!ts.length||ts.every(w=>common.has(w)))continue;
+      if(!ts.length||!allowCommon&&ts.every(w=>common.has(w)))continue;
       for(let i=0;i+ts.length<=words.length;i++){
         if(ts.every((w,j)=>w===words[i+j].v))exact.push([words[i].start,words[i+ts.length-1].end]);
       }
@@ -335,6 +335,29 @@
       // If an exact phrase contains a shorter exact result, prefer the phrase.
       return exact.filter((p,i)=>!exact.some((q,j)=>j!==i&&q[0]<=p[0]&&q[1]>=p[1]&&(q[0]<p[0]||q[1]>p[1]))).filter((p,i,a)=>a.findIndex(q=>q[0]===p[0]&&q[1]===p[1])===i);
     }
+    // Match an inflected phrase (e.g. pengelolaan sanitasi / mengelola sanitasi),
+    // allowing a single connecting word, but not unrelated partial words.
+    const flexible=[];
+    function sameToken(a,b){
+      if(a===b)return true;
+      if(common.has(a)||common.has(b)||a.length<4||b.length<4)return false;
+      const forms=stemForms(a);return [...stemForms(b)].some(x=>x.length>=4&&forms.has(x));
+    }
+    for(const term of candidates){
+      const ts=tokens(term).map(t=>t.v);
+      if(ts.length<2||ts.every(w=>common.has(w)))continue;
+      for(let i=0;i<words.length;i++){
+        if(!sameToken(ts[0],words[i].v))continue;
+        let j=i+1,k=1,gap=0;
+        while(j<words.length&&k<ts.length){
+          if(sameToken(ts[k],words[j].v)){j++;k++;continue;}
+          if(gap===0&&common.has(words[j].v)){gap++;j++;continue;}
+          break;
+        }
+        if(k===ts.length)flexible.push([words[i].start,words[j-1].end]);
+      }
+    }
+    if(flexible.length)return flexible.filter((p,i,a)=>a.findIndex(q=>q[0]===p[0]&&q[1]===p[1])===i);
     const roots=candidates.map(t=>tokens(t)).filter(t=>t.length===1&&t[0].v.length>=5&&!common.has(t[0].v)).map(t=>stemForms(t[0].v));
     return words.filter(w=>!common.has(w.v)&&roots.some(r=>[...stemForms(w.v)].some(x=>x.length>=4&&r.has(x)))).map(w=>[w.start,w.end]);
   }
@@ -349,31 +372,179 @@
     }
     return {text,nodes};
   }
-  function termOf(target){
-    const word=target.closest('.w')||target.closest('.rb,ruby');
-    if(!word)return {element:null,terms:[],alternates:[]};
-    const ruby=target.closest('.rb,ruby');
-    const chars=word.querySelector('.wb')||ruby||word;
-    const key=textData(chars).text.replace(/\s+/g,'').normalize('NFKC');
-    const sub=ruby?textData(ruby).text.replace(/\s+/g,'').normalize('NFKC'):'';
-    const gloss=word.querySelector('.am')?.textContent?.trim()||'';
-    let dict='';
-    try{
-      if(typeof GM!=='undefined'){
-        dict=GM.get(key)||GM.get(sub)||'';
-        if(dict&&typeof meaning==='function')dict=meaning(dict);
+
+  // Exact equivalents for frequently occurring kana and borrowed technical words.
+  const kanaGloss={
+    'また':['juga','selain itu','lagi'], 'しかし':['namun','tetapi','akan tetapi'], 'そして':['dan','kemudian','selanjutnya'],
+    'または':['atau'], 'もしくは':['atau'], 'および':['dan','serta'], '及び':['dan','serta'], 'さらに':['lebih lanjut','selanjutnya','tambahan'],
+    '例えば':['misalnya','contoh','sebagai contoh'], 'たとえば':['misalnya','contoh','sebagai contoh'],
+    'つまり':['artinya','dengan kata lain'], 'そのため':['karena itu','oleh karena itu','untuk itu'], 'その結果':['akibatnya','hasilnya'],
+    'それぞれ':['masing-masing','setiap'], 'すべて':['semua','seluruh'], 'いずれも':['semuanya','keduanya'],
+    'できる':['bisa','dapat','mampu'], 'できない':['tidak bisa','tidak dapat','tidak mampu'],
+    'する':['melakukan','menjalankan','mengerjakan'], '行う':['melakukan','menjalankan','melaksanakan'],
+    'しなければならない':['harus','wajib'], 'なければならない':['harus','wajib'], '必要':['kebutuhan','perlu','diperlukan'],
+    'もの':['benda','barang','hal'], 'こと':['hal'], 'など':['dan lain-lain','seperti','misalnya'],
+    'ほか':['lain','selain'], 'ほとんど':['hampir semua','sebagian besar'], 'そのまま':['apa adanya','langsung','tanpa perubahan'],
+    'きちんと':['dengan benar','dengan baik'], 'しっかり':['dengan baik','secara menyeluruh'],
+    'あらかじめ':['sebelumnya','terlebih dahulu'], 'すぐ':['segera','langsung'], 'いつも':['selalu'], 'とき':['saat','ketika','waktu'],
+    'いわゆる':['yang disebut'], 'お客様':['pelanggan','konsumen'], 'おき':['setiap'],
+    'さば':['ikan saba','makarel','saba'], 'いか':['cumi','cumi-cumi'], 'まな板':['talenan'], 'におい':['bau','aroma'],
+    'ライン':['lini','line','jalur'], 'チーム':['tim'], 'リーダー':['pemimpin','leader'], 'リーダーシップ':['kepemimpinan','leadership'],
+    'マネジメント':['manajemen','pengelolaan'], 'コーチング':['coaching','pembinaan'], 'コミュニケーション':['komunikasi'],
+    'チェック':['pemeriksaan','cek','memeriksa'], 'チェックリスト':['daftar periksa','checklist'], 'マニュアル':['manual','panduan','petunjuk'],
+    'ルール':['aturan','peraturan'], 'トラブル':['masalah','gangguan'], 'リスク':['risiko'], 'ミス':['kesalahan'],
+    'データ':['data'], 'グラフ':['grafik'], 'サンプル':['sampel','contoh'], 'テスト':['tes','uji','pengujian'],
+    'コンタミネーション':['kontaminasi'], 'アレルギー':['alergi'], 'アレルゲン':['alergen'], 'ヒスタミン':['histamin'],
+    'カビ':['jamur','kapang'], 'ウイルス':['virus'], 'バクテリア':['bakteri'], 'ノロウイルス':['norovirus','virus noro'],
+    'プラスチック':['plastik'], 'ビニール袋':['kantong plastik'], 'テープ':['selotip','pita perekat'], 'カッター':['cutter','pisau potong'],
+    'エプロン':['celemek','apron'], 'マスク':['masker'], 'ゴム手袋':['sarung tangan karet'], 'バケツ':['ember'],
+    'スライサー':['slicer','alat pengiris'], 'フライヤー':['fryer','penggorengan'], 'コンベヤー':['konveyor','conveyor'],
+    'コンベア':['konveyor','conveyor'], 'トング':['penjepit'], 'スコップ':['sekop'], 'パレット':['palet','pallet'],
+    'レトルト':['retort'], 'レトルト食品':['makanan retort'], 'カップ麺':['mi cup','mie cup'],
+    'インプット':['input','masukan'], 'アウトプット':['output','keluaran'], 'フローダイアグラム':['diagram alur','flow diagram','diagram alir'],
+    'コスト':['biaya','cost'], 'ロス':['kehilangan','kerugian','loss'], 'タイム':['waktu'], 'スケジュール':['jadwal'],
+    'イカ':['cumi','cumi-cumi'], 'サバ':['ikan saba','makarel','saba'], 'ハサップ':['HACCP'],
+    'せっけん':['sabun'], 'うがい':['berkumur'], 'ふきん':['lap','kain lap'], 'ほこり':['debu'],
+    'けが':['cedera','luka'], 'やけど':['luka bakar'], 'すべる':['terpeleset','tergelincir']
+  };
+  let builtDictionary=null,readingDictionary=null,pageDictionary=null,pageKey='';
+  const sourceCache=new WeakMap();
+  const jpWord=/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー々]/u;
+  function jpKey(v){return String(v||'').normalize('NFKC').replace(/\s+/g,'').trim();}
+  function hira(v){return v.replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));}
+  function dictAdd(map,key,value){
+    key=jpKey(key);if(!key||key.length>36||!jpWord.test(key))return;
+    const list=Array.isArray(value)?value:[value];
+    const vals=list.map(x=>String(x||'').trim()).filter(Boolean);
+    if(!vals.length)return;
+    const set=map.get(key)||new Set();vals.forEach(x=>set.add(x));map.set(key,set);
+  }
+  function lexicon(){
+    if(!builtDictionary){
+      builtDictionary=new Map();readingDictionary=new Map();
+      try{
+        if(typeof GM!=='undefined')for(const [k,v] of GM)dictAdd(builtDictionary,k,v);
+        const groups=[typeof VOCAB!=='undefined'?VOCAB:[],typeof EVX!=='undefined'?EVX:[],typeof STUDY_VOCAB!=='undefined'?STUDY_VOCAB:[]];
+        for(const group of groups)for(const v of group||[]){
+          if(!v||!v.jp||!v.id)continue;
+          dictAdd(builtDictionary,v.jp,v.id);
+          // Readings are useful when the textbook uses kana instead of kanji.
+          if(v.y&&/^[\p{Script=Hiragana}\p{Script=Katakana}ー]+$/u.test(v.y)){
+            dictAdd(readingDictionary,v.y,v.id);dictAdd(readingDictionary,hira(v.y),v.id);
+          }
+        }
+      }catch(_){}
+      for(const [k,v] of Object.entries(kanaGloss))dictAdd(builtDictionary,k,v);
+      for(const [k,v] of Object.entries(aliases))dictAdd(builtDictionary,k,v);
+    }
+    const number=Number(document.querySelector('#mSel')?.value)||0,key=String(number);
+    if(pageKey!==key||!pageDictionary){
+      pageKey=key;pageDictionary=new Map();
+      try{
+        const m=typeof MATERI!=='undefined'?MATERI[number-1]:null;
+        for(const line of m?.t||[]){
+          for(const match of line.matchAll(/⟪([^｜⟫]*)｜[^｜⟫]*｜([^⟫]*)⟫/g)){
+            const literal=match[2].replace(/⟦([^｜⟧]*)｜[^⟧]*⟧/g,'$1');
+            dictAdd(pageDictionary,literal,match[1]);
+          }
+        }
+      }catch(_){}
+    }
+    return {base:builtDictionary,page:pageDictionary,reading:readingDictionary};
+  }
+  function dictionaryWords(key,dict){
+    key=jpKey(key);if(!key)return [];
+    let entries=[...(dict.page.get(key)||[]),...(dict.base.get(key)||[])];
+    if(!entries.length&&/^[\p{Script=Hiragana}\p{Script=Katakana}ー]+$/u.test(key)){
+      entries=[...(dict.reading?.get(key)||dict.reading?.get(hira(key))||[])];if(entries.length>4)entries=[];
+    }
+    return [...new Set(entries)];
+  }
+  function wordBoundary(text,offset,dict){
+    if(!text||offset<0||offset>=text.length||!jpWord.test(text[offset]))return null;
+    let segment=null;
+    if(typeof Intl.Segmenter==='function'){
+      try{const item=new Intl.Segmenter('ja',{granularity:'word'}).segment(text).containing(offset);if(item?.isWordLike)segment={start:item.index,end:item.index+item.segment.length,key:item.segment};}catch(_){}
+    }
+    let candidates=[];
+    // Prefer explicitly tagged and dictionary-attested words (not just the one
+    // character hit by the cursor). Restrict matching to the surrounding phrase.
+    for(let a=Math.max(0,offset-28);a<=offset;a++){
+      if(!jpWord.test(text[a]))continue;
+      for(let b=offset+1;b<=Math.min(text.length,a+32);b++){
+        if(!jpWord.test(text[b-1]))break;
+        const raw=text.slice(a,b);
+        if(!/^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー々]+$/u.test(raw))continue;
+        const k=jpKey(raw),terms=dictionaryWords(k,dict);
+        if(!terms.length)continue;
+        let score=(b-a)*3+(dict.page.has(k)?5:0)+(segment&&a===segment.start&&b===segment.end?7:0);
+        // A single kana is usually a grammatical particle, not a lexical word.
+        if(raw.length===1&&/^\p{Script=Hiragana}$/u.test(raw))score-=9;
+        candidates.push({start:a,end:b,key:k,terms,score});
       }
-    }catch(_){}
-    // Prefer the gloss for the displayed word. Include a known alternate for
-    // the exact Japanese compound, but never search arbitrary neighboring rows.
-    const clean=list=>list.flatMap(v=>String(v||'').split(/[;；、/|]+/)).map(v=>v.trim()).filter(Boolean);
-    const terms=clean([gloss,dict]),alternates=clean([...(aliases[key]||[]),...(aliases[sub]||[])]);
-    return {element:word,terms,alternates};
+    }
+    candidates.sort((a,b)=>b.score-a.score||b.end-b.start-(a.end-a.start));
+    if(candidates.length)return candidates[0];
+    // Even an unknown word should retain its full Japanese token, so the
+    // corresponding sentence can be highlighted without inventing a gloss.
+    if(segment)return {...segment,terms:[]};
+    const script=/[\p{Script=Katakana}ー]/u.test(text[offset])?/[\p{Script=Katakana}ー]/u:null;
+    if(script){let a=offset,b=offset+1;while(a>0&&script.test(text[a-1]))a--;while(b<text.length&&script.test(text[b]))b++;return {start:a,end:b,key:text.slice(a,b),terms:[]};}
+    return {start:offset,end:offset+1,key:text[offset],terms:[]};
+  }
+  function pointedOffset(target,root,point){
+    let cached=sourceCache.get(root);if(!cached){cached={data:textData(root),words:new Map()};sourceCache.set(root,cached);}
+    const data=cached.data;
+    // Marker spans already identify an individual glyph. Use that exact
+    // character instead of the nearest caret boundary, which can be adjacent.
+    const marker=target.closest('[data-mark-id],.tg2-mark-char,.tg2-mark-token');
+    if(marker&&root.contains(marker)){
+      const node=data.nodes.find(n=>marker.contains(n.n));
+      if(node)return {data,offset:node.start,cached};
+    }
+    if(point&&Number.isFinite(point.x)&&Number.isFinite(point.y)){
+      try{
+        const caret=document.caretPositionFromPoint?.(point.x,point.y);
+        const range=caret?null:document.caretRangeFromPoint?.(point.x,point.y);
+        const node=caret?.offsetNode||range?.startContainer,off=caret?.offset??range?.startOffset;
+        const item=data.nodes.find(n=>n.n===node);
+        if(item)return {data,offset:item.start+Math.max(0,Math.min(off||0,item.end-item.start-1)),cached};
+      }catch(_){}
+    }
+    const item=data.nodes.find(n=>target.contains(n.n));
+    return {data,offset:item?.start??-1,cached};
+  }
+  function translateTerm(v){
+    try{if(typeof LANG!=='undefined'&&LANG==='jv'&&typeof meaning==='function')return meaning(v);}catch(_){}
+    return v;
+  }
+  function termOf(target,point){
+    const tagged=target.closest('.w'),ruby=target.closest('.rb,ruby');
+    const dict=lexicon();
+    let key='',sub='',gloss='',element=null,terms=[];
+    if(tagged){
+      const chars=tagged.querySelector('.wb')||tagged;
+      key=jpKey(textData(chars).text);
+      sub=ruby?jpKey(textData(ruby).text):'';
+      gloss=tagged.querySelector('.am')?.textContent?.trim()||'';
+      terms=[gloss,...dictionaryWords(key,dict).map(translateTerm)];
+      element=tagged;
+    }else{
+      const paragraph=target.closest('p,td,th')||target.closest('.mtext > .tg2-sentence');
+      if(paragraph){
+        const {data,offset,cached}=pointedOffset(target,paragraph,point);
+        let chosen=cached.words.get(offset);if(chosen===undefined){chosen=wordBoundary(data.text,offset,dict);cached.words.set(offset,chosen);}
+        if(chosen){key=chosen.key;terms=chosen.terms.map(translateTerm);element=paragraph;}
+      }
+      if(!key&&ruby){key=jpKey(textData(ruby).text);terms=dictionaryWords(key,dict).map(translateTerm);element=ruby;}
+    }
+    const clean=list=>[...new Set(list.flatMap(v=>String(v||'').split(/[;；、/|]+/)).map(v=>v.trim()).filter(Boolean))];
+    return {element,key,terms:clean(terms),alternates:clean([...(aliases[key]||[]),...(aliases[sub]||[]),...(kanaGloss[key]||[])].map(translateTerm))};
   }
   function clear(){
     if(typeof CSS!=='undefined'&&CSS.highlights)CSS.highlights.delete('tg2-live-meaning');
     for(const el of changed)el.classList.remove('tg2-live-word','tg2-live-row','tg2-live-section');
-    changed=[];currentRow=null;currentWord=null;
+    changed=[];currentRow=null;currentWord=null;currentKey='';
   }
   function add(el,kind){if(!el)return;el.classList.add(kind);changed.push(el);}
   function translatedRow(source,pair){
@@ -382,10 +553,10 @@
     const ordinal=jpCell.style.getPropertyValue('--sentence');
     return ordinal?[...pair.querySelectorAll('.mtr > .tg2-sentence')].find(el=>el.style.getPropertyValue('--sentence')===ordinal)||null:null;
   }
-  function paintWords(root,terms,unique=false){
-    const data=textData(root),spans=findMeaningSpans(data.text,terms);
+  function paintWords(root,terms,unique=false,allowCommon=false){
+    const data=textData(root),spans=findMeaningSpans(data.text,terms,allowCommon);
     if(!spans.length||(unique&&spans.length!==1))return false;
-    const ranges=[],fallback=new Set();
+    const ranges=[],fallback=new Set();let unwrapped=false;
     for(const [a,b] of spans){
       const first=data.nodes.find(n=>n.end>a),last=[...data.nodes].reverse().find(n=>n.start<b);
       if(!first||!last)continue;
@@ -394,9 +565,13 @@
         if(n.end<=a||n.start>=b)continue;
         const el=n.n.parentElement.closest('[data-mark-id],.tg2-mark-char,.tg2-mark-token');
         if(el&&root.contains(el))fallback.add(el);
+        else if(n.n.nodeValue.slice(Math.max(0,a-n.start),Math.min(n.end-n.start,b-n.start)).trim())unwrapped=true;
       }
     }
     if(!ranges.length)return false;
+    // The application already has per-character marker spans. Coloring these
+    // directly is more reliable across Safari versions, without saving a mark.
+    if(fallback.size&&!unwrapped){for(const el of fallback)add(el,'tg2-live-word');return true;}
     if(typeof Highlight==='function'&&typeof CSS!=='undefined'&&CSS.highlights){
       try{CSS.highlights.set('tg2-live-meaning',new Highlight(...ranges));return true;}catch(_){}
     }
@@ -409,27 +584,31 @@
     observer=new MutationObserver(clear);observer.observe(box,{childList:true,attributes:true,attributeFilter:['class']});
     const panel=box.closest('#materi');if(panel)observer.observe(panel,{attributes:true,attributeFilter:['class']});
   }
-  function handle(target,pointerType){
+  function handle(target,pointerType,point){
     if(!wide.matches||pointerType==='touch'||!(target instanceof Element)){clear();return;}
     const source=target.closest('#matBox .mtext'),box=source?.closest('#matBox');
     if(!box||!box.closest('#materi.on')||box.classList.contains('tg2-drawing')){clear();return;}
     const pair=source.closest('.tg2-reading-pair'),translation=pair?.querySelector('.mtr');
     if(!translation||pair.classList.contains('tg2-no-translation')){clear();return;}
     ensureObserver(box);
-    const row=translatedRow(target,pair),word=termOf(target);
+    const row=translatedRow(target,pair),word=termOf(target,point);
     const scope=row||translation;
-    if(scope===currentRow&&word.element===currentWord)return;
-    clear();currentRow=scope;currentWord=word.element;
-    if(word.terms.length&&paintWords(scope,word.terms,!row))return;
-    if(word.alternates.length&&paintWords(scope,word.alternates,!row))return;
+    if(scope===currentRow&&word.element===currentWord&&word.key===currentKey)return;
+    clear();currentRow=scope;currentWord=word.element;currentKey=word.key;
+    const lexicalFunction=!!row&&['または','もしくは','および','及び','そして','また','しかし','など','できる','できない'].includes(word.key);
+    if(word.terms.length&&paintWords(scope,word.terms,!row,lexicalFunction))return;
+    if(word.alternates.length&&paintWords(scope,word.alternates,!row,lexicalFunction))return;
+    // A translation may paraphrase or group sentences. Look for a unique
+    // attested word on this page if it did not appear in the expected row.
+    if(row&&word.terms.length&&paintWords(translation,word.terms,true))return;
+    if(row&&word.alternates.length&&paintWords(translation,word.alternates,true))return;
     if(row)add(row,'tg2-live-row');
-    // No exact row (e.g. a page-level translation) and no unique term match:
-    // leave it unchanged rather than pretending a neighboring text is correct.
+    else if(!pair.classList.contains('tg2-sentence-pair'))add(translation,'tg2-live-section');
   }
   function queue(e){
-    pending={target:e.target,pointerType:e.pointerType};
+    pending={target:e.target,pointerType:e.pointerType,point:{x:e.clientX,y:e.clientY}};
     if(frame)return;
-    frame=requestAnimationFrame(()=>{frame=0;const p=pending;pending=null;if(p)handle(p.target,p.pointerType);});
+    frame=requestAnimationFrame(()=>{frame=0;const p=pending;pending=null;if(p)handle(p.target,p.pointerType,p.point);});
   }
   function reset(){pending=null;if(frame){cancelAnimationFrame(frame);frame=0;}clear();}
   document.addEventListener('pointermove',queue,{passive:true});
