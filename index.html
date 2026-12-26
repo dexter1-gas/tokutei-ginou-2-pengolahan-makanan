@@ -287,12 +287,13 @@
     const jp=children.find(el=>el.classList.contains('mtext'));
     const tr=children.find(el=>el.classList.contains('mtr'));
     if(!jp)return;
-    if(!tr){allMaterialSentences(jp,null,null);return;}
+    const sync=()=>jp.dispatchEvent(new Event('tg2-paired',{bubbles:true}));
+    if(!tr){allMaterialSentences(jp,null,null);sync();return;}
     const pair=document.createElement('div');
     pair.className='tg2-reading-pair';
     jp.before(pair);
     pair.append(jp,tr);
-    allMaterialSentences(jp,tr,pair);
+    allMaterialSentences(jp,tr,pair);sync();
   }
   function attach(){
     const next=document.getElementById('matBox');
@@ -360,13 +361,49 @@
     洗浄:['pencucian','mencuci','dicuci'],記録:['catatan','mencatat','dicatat','pencatatan'],
     検査:['pemeriksaan','diperiksa','memeriksa','inspeksi'],教育:['pelatihan','pendidikan'],守る:['mematuhi','menaati','menjaga','melindungi']
   };
+  const equivalents={
+    手順:['langkah','tahapan','urutan kerja'],手順書:['dokumen prosedur','panduan kerja'],場合:['jika','apabila','ketika','dalam hal'],
+    自分:['sendiri','diri'],製造:['memproduksi','diproduksi','dibuat'],必要:['perlukan','memerlukan','membutuhkan'],
+    考え:['memikirkan','pikirkan','pemikiran','dianggap'],確認:['periksa','pastikan','memastikan','memeriksa kembali'],
+    行う:['lakukan','dikerjakan','melaksanakannya','menjalankan'],規格:['standar','standar mutu'],決め:['ditetapkan','menetapkan','menentukan','ditentukan','diputuskan'],
+    関する:['terkait','tentang','berkaitan dengan'],作業:['bekerja','pengerjaan'],個:['unit','buah'],稼働率:['tingkat operasi','tingkat utilisasi'],
+    現場:['lokasi','lokasi produksi','lapangan','tempat kerja'],事例:['contoh','kasus'],点:['hal','titik'],仕事:['bekerja','tugas'],
+    作業者:['pekerja','operator'],衛生管理:['pengelolaan kebersihan','pengendalian sanitasi'],職長:['kepala kerja','ketua regu'],
+    品質管理:['pengendalian mutu','manajemen mutu','pengendalian kualitas'],設備管理:['pengelolaan peralatan','manajemen peralatan'],
+    機能:['fungsi','fungsinya'],実施:['terlaksana','dilaksanakan','menerapkan','pelaksanaan'],十分:['sepenuhnya','memadai','dengan baik'],
+    助言:['menyarankan','memberi saran','saran'],実行:['menjalankan','jalankan','melaksanakan','laksanakan'],指示:['instruksi','memberi instruksi','arahan'],
+    意識:['menyadari','kesadaran'],発生:['terjadinya','timbul','muncul'],事故:['kecelakaan','insiden'],防止:['pencegahan','mencegah'],
+    原因:['penyebab','disebabkan'],説明:['jelaskan','menjelaskan','penjelasannya'],対策:['tindakan','langkah penanggulangan','upaya'],
+    生産:['produksi','memproduksi','diproduksi'],品質:['mutu','kualitas'],製品:['barang','produk jadi'],
+    取り組み:['upaya','usaha','inisiatif'],状態:['keadaan','kondisi'],方法:['metode','cara'],適切:['sesuai','dengan tepat'],
+    設定:['menetapkan','ditetapkan','pengaturan'],守り:['mematuhi','menjaga','melindungi'],守っ:['mematuhi','menjaga','melindungi'],
+    使う:['menggunakan','memakai','digunakan'],使っ:['menggunakan','memakai','digunakan'],作成:['menyusun','membuat','penyusunan','pembuatan'],
+    改善:['memperbaiki','perbaikan','meningkatkan','peningkatan'],重要:['penting'],作業場:['area kerja','tempat kerja'],
+    問題:['masalah','persoalan'],対応:['menangani','penanganan','menanggapi'],食品衛生:['higiene makanan','higiene pangan'],
+    指導:['membimbing','bimbingan','pengarahan'],教育:['mendidik','melatih'],確認し:['memeriksa','memastikan'],リーダーシップ:['kepemimpinan']
+  };
+  function contextualize(word,source,text){
+    const set=terms=>{word.terms=terms.map(translateTerm);word.gloss=word.terms[0];word.contextual=true;};
+    const k=word.key;
+    if(k==='発揮'){
+      if(/リーダーシップ/.test(source)||/kepemimpinan/i.test(text))set(['menunjukkan','tunjukkan']);
+      else if(/機能/.test(source)||/fungsi/i.test(text))set(['berjalan','berfungsi','dijalankan']);
+      else if(/全力/.test(source))set(['mengerahkan','kerahkan']);
+      else set(['menunjukkan','memperlihatkan','mengerahkan']);
+    }
+    if(k==='長'&&word.reading==='ちょう')set(['ketua','kepala','pemimpin']);
+    if(k==='行っ'&&word.reading==='おこな')set(variants.行っ);
+    if(k==='分'&&word.reading)set(/^[ふぷ]ん$/.test(word.reading)?['menit']:['bagian','porsi']);
+    if(k==='時'&&word.reading==='じ'&&/[0-9０-９]時/.test(source))set(['pukul','jam']);
+    if(k==='気'&&/気をつけ/.test(source))set(['hati-hati','berhati-hati','perhatikan']);
+  }
   function senses(key,reading,gloss,terms){
     if(key==='分'&&reading)return (/^[ふぷ]ん$/.test(reading)?['menit']:['bagian','porsi']).map(translateTerm);
     if(key==='方'&&reading)return (reading==='かた'?['cara','orang']:['pihak','arah','lebih']).map(translateTerm);
     if(/^行[っいうえわ]/.test(key)&&reading==='おこな')return (variants[key]||variants.行う).map(translateTerm);
     if(/^行[っくき]/.test(key)&&reading==='い')return ['pergi','menuju'].map(translateTerm);
     if(['月','火','水','木','金','土','日'].includes(key)&&gloss)return [gloss];
-    return [...new Set([...(variants[key]||[]).map(translateTerm),...terms])];
+    return [...new Set([...(equivalents[key]||[]).map(translateTerm),...(variants[key]||[]).map(translateTerm),...terms])];
   }
   function selectMeaning(text,word,peers,allowCommon){
     const phrases=new Set();
@@ -570,6 +607,7 @@
   }
   function termOf(target,point){
     const tagged=target.closest('.w'),ruby=target.closest('.rb,ruby');
+    if(tagged&&resolvedWords.has(tagged))return resolvedWords.get(tagged);
     const dict=lexicon();
     let key='',gloss='',element=null,terms=[],hits=[];
     if(tagged){
@@ -591,7 +629,8 @@
     const clean=list=>[...new Set(list.flatMap(v=>String(v||'').split(/[;；、/|]+/)).map(v=>v.trim()).filter(Boolean))];
     const reading=tagged?.querySelector('.hr,rt')?.textContent?.trim()||'';
     const candidates=senses(key,reading,gloss,clean([...terms,...(aliases[key]||[]).map(translateTerm),...(kanaGloss[key]||[]).map(translateTerm)]));
-    return {element,key,hits,gloss,terms:candidates};
+    const word={element,key,hits,gloss,reading,terms:candidates};
+    return word;
   }
   function clear(){
     if(typeof CSS!=='undefined'&&CSS.highlights)CSS.highlights.delete('tg2-live-meaning');
@@ -617,6 +656,34 @@
     const peers=[...source.querySelectorAll('.w')].map(el=>termOf(el,null));
     peerCache.set(source,peers);
     return peers;
+  }
+  const resolvedWords=new WeakMap();
+  function syncGloss(jp){
+    const pair=jp.closest('.tg2-reading-pair');
+    const cache=new Map();
+    for(const tag of jp.querySelectorAll('.w')){
+      const am=tag.querySelector('.am');
+      if(!am||resolvedWords.has(tag))continue;
+      const block=tag.closest('.tg2-sentence')||tag.closest('p,td,th')||jp;
+      if(!cache.has(block)){
+        const row=pair&&translatedRow(tag,pair);
+        const text=row?textData(row).text:'',source=textData(block).text;
+        const peers=rowPeers(block);
+        for(const w of peers)contextualize(w,source,text);
+        cache.set(block,{text,peers});
+      }
+      const {text,peers}=cache.get(block);
+      const w=peers.find(p=>p.element===tag);if(!w)continue;
+      const hit=text&&selectMeaning(text,w,peers,false)[0];
+      let label=hit?text.slice(...hit):w.contextual?w.gloss:'';
+      if(label&&label.length<=42){
+        if(!/[A-Z]{2}/.test(label))label=label.toLowerCase();
+        if(am.textContent!==label)am.textContent=label;
+        w.gloss=label;
+        if(hit)w.terms=[label];
+      }
+      resolvedWords.set(tag,w);
+    }
   }
   function paintWords(root,word,peers,allowCommon){
     const data=textData(root),spans=selectMeaning(data.text,word,peers,allowCommon);
@@ -679,6 +746,9 @@
     frame=requestAnimationFrame(()=>{frame=0;const p=pending;pending=null;if(p)handle(p.target,p.pointerType,p.point);});
   }
   function reset(){pending=null;if(frame){cancelAnimationFrame(frame);frame=0;}clear();}
+  document.addEventListener('tg2-paired',e=>syncGloss(e.target));
+  const initial=document.querySelector('#matBox .mtext');
+  if(initial)syncGloss(initial);
   document.addEventListener('pointermove',queue,{passive:true});
   document.addEventListener('pointerover',queue,{passive:true});
   document.addEventListener('pointerdown',e=>{if(e.pointerType==='pen')queue(e);},{passive:true});
