@@ -331,19 +331,7 @@
   function tokens(value){
     return Array.from(String(value||'').matchAll(/[\p{L}\p{N}]+/gu),m=>({v:normalize(m[0]),start:m.index,end:m.index+m[0].length}));
   }
-  function stemForms(word){
-    const out=new Set([word]);
-    if(word.length<5||common.has(word))return out;
-    const stripped=[word,...['nya','kan','an','i'].filter(end=>word.endsWith(end)).map(end=>word.slice(0,-end.length))];
-    for(const w of stripped){
-      if(w.length>=4)out.add(w);
-      for(const [pre,restore] of [['memper',''],['diper',''],['per',''],['peng',''],['peng','k'],['meng',''],['meng','k'],['peny','s'],['meny','s'],['pem',''],['mem',''],['pem','p'],['mem','p'],['pen',''],['men',''],['pen','t'],['men','t'],['ber',''],['ter',''],['di',''],['ke',''],['se','']]){
-        if(w.startsWith(pre)&&w.length-pre.length+restore.length>=4)out.add(restore+w.slice(pre.length));
-      }
-    }
-    return out;
-  }
-  function findMeaningSpans(text,terms,allowCommon=false,strict=false){
+  function findMeaningSpans(text,terms,allowCommon=false){
     const words=tokens(text), candidates=[...new Set(terms.map(normalize).filter(Boolean))];
     const exact=[];
     for(const term of candidates){
@@ -357,32 +345,52 @@
       // If an exact phrase contains a shorter exact result, prefer the phrase.
       return exact.filter((p,i)=>!exact.some((q,j)=>j!==i&&q[0]<=p[0]&&q[1]>=p[1]&&(q[0]<p[0]||q[1]>p[1]))).filter((p,i,a)=>a.findIndex(q=>q[0]===p[0]&&q[1]===p[1])===i);
     }
-    if(strict)return [];
-    // Match an inflected phrase (e.g. pengelolaan sanitasi / mengelola sanitasi),
-    // allowing a single connecting word, but not unrelated partial words.
-    const flexible=[];
-    function sameToken(a,b){
-      if(a===b)return true;
-      if(common.has(a)||common.has(b)||a.length<4||b.length<4)return false;
-      const forms=stemForms(a);return [...stemForms(b)].some(x=>x.length>=4&&forms.has(x));
+    return [];
+  }
+  const variants={
+    '危害要因（ハザード）':['faktor bahaya'],号学習用:['Teks Belajar'],製造工程:['proses produksi','proses pembuatan'],実施:['dilaksanakan','dilakukan','melaksanakan','penerapan'],異常:['ketidaknormalan','kondisi abnormal','abnormalitas'],理解:['pemahaman','dipahami','mengerti'],説明:['menjelaskan','dijelaskan'],
+    食品製造:['produksi makanan','pembuatan makanan','produksi pangan'],一般衛生管理:['sanitasi umum','pengelolaan sanitasi umum'],
+    食べ:['memakan','memakannya','mengonsumsi','makan'],管理:['mengelola','dikelola','mengendalikan','dikendalikan'],
+    危害要因:['faktor bahaya'],特定技能:['Tokutei Ginou','keterampilan khusus'],学び:['mempelajari','belajar'],
+    確認:['diperiksa','dicek','mengecek','dipastikan'],改善:['memperbaikinya','ditingkatkan'],
+    食品:['makanan','pangan'],製品:['produk','produknya'],作業:['pekerjaan','pekerjaan tersebut','operasi'],
+    呼ぶ:['disebut','menyebut'],考え:['berpikir','mempertimbangkan'],行う:['melakukan','dilakukan','melaksanakan','dilaksanakan'],
+    行い:['melakukan','dilakukan','melaksanakan','dilaksanakan'],行っ:['melakukan','dilakukan','melaksanakan','dilaksanakan','melakukannya','dilakukannya'],
+    防ぐ:['mencegah','dicegah'],使用:['digunakan','menggunakan','penggunaan'],必要:['perlu','diperlukan','dibutuhkan'],
+    洗浄:['pencucian','mencuci','dicuci'],記録:['catatan','mencatat','dicatat','pencatatan'],
+    検査:['pemeriksaan','diperiksa','memeriksa','inspeksi'],教育:['pelatihan','pendidikan'],守る:['mematuhi','menaati','menjaga','melindungi']
+  };
+  function senses(key,reading,gloss,terms){
+    if(key==='分'&&reading)return (/^[ふぷ]ん$/.test(reading)?['menit']:['bagian','porsi']).map(translateTerm);
+    if(key==='方'&&reading)return (reading==='かた'?['cara','orang']:['pihak','arah','lebih']).map(translateTerm);
+    if(/^行[っいうえわ]/.test(key)&&reading==='おこな')return (variants[key]||variants.行う).map(translateTerm);
+    if(/^行[っくき]/.test(key)&&reading==='い')return ['pergi','menuju'].map(translateTerm);
+    if(['月','火','水','木','金','土','日'].includes(key)&&gloss)return [gloss];
+    return [...new Set([...(variants[key]||[]).map(translateTerm),...terms])];
+  }
+  function selectMeaning(text,word,peers,allowCommon){
+    const phrases=new Set();
+    for(const other of peers){
+      if(other.key===word.key)continue;
+      for(const t of other.terms)if(t&&/\s/.test(t))phrases.add(t);
     }
-    for(const term of candidates){
-      const ts=tokens(term).map(t=>t.v);
-      if(ts.length<2||ts.every(w=>common.has(w)))continue;
-      for(let i=0;i<words.length;i++){
-        if(!sameToken(ts[0],words[i].v))continue;
-        let j=i+1,k=1,gap=0;
-        while(j<words.length&&k<ts.length){
-          if(sameToken(ts[k],words[j].v)){j++;k++;continue;}
-          if(gap===0&&common.has(words[j].v)){gap++;j++;continue;}
-          break;
-        }
-        if(k===ts.length)flexible.push([words[i].start,words[j-1].end]);
-      }
+    const reserved=findMeaningSpans(text,[...phrases],false);
+    const terms=word.terms;
+    const hits=findMeaningSpans(text,terms,allowCommon).filter(([a,b])=>
+      !reserved.some(([c,d])=>c<=a&&b<=d&&(a>c||b<d)));
+    if(word.key==='学び'&&hits.some(([a,b])=>normalize(text.slice(a,b))==='mempelajari'))
+      return hits.filter(([a,b])=>normalize(text.slice(a,b))==='mempelajari').slice(0,1);
+    if(hits.length<2)return hits;
+    const same=peers.filter(p=>p.key===word.key);
+    const index=same.findIndex(p=>p.element===word.element);
+    const clean=s=>tokens(s).map(w=>w.v).join(' ');
+    const matches=t=>hits.filter(([a,b])=>clean(text.slice(a,b))===clean(t));
+    if(word.gloss&&word.terms.includes(word.gloss)){
+      const local=matches(word.gloss);
+      if(local.length===1)return local;
     }
-    if(flexible.length)return flexible.filter((p,i,a)=>a.findIndex(q=>q[0]===p[0]&&q[1]===p[1])===i);
-    const roots=candidates.map(t=>tokens(t)).filter(t=>t.length===1&&t[0].v.length>=5&&!common.has(t[0].v)).map(t=>stemForms(t[0].v));
-    return words.filter(w=>!common.has(w.v)&&roots.some(r=>[...stemForms(w.v)].some(x=>x.length>=4&&r.has(x)))).map(w=>[w.start,w.end]);
+    if(index>=0&&same.length===hits.length&&new Set(hits.map(([a,b])=>clean(text.slice(a,b)))).size===1)return [hits[index]];
+    return [];
   }
   function textData(root){
     const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n,text='',nodes=[],previousBlock=null;
@@ -563,11 +571,11 @@
   function termOf(target,point){
     const tagged=target.closest('.w'),ruby=target.closest('.rb,ruby');
     const dict=lexicon();
-    let key='',sub='',gloss='',element=null,terms=[],hits=[];
+    let key='',gloss='',element=null,terms=[],hits=[];
     if(tagged){
       const chars=tagged.querySelector('.wb')||tagged;
       key=jpKey(textData(chars).text);
-      sub=ruby?jpKey(textData(ruby).text):'';
+
       gloss=tagged.querySelector('.am')?.textContent?.trim()||'';
       terms=[gloss,...dictionaryWords(key,dict).map(translateTerm)];
       element=tagged;hits=[chars];
@@ -581,7 +589,9 @@
       if(!key&&ruby){key=jpKey(textData(ruby).text);terms=dictionaryWords(key,dict).map(translateTerm);element=ruby;hits=[ruby];}
     }
     const clean=list=>[...new Set(list.flatMap(v=>String(v||'').split(/[;；、/|]+/)).map(v=>v.trim()).filter(Boolean))];
-    return {element,key,hits,terms:clean(terms),alternates:clean([...(aliases[key]||[]),...(aliases[sub]||[]),...(kanaGloss[key]||[])].map(translateTerm))};
+    const reading=tagged?.querySelector('.hr,rt')?.textContent?.trim()||'';
+    const candidates=senses(key,reading,gloss,clean([...terms,...(aliases[key]||[]).map(translateTerm),...(kanaGloss[key]||[]).map(translateTerm)]));
+    return {element,key,hits,gloss,terms:candidates};
   }
   function clear(){
     if(typeof CSS!=='undefined'&&CSS.highlights)CSS.highlights.delete('tg2-live-meaning');
@@ -594,11 +604,23 @@
     const jpCell=source.closest('.mtext > .tg2-sentence');
     if(!jpCell||!pair.classList.contains('tg2-sentence-pair'))return null;
     const ordinal=jpCell.style.getPropertyValue('--sentence');
-    return ordinal?[...pair.querySelectorAll('.mtr > .tg2-sentence')].find(el=>el.style.getPropertyValue('--sentence')===ordinal)||null:null;
+    const dest=ordinal?[...pair.querySelectorAll('.mtr > .tg2-sentence')].find(el=>el.style.getPropertyValue('--sentence')===ordinal):null;
+    if(!dest)return null;
+    const left=jpCell.querySelectorAll(':scope > .tg2-sentence'),right=dest.querySelectorAll(':scope > .tg2-sentence');
+    const i=[...left].findIndex(p=>p.contains(source));
+    return i>=0&&left.length===right.length?right[i]:dest;
   }
-  function paintWords(root,terms,unique=false,allowCommon=false,strict=false){
-    const data=textData(root),spans=findMeaningSpans(data.text,terms,allowCommon,strict);
-    if(!spans.length||(unique&&spans.length!==1))return false;
+  const peerCache=new WeakMap();
+  function rowPeers(source){
+    if(!source)return [];
+    if(peerCache.has(source))return peerCache.get(source);
+    const peers=[...source.querySelectorAll('.w')].map(el=>termOf(el,null));
+    peerCache.set(source,peers);
+    return peers;
+  }
+  function paintWords(root,word,peers,allowCommon){
+    const data=textData(root),spans=selectMeaning(data.text,word,peers,allowCommon);
+    if(!spans.length)return false;
     const ranges=[],fallback=new Set();let unwrapped=false;
     for(const [a,b] of spans){
       const first=data.nodes.find(n=>n.end>a),last=[...data.nodes].reverse().find(n=>n.start<b);
@@ -640,14 +662,14 @@
     clear();currentRow=scope;currentWord=word.element;currentKey=word.key;
     for(const hit of new Set(word.hits))add(hit,'tg2-live-source');
     const grammar={'は':'penanda topik','が':'penanda subjek','を':'penanda objek','に':'tujuan, waktu, atau lokasi','へ':'arah atau tujuan','の':'penghubung atau kepemilikan','と':'dan, bersama, atau kutipan','や':'contoh dalam daftar','も':'juga','で':'tempat atau cara','か':'pertanyaan atau pilihan','ます':'akhiran sopan','です':'bentuk sopan','ました':'bentuk lampau sopan','ません':'bentuk negatif sopan','て':'penghubung kata kerja'};
-    if(row&&Object.hasOwn(grammar,word.key)&&!word.terms.length){showHint({...word,terms:[translateTerm(grammar[word.key])]},scope);return;}
+    if(row&&Object.hasOwn(grammar,word.key)&&!word.gloss){showHint({...word,terms:[translateTerm(grammar[word.key])]},scope);return;}
     const lexicalFunction=!!row&&['または','もしくは','および','及び','そして','また','しかし','など','できる','できない'].includes(word.key);
-    if(row&&readerGloss[word.key]){
-      for(const term of readerGloss[word.key])if(paintWords(row,[translateTerm(term)],false,true,true))return;
+    const jp=target.closest('.tg2-sentence');
+    if(row&&word.terms.length&&paintWords(row,word,rowPeers(jp),lexicalFunction))return;
+    if(word.key&&word.terms.length){
+      const gloss=word.gloss&&word.terms.includes(word.gloss)?word.gloss:word.terms.slice(0,2).join(' / ');
+      showHint({...word,terms:['Kamus · '+gloss]},scope);return;
     }
-    if(word.terms.length&&paintWords(scope,word.terms,!row,lexicalFunction))return;
-    if(word.alternates.length&&paintWords(scope,word.alternates,!row,lexicalFunction))return;
-    if(word.key&&word.terms.length){showHint(word,scope);return;}
     if(row)add(row,'tg2-live-row');
     else if(!pair.classList.contains('tg2-sentence-pair'))add(translation,'tg2-live-section');
   }
