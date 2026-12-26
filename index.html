@@ -63,6 +63,24 @@
   #matBox .mtr .tg2-live-row{background-color:rgba(56,189,248,.20)!important;box-shadow:inset 0 0 0 2px rgba(14,165,233,.55);border-radius:10px}
   #matBox .mtr .tg2-live-section{background-color:rgba(56,189,248,.13)!important;box-shadow:inset 0 0 0 1px rgba(14,165,233,.38);border-radius:10px}
 }
+</style><style id="tg2-material-translation-toggle-style">
+/* The top question-translation control is irrelevant to the material reader. */
+.wrap.tg2-reading-active #trBtn,
+.wrap:not(.home):has(#materi.on) #trBtn{display:none!important}
+#matBox .mtools #tg2-material-translation{order:1!important;min-height:38px!important;padding:6px 12px!important;touch-action:manipulation;white-space:nowrap}
+#matBox.tg2-material-no-translation > .tg2-reading-pair,
+#matBox.tg2-material-no-translation > .tg2-reading-pair.tg2-sentence-pair{display:block!important;width:100%!important}
+#matBox.tg2-material-no-translation > .tg2-reading-pair > .mtr,
+#matBox.tg2-material-no-translation > .tg2-reading-pair.tg2-sentence-pair > .mtr,
+#matBox.tg2-material-no-translation .tg2-sentence-label.tr,
+#matBox.tg2-material-no-translation > .mtr{display:none!important}
+#matBox.tg2-material-no-translation > .tg2-reading-pair > .mtext,
+#matBox.tg2-material-no-translation > .tg2-reading-pair.tg2-sentence-pair > .mtext{display:block!important;width:100%!important;max-width:100%!important}
+#matBox.tg2-material-no-translation .tg2-sentence-pair .mtext > .tg2-sentence{height:auto!important;margin-bottom:9px!important}
+#matBox.tg2-material-no-translation .tg2-sentence-pair .mtext > .tg2-sentence:last-child{margin-bottom:0!important}
+@media(max-width:390px){
+  #matBox .mtools #tg2-material-translation{padding:6px 8px!important;font-size:12px!important}
+}
 </style></head><body><section id="tg2-boot" role="status" aria-live="polite"><div><div class="boot-logo">TG2</div><strong>TG2 Master Pro</strong><p id="tg2-boot-msg">Memuat…</p><div class="boot-ring" aria-hidden="true"></div></div></section><section id="tg2-auth" hidden><div class="login-card"><div class="login-logo">TG2</div><h1 id="auth-title">Masuk ke TG2</h1><p>特定技能2号 · Simpan progres dan lanjutkan belajar di perangkat lain.</p><form id="tg2-auth-form"><div id="auth-email-row"><label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" required></div><div id="auth-pass-row"><label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" required></div><button id="auth-submit" type="submit">Masuk</button></form><div class="auth-links"><button id="auth-signup" type="button">Daftar akun</button><button id="auth-forgot" type="button">Lupa password?</button><button id="auth-back" type="button" hidden>Kembali masuk</button></div><p id="auth-status" role="status" aria-live="polite">Memeriksa sesi...</p></div></section><div id="tg2-userbar" hidden><span class="uemail"></span><span id="tg2-sync-status"></span><button type="button" id="tg2-import-local">Impor progres lokal</button><button type="button" id="tg2-signout">Keluar</button></div><noscript><style>#tg2-boot{display:none!important}</style>Aktifkan JavaScript untuk masuk ke TG2.</noscript><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script><script src="tg2-account-config.js?v=2"></script><script src="tg2-new-exams.js?v=2"></script><script src="tg2-v1.js?v=4"></script><script src="tg2-account.js?v=8" onerror="document.getElementById('tg2-boot-msg').textContent='Gagal memuat. Segarkan halaman untuk mencoba lagi.';document.querySelector('#tg2-boot .boot-ring').hidden=true"></script><script id="tg2-responsive-reading-runtime">
 (function(){
   let box, panel, wrap, materialsObserver, panelObserver;
@@ -587,7 +605,7 @@
   function handle(target,pointerType,point){
     if(!wide.matches||pointerType==='touch'||!(target instanceof Element)){clear();return;}
     const source=target.closest('#matBox .mtext'),box=source?.closest('#matBox');
-    if(!box||!box.closest('#materi.on')||box.classList.contains('tg2-drawing')){clear();return;}
+    if(!box||!box.closest('#materi.on')||(box.classList.contains('tg2-drawing')||box.classList.contains('tg2-material-no-translation'))){clear();return;}
     const pair=source.closest('.tg2-reading-pair'),translation=pair?.querySelector('.mtr');
     if(!translation||pair.classList.contains('tg2-no-translation')){clear();return;}
     ensureObserver(box);
@@ -757,6 +775,65 @@
    restore(saved);
  }
  const authObserver=new MutationObserver(attach);authObserver.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+ attach();
+})();
+</script><script id="tg2-material-translation-toggle-runtime">
+(function(){
+ 'use strict';
+ let box=null,observer=null,visible=true,storageKey='',loaded=false;
+ function preferenceKey(){
+   const email=document.querySelector('#tg2-userbar .uemail')?.textContent?.trim().toLowerCase();
+   if(!email)return '';
+   let hash=2166136261;for(const ch of email){hash^=ch.codePointAt(0);hash=Math.imul(hash,16777619);}
+   return 'tg2-material-translation-v1:'+String(hash>>>0);
+ }
+ function loadPreference(){
+   const key=preferenceKey();
+   if(!key||loaded&&key===storageKey)return;
+   storageKey=key;loaded=true;
+   try{visible=localStorage.getItem(key)!=='off';}catch(_){visible=true;}
+ }
+ function savePreference(){
+   if(!storageKey)return;try{localStorage.setItem(storageKey,visible?'on':'off');}catch(_){}
+ }
+ function label(){
+   const lang=document.getElementById('langBtn')?.value||'id';
+   return lang==='jv'?{name:'Jarwan',on:'Tampilna jarwan',off:'Singidna jarwan'}:{name:'Terjemahan',on:'Tampilkan terjemahan',off:'Sembunyikan terjemahan'};
+ }
+ function apply(){
+   if(!box)return;
+   loadPreference();
+   const tools=box.querySelector('.mtools'),hasTranslation=!!box.querySelector('.mtr');
+   const jpOnly=document.getElementById('langBtn')?.value==='ja';
+   const disabled=!hasTranslation||jpOnly;
+   const hide=!disabled&&!visible;
+   if(box.classList.contains('tg2-material-no-translation')!==hide)box.classList.toggle('tg2-material-no-translation',hide);
+   if(!tools)return;
+   let btn=tools.querySelector('#tg2-material-translation');
+   if(disabled){btn?.remove();return;}
+   if(!btn){
+     btn=document.createElement('button');btn.type='button';btn.className='chip';btn.id='tg2-material-translation';
+     const after=tools.querySelector('#mArti')||tools.querySelector('#mFuri');
+     if(after)after.after(btn);else tools.append(btn);
+     btn.addEventListener('click',()=>{visible=!visible;savePreference();apply();});
+   }
+   const words=label(),action=visible?words.off:words.on;
+   btn.textContent=words.name;
+   btn.setAttribute('aria-pressed',String(visible));
+   btn.setAttribute('aria-label',action);
+   btn.title=action;
+ }
+ function attach(){
+   const next=document.getElementById('matBox');
+   if(next===box){apply();return;}
+   observer?.disconnect();box=next;if(!box)return;
+   observer=new MutationObserver(apply);
+   observer.observe(box,{childList:true});
+   apply();
+ }
+ new MutationObserver(attach).observe(document.body,{childList:true});
+ new MutationObserver(()=>{loadPreference();apply();}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+ document.addEventListener('tg2-language',apply);
  attach();
 })();
 </script></body></html>
