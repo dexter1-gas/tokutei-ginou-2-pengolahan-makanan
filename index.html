@@ -442,4 +442,142 @@
   window.addEventListener('scroll',reset,{passive:true,capture:true});
   wide.addEventListener?.('change',reset);
 })();
+</script><script id="tg2-resume-view">
+(function(){
+ 'use strict';
+ const tabs=new Set(['home','materi','vocab','bab','kanji','grafik','exam','v1-public','v1-private']);
+ let initialized=false,restoring=false,saveTimer=0,restoreToken=0,storageKey='',saved=null,boxObserver=null,navObserver=null,waitingObserver=null,waitTimer=0;
+ try{history.scrollRestoration='manual';}catch(_){}
+ function accountKey(){
+   const email=document.querySelector('#tg2-userbar .uemail')?.textContent?.trim().toLowerCase();
+   if(!email)return '';
+   // This is a per-tab navigation preference, scoped to the signed-in account.
+   let hash=2166136261;
+   for(const ch of email){hash^=ch.codePointAt(0);hash=Math.imul(hash,16777619);}
+   return 'tg2-view-v1:'+String(hash>>>0);
+ }
+ function read(){
+   try{
+     const v=JSON.parse(sessionStorage.getItem(storageKey)||'null');
+     if(!v||!tabs.has(v.tab))return null;
+     return {tab:v.tab,page:Number.isInteger(v.page)&&v.page>=1&&v.page<=165?v.page:null,
+       furi:typeof v.furi==='boolean'?v.furi:null,arti:typeof v.arti==='boolean'?v.arti:null,
+       scroll:Number.isFinite(v.scroll)&&v.scroll>=0?Math.min(v.scroll,10000000):0,
+       anchor:Number.isInteger(v.anchor)&&v.anchor>0?v.anchor:null,
+       offset:Number.isFinite(v.offset)?v.offset:0,kind:['chapter','simulation'].includes(v.kind)?v.kind:null};
+   }catch(_){return null;}
+ }
+ function activeTab(){
+   const wrap=document.querySelector('.wrap');
+   if(!wrap||wrap.classList.contains('home'))return 'home';
+   const id=wrap.querySelector('nav [aria-selected="true"]')?.dataset.tab;
+   return tabs.has(id)?id:'home';
+ }
+ function state(){
+   let page=Number(document.querySelector('#mSel')?.value)||saved?.page||null,furi=saved?.furi??null,arti=saved?.arti??null;
+   try{if(typeof mat!=='undefined'){page=mat.p;furi=mat.furi;arti=mat.arti;}}catch(_){}
+   return {page:Number.isInteger(page)&&page>=1&&page<=165?page:null,furi,arti};
+ }
+ function findAnchor(){
+   const rows=[...document.querySelectorAll('#matBox .mtext > .tg2-sentence')];
+   for(const row of rows){
+     const id=Number(row.style.getPropertyValue('--sentence'));const r=row.getBoundingClientRect();
+     if(id>0&&r.height>0&&r.bottom>10&&r.top<window.innerHeight)return {anchor:id,offset:r.top};
+   }
+   return {anchor:null,offset:0};
+ }
+ function capture(){
+   if(!initialized||restoring||!storageKey||!document.documentElement.classList.contains('tg2-signed-in'))return;
+   const tab=activeTab(),position=tab==='materi'?findAnchor():{anchor:null,offset:0};
+   const kind=tab.startsWith('v1-')?document.getElementById(tab)?.querySelector('[data-kind][aria-pressed="true"]')?.dataset.kind:null;
+   const entry={tab,...state(),scroll:tab==='materi'||tab==='vocab'?Math.max(0,window.scrollY||0):0,...position,kind:kind||null};
+   try{sessionStorage.setItem(storageKey,JSON.stringify(entry));saved=entry;}catch(_){}
+ }
+ function schedule(){
+   if(!initialized||restoring)return;
+   clearTimeout(saveTimer);saveTimer=setTimeout(capture,100);
+ }
+ function clearWait(){
+   clearTimeout(waitTimer);waitingObserver?.disconnect();waitingObserver=null;
+ }
+ function complete(token){
+   if(token!==restoreToken)return;
+   restoring=false;capture();
+ }
+ function restoreScroll(entry,token){
+   function apply(){
+     if(token!==restoreToken||!restoring)return;
+     let y=entry.scroll||0;
+     if(entry.tab==='materi'&&entry.anchor){
+       const row=[...document.querySelectorAll('#matBox .mtext > .tg2-sentence')].find(el=>Number(el.style.getPropertyValue('--sentence'))===entry.anchor);
+       if(row){const bounds=row.getBoundingClientRect();if(bounds.height>0)y=window.scrollY+bounds.top-entry.offset;}
+     }
+     try{window.scrollTo({top:Math.max(0,y),left:0,behavior:'instant'});}catch(_){window.scrollTo(0,Math.max(0,y));}
+   }
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+     if(token!==restoreToken)return;
+     apply();
+     // Allow the existing responsive material layout and image sizing to settle.
+     setTimeout(()=>{if(token!==restoreToken)return;apply();complete(token);},160);
+   }));
+ }
+ function restore(entry){
+   if(!entry||entry.tab==='home'){restoring=false;capture();return;}
+   restoring=true;const token=++restoreToken;
+   try{
+     if(typeof mat!=='undefined'){
+       if(entry.page)mat.p=entry.page;
+       if(entry.furi!==null)mat.furi=entry.furi;
+       if(entry.arti!==null)mat.arti=entry.arti;
+     }
+   }catch(_){}
+   function open(){
+     if(token!==restoreToken)return true;
+     const btn=[...document.querySelectorAll('.wrap nav [data-tab]')].find(el=>el.dataset.tab===entry.tab&&!el.hidden&&!el.disabled);
+     if(!btn)return false;
+     clearWait();btn.click();
+     if(entry.tab==='materi'&&entry.page){
+       const select=document.getElementById('mSel');
+       if(select&&Number(select.value)!==entry.page&&[...select.options].some(o=>Number(o.value)===entry.page)){
+         select.value=String(entry.page);select.dispatchEvent(new Event('change',{bubbles:true}));
+       }
+     }
+     if(entry.tab.startsWith('v1-')&&entry.kind){
+       const k=[...document.getElementById(entry.tab)?.querySelectorAll('[data-kind]')||[]].find(el=>el.dataset.kind===entry.kind);
+       k?.click();
+     }
+     restoreScroll(entry,token);return true;
+   }
+   if(open())return;
+   // The private/public V1 tabs are created by the authenticated V1 module.
+   // Wait for an actually authorized tab, never create or reveal one ourselves.
+   if(entry.tab.startsWith('v1-')){
+     waitingObserver=new MutationObserver(open);
+     waitingObserver.observe(document.querySelector('.wrap nav'),{childList:true});
+     waitTimer=setTimeout(()=>{clearWait();complete(token);},4000);
+   }else complete(token);
+ }
+ function abortRestore(e){
+   if(restoring&&e.isTrusted){
+     restoreToken++;clearWait();restoring=false;schedule();
+   }
+ }
+ function attach(){
+   if(initialized||!document.documentElement.classList.contains('tg2-signed-in')||!document.querySelector('.wrap #dash'))return;
+   storageKey=accountKey();if(!storageKey)return;
+   saved=read();initialized=true;
+   const box=document.getElementById('matBox'),nav=document.querySelector('.wrap nav');
+   if(box){boxObserver=new MutationObserver(schedule);boxObserver.observe(box,{childList:true});}
+   if(nav){navObserver=new MutationObserver(schedule);navObserver.observe(nav,{subtree:true,attributes:true,attributeFilter:['aria-selected']});}
+   document.addEventListener('click',e=>{if(e.target.closest('.wrap'))schedule();});
+   document.addEventListener('change',e=>{if(e.target.closest('.wrap'))schedule();});
+   window.addEventListener('scroll',schedule,{passive:true});
+   for(const name of ['pointerdown','wheel','touchstart','keydown'])document.addEventListener(name,abortRestore,{capture:true,passive:true});
+   window.addEventListener('pagehide',capture);
+   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')capture();});
+   restore(saved);
+ }
+ const authObserver=new MutationObserver(attach);authObserver.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+ attach();
+})();
 </script></body></html>
