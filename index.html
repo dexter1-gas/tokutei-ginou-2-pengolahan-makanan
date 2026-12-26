@@ -81,6 +81,10 @@
 @media(max-width:390px){
   #matBox .mtools #tg2-material-translation{padding:6px 8px!important;font-size:12px!important}
 }
+</style><style id="tg2-word-hover-v3">
+#matBox .mtext .tg2-live-source{background:rgba(56,189,248,.25)!important;box-shadow:inset 0 -2px #0284c7;border-radius:2px}
+#tg2-word-hint{position:fixed;z-index:10001;pointer-events:none;max-width:min(370px,85vw);padding:7px 12px;background:#12344b;color:#fff;font:600 14px/1.45 system-ui,sans-serif;box-shadow:0 3px 12px #0002;border-radius:9px;overflow-wrap:anywhere}
+#tg2-word-hint[hidden]{display:none!important}
 </style></head><body><section id="tg2-boot" role="status" aria-live="polite"><div><div class="boot-logo">TG2</div><strong>TG2 Master Pro</strong><p id="tg2-boot-msg">Memuat…</p><div class="boot-ring" aria-hidden="true"></div></div></section><section id="tg2-auth" hidden><div class="login-card"><div class="login-logo">TG2</div><h1 id="auth-title">Masuk ke TG2</h1><p>特定技能2号 · Simpan progres dan lanjutkan belajar di perangkat lain.</p><form id="tg2-auth-form"><div id="auth-email-row"><label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" required></div><div id="auth-pass-row"><label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" required></div><button id="auth-submit" type="submit">Masuk</button></form><div class="auth-links"><button id="auth-signup" type="button">Daftar akun</button><button id="auth-forgot" type="button">Lupa password?</button><button id="auth-back" type="button" hidden>Kembali masuk</button></div><p id="auth-status" role="status" aria-live="polite">Memeriksa sesi...</p></div></section><div id="tg2-userbar" hidden><span class="uemail"></span><span id="tg2-sync-status"></span><button type="button" id="tg2-import-local">Impor progres lokal</button><button type="button" id="tg2-signout">Keluar</button></div><noscript><style>#tg2-boot{display:none!important}</style>Aktifkan JavaScript untuk masuk ke TG2.</noscript><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script><script src="tg2-account-config.js?v=2"></script><script src="tg2-new-exams.js?v=2"></script><script src="tg2-v1.js?v=4"></script><script src="tg2-account.js?v=8" onerror="document.getElementById('tg2-boot-msg').textContent='Gagal memuat. Segarkan halaman untuk mencoba lagi.';document.querySelector('#tg2-boot .boot-ring').hidden=true"></script><script id="tg2-responsive-reading-runtime">
 (function(){
   let box, panel, wrap, materialsObserver, panelObserver;
@@ -339,7 +343,7 @@
     }
     return out;
   }
-  function findMeaningSpans(text,terms,allowCommon=false){
+  function findMeaningSpans(text,terms,allowCommon=false,strict=false){
     const words=tokens(text), candidates=[...new Set(terms.map(normalize).filter(Boolean))];
     const exact=[];
     for(const term of candidates){
@@ -353,6 +357,7 @@
       // If an exact phrase contains a shorter exact result, prefer the phrase.
       return exact.filter((p,i)=>!exact.some((q,j)=>j!==i&&q[0]<=p[0]&&q[1]>=p[1]&&(q[0]<p[0]||q[1]>p[1]))).filter((p,i,a)=>a.findIndex(q=>q[0]===p[0]&&q[1]===p[1])===i);
     }
+    if(strict)return [];
     // Match an inflected phrase (e.g. pengelolaan sanitasi / mengelola sanitasi),
     // allowing a single connecting word, but not unrelated partial words.
     const flexible=[];
@@ -425,6 +430,17 @@
     'せっけん':['sabun'], 'うがい':['berkumur'], 'ふきん':['lap','kain lap'], 'ほこり':['debu'],
     'けが':['cedera','luka'], 'やけど':['luka bakar'], 'すべる':['terpeleset','tergelincir']
   };
+  const readerGloss={"ケガ":["terluka","cedera","luka","cidera","tercedera"],"けが":["terluka","cedera","luka"],"怪我":["terluka","cedera","luka"],"病気":["sakit","penyakit"],"食品衛生":["higiene makanan","higiene pangan","sanitasi makanan"],"食品":["makanan","pangan"],"復習":["pengulangan","mengulang","tinjauan ulang"],"学び":["mempelajari","belajar"],"以下":["berikut","di bawah"],"食べ":["memakan","makan"],"食べる":["memakan","makan"],"作る":["membuat","memproduksi"],"原因":["penyebab","sebab"],"危害":["bahaya"],"活動":["kegiatan","aktivitas"],"による":["berdasarkan","dengan","oleh"],"ならない":["tidak menjadi","tidak"],"しない":["tidak melakukan","tidak"],"ない":["tidak","tanpa"],"たり":["atau","dan"],"とは":["berarti","adalah"],"ため":["untuk","agar","karena"],"ために":["untuk","agar"],"ように":["agar","supaya"],"どのように":["bagaimana"],"どのような":["seperti apa","bagaimana"],"など":["seperti","misalnya","dan lain-lain"],"だけ":["hanya","saja"],"なく":["tanpa","tidak"],"あります":["ada","terdapat"],"ある":["ada","terdapat"],"でき":["dapat","bisa"],"できる":["dapat","bisa","mampu"],"できない":["tidak dapat","tidak bisa"],"する":["melakukan","menjalankan"],"します":["melakukan","menjalankan"],"した":["telah","melakukan"],"しました":["telah"],"いる":["sedang","ada"],"この":["ini"],"その":["itu","tersebut"],"それ":["itu","tersebut"],"これ":["ini"],"ここ":["di sini"],"まで":["sampai","hingga"],"から":["dari","sejak","karena"],"より":["lebih","dari"],"により":["oleh","karena","dengan"],"について":["tentang","mengenai"],"として":["sebagai"],"における":["dalam","di"],"において":["dalam","di"],"とき":["ketika","saat"],"もし":["jika"],"なぜ":["mengapa"],"どう":["bagaimana"],"とても":["sangat"],"よく":["dengan baik","sering"],"まず":["pertama","terlebih dahulu"],"次に":["selanjutnya","berikutnya"],"いつ":["kapan"],"どこ":["di mana"],"だれ":["siapa"],"ひと":["orang"],"あなた":["Anda"],"ほか":["lain","selain"],"ほかに":["selain itu"],"すでに":["sudah","telah"],"いろいろ":["berbagai"],"さまざま":["berbagai"],"とくに":["terutama","khususnya"],"もっと":["lebih"],"まだ":["masih","belum"],"すぐに":["segera"],"たくさん":["banyak"],"すべて":["semua","seluruh"],"おそれ":["risiko","kemungkinan"],"ほう":["lebih baik"],"どんな":["apa pun","seperti apa"],"あまり":["terlalu"],"やすい":["mudah"],"にくい":["sulit"],"わかる":["memahami","mengerti"],"わかり":["memahami","mengerti"],"つける":["memasang","memakai"],"ついて":["mengenai","tentang"],"くり返し":["berulang"],"つながる":["menyebabkan","berkaitan"],"ふた":["tutup"],"ごみ":["sampah"],"ねずみ":["tikus"],"せき":["batuk"],"くしゃみ":["bersin"],"めまい":["pusing"],"かび":["jamur","kapang"],"たまご":["telur"],"さかな":["ikan"],"アイドルタイム":["waktu menganggur","waktu idle"],"アクション":["tindakan","action"],"アクションプラン":["rencana tindakan","rencana aksi"],"アデノシン":["adenosin"],"アニサキス":["anisakis"],"アパート":["apartemen"],"アプローチ":["pendekatan"],"アメリカ":["Amerika"],"アルカリ":["alkali","basa"],"アルコール":["alkohol"],"アンケート":["kuesioner","survei"],"イオン":["ion"],"イニシアチブ":["inisiatif"],"イメージ":["gambaran","ilustrasi"],"イラストシート":["lembar ilustrasi"],"インタビュー":["wawancara"],"インターロック":["interlock","pengunci"],"インフルエンザウイルス":["virus influenza"],"ウェブサイト":["situs web","website"],"ウェルシュ":["perfringens"],"エチケット":["etika","etiket"],"エチルアルコール":["etil alkohol","etanol"],"エックスバー":["X bar"],"エネ":["energi"],"エネルギー":["energi"],"エラー":["kesalahan","error"],"エリア":["area","wilayah"],"オランダ":["Belanda"],"カスハラ":["pelecehan oleh pelanggan","pelecehan pelanggan"],"カット":["potong","pemotongan"],"カップ":["cup","gelas"],"カバー":["penutup","pelindung"],"カメラ":["kamera"],"カラーチャート":["bagan warna","tabel warna"],"カルシウム":["kalsium"],"カンピロバクター":["campylobacter"],"ガイドライン":["pedoman","panduan"],"ガス":["gas"],"ガバナンス":["tata kelola"],"ガード":["pelindung"],"クレーム":["keluhan","komplain"],"クールワークキャンペーン":["kampanye cool work"],"グリストラップ":["perangkap lemak","grease trap"],"グリルハンバーグ":["hamburger panggang"],"グループ":["kelompok","grup"],"ケアハラ":["pelecehan terkait perawatan keluarga"],"ケース":["kasus","wadah"],"コミュニケーションエラー":["kesalahan komunikasi"],"コメ":["beras"],"コラム":["kolom"],"コロッケ":["kroket"],"コロナウイルス":["virus corona"],"コンテナ":["kontainer","wadah"],"コンプライアンス":["kepatuhan"],"ゴミ":["sampah"],"サイクル":["siklus"],"サプライチェーン":["rantai pasok","rantai pasokan"],"サポート":["dukungan","mendukung"],"サミット":["konferensi tingkat tinggi","KTT"],"サラダ":["salad"],"サルモネラ":["salmonella"],"サンプリング":["pengambilan sampel","sampling"],"サービス":["layanan","pelayanan"],"シグマ":["sigma"],"システム":["sistem"],"シャワー":["mandi","pancuran"],"ショット":["shot"],"シール":["segel","stiker"],"スキーム":["skema"],"スクレーパー":["pengikis","scraper"],"スケール":["skala","timbangan"],"ステークホルダー":["pemangku kepentingan","stakeholder"],"ストレス":["stres"],"スピード":["kecepatan"],"スポンジ":["spons"],"スマートフォン":["ponsel","smartphone"],"スライス":["irisan","mengiris"],"スリーシグマ":["tiga sigma","3 sigma"],"セクシャルハラスメント":["pelecehan seksual"],"セクシュアルハラスメント":["pelecehan seksual"],"セクハラ":["pelecehan seksual"],"センター":["pusat"],"ゼロ":["nol"],"ソフト":["perangkat lunak","lunak"],"ソラニン":["solanin"],"ソース":["saus"],"ゾーニング":["pembagian zona","zonasi"],"タイプ":["tipe","jenis"],"タイマー":["pengatur waktu","timer"],"タオル":["handuk"],"タクシー":["taksi"],"タルタルソース":["saus tartar"],"タンク":["tangki"],"ダンボール":["kardus","karton"],"チェックシート":["lembar periksa","lembar pemeriksaan","check sheet"],"チャート":["bagan","grafik"],"チョコ":["cokelat","coklat"],"チームワーク":["kerja sama tim"],"テキスト":["teks","buku","modul"],"テストピース":["benda uji","test piece"],"テロ":["terorisme","teror"],"テーブル":["meja","tabel"],"テーマ":["tema"],"デューデリジェンス":["uji tuntas","due diligence"],"トイレ":["toilet","kamar kecil"],"トイレットペーパー":["tisu toilet"],"トラック":["truk"],"トラップ":["perangkap"],"トレーサビリティ":["ketertelusuran","traceability","keterlacakan"],"トレーサビリティシステム":["sistem ketertelusuran","sistem traceability"],"トレースバック":["penelusuran ke belakang","trace back","penelusuran balik"],"トレースフォワード":["penelusuran ke depan","trace forward"],"トレーニング":["pelatihan","latihan"],"トン":["ton"],"トータル":["total"],"ドア":["pintu"],"ナトリウム":["natrium"],"ハインリッヒ":["Heinrich"],"ハザード":["hazard","bahaya"],"ハット":["nyaris celaka","hiyari hatto"],"ハム":["ham"],"ハラスメント":["pelecehan","perundungan","harassment"],"ハンカチ":["saputangan"],"ハンバーグ":["hamburger"],"ハード":["perangkat keras","keras"],"バイオテロ":["bioterorisme"],"バス":["bus","bak mandi"],"バスタブ":["bak mandi"],"バランス":["keseimbangan"],"バー":["batang","bar"],"パタハラ":["pelecehan terkait cuti ayah"],"パターン":["pola"],"パトロール":["patroli"],"パニック":["panik"],"パフォーマンス":["kinerja","performa"],"パレート":["Pareto"],"パワハラ":["penyalahgunaan kekuasaan","pelecehan kekuasaan","power harassment"],"パワーハラスメント":["pelecehan kekuasaan","penyalahgunaan kekuasaan","power harassment"],"パン":["roti"],"ヒストグラム":["histogram"],"ヒト":["manusia","orang"],"ヒヤリ":["nyaris celaka","hiyari hatto"],"ヒューマンエラー":["kesalahan manusia","human error"],"ヒレ":["sirip","fillet"],"ヒント":["petunjuk"],"ビジネス":["bisnis"],"ビニール":["plastik","vinil"],"ピーク":["puncak"],"フィッシュボーン":["tulang ikan","fishbone"],"フェールセーフ":["fail safe","pengaman"],"フライ":["goreng","menggoreng"],"フロー":["alur","aliran"],"フードサプライチェーン":["rantai pasok pangan","rantai pasokan makanan"],"フードチェーン":["rantai makanan","rantai pangan"],"フードディフェンス":["pertahanan pangan","food defense","perlindungan pangan"],"フールプルーフ":["foolproof","pencegahan kesalahan"],"ブドウ":["anggur"],"ブラシ":["sikat"],"プライバシー":["privasi"],"プラン":["rencana"],"プログラム":["program"],"プロジェクトチーム":["tim proyek"],"プロセス":["proses"],"プロット":["titik","plot"],"ヘルメット":["helm"],"ベスト":["terbaik","rompi"],"ベルト":["sabuk"],"ページ":["halaman"],"ペース":["laju","kecepatan"],"ペーパー":["kertas"],"ホッパー":["hopper","corong"],"ホーム":["rumah","beranda"],"ボックス":["kotak"],"ボトルネック":["hambatan","bottleneck","titik hambat"],"ポイント":["poin","titik"],"ポケット":["saku"],"ポジティブリスト":["daftar positif","positive list"],"ポテトサラダ":["salad kentang"],"マグネシウム":["magnesium"],"マタハラ":["pelecehan terkait kehamilan"],"マナー":["tata krama","sopan santun","etika"],"マネジメントシステム":["sistem manajemen"],"マーケティング":["pemasaran"],"ミキサー":["mixer","pengaduk"],"ミーティング":["rapat","pertemuan"],"メガネ":["kacamata"],"メンタルヘルス":["kesehatan mental"],"メンタルヘルスケア":["perawatan kesehatan mental","pemeliharaan kesehatan mental"],"メンテナンス":["perawatan","pemeliharaan"],"メンバー":["anggota"],"メーカー":["produsen"],"モチベーション":["motivasi"],"モデル":["model"],"モニタリング":["pemantauan","monitoring"],"ユニセフ":["UNICEF"],"ライト":["lampu","cahaya"],"ラインスピード":["kecepatan lini"],"ラインバランス":["keseimbangan lini"],"ラウンド":["putaran"],"ランダムサンプリング":["pengambilan sampel acak"],"リコール":["penarikan produk","recall"],"リサイクル":["daur ulang"],"リスクアセスメント":["penilaian risiko","asesmen risiko"],"リスクレベル":["tingkat risiko"],"リスト":["daftar"],"リファレンス":["referensi"],"リン":["fosfor"],"リンク":["tautan"],"レベル":["tingkat","level"],"レポート":["laporan"],"レーダーチャート":["diagram radar","grafik radar"],"ロット":["lot","batch"]};
+  const segmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter('ja',{granularity:'word'}):null;
+  let hint=null;
+  function showHint(word,scope){
+    if(!word.key||!word.terms.length)return;
+    if(!hint){hint=document.createElement('div');hint.id='tg2-word-hint';hint.setAttribute('aria-hidden','true');document.body.append(hint);}
+    hint.textContent=word.key+' · '+word.terms[0];hint.hidden=false;
+    const r=scope.getBoundingClientRect(),sr=word.element.getBoundingClientRect();
+    const y=Math.max(8,Math.min(innerHeight-hint.offsetHeight-8,Math.max(r.top,sr.top)-hint.offsetHeight-4));
+    hint.style.top=y+'px';hint.style.left=Math.max(8,Math.min(innerWidth-hint.offsetWidth-8,r.left+12))+'px';
+  }
   let builtDictionary=null,readingDictionary=null,pageDictionary=null,pageKey='';
   const sourceCache=new WeakMap();
   const jpWord=/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー々]/u;
@@ -452,12 +468,15 @@
           }
         }
       }catch(_){}
+      for(const [k,v] of Object.entries(readerGloss))dictAdd(builtDictionary,k,v);
       for(const [k,v] of Object.entries(kanaGloss))dictAdd(builtDictionary,k,v);
       for(const [k,v] of Object.entries(aliases))dictAdd(builtDictionary,k,v);
     }
     const number=Number(document.querySelector('#mSel')?.value)||0,key=String(number);
     if(pageKey!==key||!pageDictionary){
       pageKey=key;pageDictionary=new Map();
+      const fragments={12:{コミュニケー:'komunikasi',ション:'komunikasi'},25:{ハラス:'pelecehan'},26:{メント:'pelecehan'},48:{ハサップハサップ:'HACCP'},64:{メン:'anggota',バー:'anggota'},65:{バー:'anggota'},78:{デー:'data'},84:{デー:'data'},146:{プライチェーン:'rantai pasok'}};
+      for(const [part,gloss] of Object.entries(fragments[number]||{}))dictAdd(pageDictionary,part,gloss);
       try{
         const m=typeof MATERI!=='undefined'?MATERI[number-1]:null;
         for(const line of m?.t||[]){
@@ -472,7 +491,7 @@
   }
   function dictionaryWords(key,dict){
     key=jpKey(key);if(!key)return [];
-    let entries=[...(dict.page.get(key)||[]),...(dict.base.get(key)||[])];
+    let entries=[...(readerGloss[key]||[]),...(dict.page.get(key)||[]),...(dict.base.get(key)||[])];
     if(!entries.length&&/^[\p{Script=Hiragana}\p{Script=Katakana}ー]+$/u.test(key)){
       entries=[...(dict.reading?.get(key)||dict.reading?.get(hira(key))||[])];if(entries.length>4)entries=[];
     }
@@ -482,7 +501,12 @@
     if(!text||offset<0||offset>=text.length||!jpWord.test(text[offset]))return null;
     let segment=null;
     if(typeof Intl.Segmenter==='function'){
-      try{const item=new Intl.Segmenter('ja',{granularity:'word'}).segment(text).containing(offset);if(item?.isWordLike)segment={start:item.index,end:item.index+item.segment.length,key:item.segment};}catch(_){}
+      try{const item=segmenter.segment(text).containing(offset);if(item?.isWordLike)segment={start:item.index,end:item.index+item.segment.length,key:item.segment};}catch(_){}
+    }
+    if(/[ァ-ヺー]/u.test(text[offset])){
+      let a=offset,b=offset+1;while(a>0&&/[ァ-ヺー]/u.test(text[a-1]))a--;while(b<text.length&&/[ァ-ヺー]/u.test(text[b]))b++;
+      const key=jpKey(text.slice(a,b)),terms=dictionaryWords(key,dict);
+      if(terms.length)return {key,start:a,end:b,terms};
     }
     let candidates=[];
     // Prefer explicitly tagged and dictionary-attested words (not just the one
@@ -539,29 +563,30 @@
   function termOf(target,point){
     const tagged=target.closest('.w'),ruby=target.closest('.rb,ruby');
     const dict=lexicon();
-    let key='',sub='',gloss='',element=null,terms=[];
+    let key='',sub='',gloss='',element=null,terms=[],hits=[];
     if(tagged){
       const chars=tagged.querySelector('.wb')||tagged;
       key=jpKey(textData(chars).text);
       sub=ruby?jpKey(textData(ruby).text):'';
       gloss=tagged.querySelector('.am')?.textContent?.trim()||'';
       terms=[gloss,...dictionaryWords(key,dict).map(translateTerm)];
-      element=tagged;
+      element=tagged;hits=[chars];
     }else{
       const paragraph=target.closest('p,td,th')||target.closest('.mtext > .tg2-sentence');
       if(paragraph){
         const {data,offset,cached}=pointedOffset(target,paragraph,point);
         let chosen=cached.words.get(offset);if(chosen===undefined){chosen=wordBoundary(data.text,offset,dict);cached.words.set(offset,chosen);}
-        if(chosen){key=chosen.key;terms=chosen.terms.map(translateTerm);element=paragraph;}
+        if(chosen){key=chosen.key;terms=chosen.terms.map(translateTerm);element=paragraph;hits=data.nodes.filter(n=>n.end>chosen.start&&n.start<chosen.end).map(n=>n.n.parentElement.closest('[data-mark-id],.tg2-mark-char,.tg2-mark-token,.rb')).filter(Boolean);if(hits.length)element=hits[0];}
       }
-      if(!key&&ruby){key=jpKey(textData(ruby).text);terms=dictionaryWords(key,dict).map(translateTerm);element=ruby;}
+      if(!key&&ruby){key=jpKey(textData(ruby).text);terms=dictionaryWords(key,dict).map(translateTerm);element=ruby;hits=[ruby];}
     }
     const clean=list=>[...new Set(list.flatMap(v=>String(v||'').split(/[;；、/|]+/)).map(v=>v.trim()).filter(Boolean))];
-    return {element,key,terms:clean(terms),alternates:clean([...(aliases[key]||[]),...(aliases[sub]||[]),...(kanaGloss[key]||[])].map(translateTerm))};
+    return {element,key,hits,terms:clean(terms),alternates:clean([...(aliases[key]||[]),...(aliases[sub]||[]),...(kanaGloss[key]||[])].map(translateTerm))};
   }
   function clear(){
     if(typeof CSS!=='undefined'&&CSS.highlights)CSS.highlights.delete('tg2-live-meaning');
-    for(const el of changed)el.classList.remove('tg2-live-word','tg2-live-row','tg2-live-section');
+    if(hint)hint.hidden=true;
+    for(const el of changed)el.classList.remove('tg2-live-source','tg2-live-word','tg2-live-row','tg2-live-section');
     changed=[];currentRow=null;currentWord=null;currentKey='';
   }
   function add(el,kind){if(!el)return;el.classList.add(kind);changed.push(el);}
@@ -571,8 +596,8 @@
     const ordinal=jpCell.style.getPropertyValue('--sentence');
     return ordinal?[...pair.querySelectorAll('.mtr > .tg2-sentence')].find(el=>el.style.getPropertyValue('--sentence')===ordinal)||null:null;
   }
-  function paintWords(root,terms,unique=false,allowCommon=false){
-    const data=textData(root),spans=findMeaningSpans(data.text,terms,allowCommon);
+  function paintWords(root,terms,unique=false,allowCommon=false,strict=false){
+    const data=textData(root),spans=findMeaningSpans(data.text,terms,allowCommon,strict);
     if(!spans.length||(unique&&spans.length!==1))return false;
     const ranges=[],fallback=new Set();let unwrapped=false;
     for(const [a,b] of spans){
@@ -607,19 +632,22 @@
     const source=target.closest('#matBox .mtext'),box=source?.closest('#matBox');
     if(!box||!box.closest('#materi.on')||(box.classList.contains('tg2-drawing')||box.classList.contains('tg2-material-no-translation'))){clear();return;}
     const pair=source.closest('.tg2-reading-pair'),translation=pair?.querySelector('.mtr');
-    if(!translation||pair.classList.contains('tg2-no-translation')){clear();return;}
+    if(!translation||pair.classList.contains('tg2-no-translation')){clear();const w=termOf(target,point);for(const hit of new Set(w.hits))add(hit,'tg2-live-source');return;}
     ensureObserver(box);
     const row=translatedRow(target,pair),word=termOf(target,point);
     const scope=row||translation;
     if(scope===currentRow&&word.element===currentWord&&word.key===currentKey)return;
     clear();currentRow=scope;currentWord=word.element;currentKey=word.key;
+    for(const hit of new Set(word.hits))add(hit,'tg2-live-source');
+    const grammar={'は':'penanda topik','が':'penanda subjek','を':'penanda objek','に':'tujuan, waktu, atau lokasi','へ':'arah atau tujuan','の':'penghubung atau kepemilikan','と':'dan, bersama, atau kutipan','や':'contoh dalam daftar','も':'juga','で':'tempat atau cara','か':'pertanyaan atau pilihan','ます':'akhiran sopan','です':'bentuk sopan','ました':'bentuk lampau sopan','ません':'bentuk negatif sopan','て':'penghubung kata kerja'};
+    if(row&&Object.hasOwn(grammar,word.key)&&!word.terms.length){showHint({...word,terms:[translateTerm(grammar[word.key])]},scope);return;}
     const lexicalFunction=!!row&&['または','もしくは','および','及び','そして','また','しかし','など','できる','できない'].includes(word.key);
+    if(row&&readerGloss[word.key]){
+      for(const term of readerGloss[word.key])if(paintWords(row,[translateTerm(term)],false,true,true))return;
+    }
     if(word.terms.length&&paintWords(scope,word.terms,!row,lexicalFunction))return;
     if(word.alternates.length&&paintWords(scope,word.alternates,!row,lexicalFunction))return;
-    // A translation may paraphrase or group sentences. Look for a unique
-    // attested word on this page if it did not appear in the expected row.
-    if(row&&word.terms.length&&paintWords(translation,word.terms,true))return;
-    if(row&&word.alternates.length&&paintWords(translation,word.alternates,true))return;
+    if(word.key&&word.terms.length){showHint(word,scope);return;}
     if(row)add(row,'tg2-live-row');
     else if(!pair.classList.contains('tg2-sentence-pair'))add(translation,'tg2-live-section');
   }
