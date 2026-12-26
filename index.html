@@ -55,6 +55,14 @@
 #matBox .tg2-sentence-pair .tg2-structure table{max-width:none}
 #matBox > .tg2-reading-pair.tg2-no-translation{display:block!important}
 #matBox .tg2-paragraph-note{margin:8px 0;font-size:.85rem;color:var(--muted)}
+</style><style id="tg2-live-meaning-style">
+/* Temporary pointer highlight, independent from the saved stabilo. */
+@media(min-width:640px){
+  ::highlight(tg2-live-meaning){background-color:rgba(56,189,248,.46)}
+  #matBox .mtr .tg2-live-word{background-color:rgba(56,189,248,.46)!important;border-radius:2px}
+  #matBox .mtr .tg2-live-row{background-color:rgba(56,189,248,.20)!important;box-shadow:inset 0 0 0 2px rgba(14,165,233,.55);border-radius:10px}
+  #matBox .mtr .tg2-live-section{background-color:rgba(56,189,248,.13)!important;box-shadow:inset 0 0 0 1px rgba(14,165,233,.38);border-radius:10px}
+}
 </style></head><body><section id="tg2-boot" role="status" aria-live="polite"><div><div class="boot-logo">TG2</div><strong>TG2 Master Pro</strong><p id="tg2-boot-msg">Memuat…</p><div class="boot-ring" aria-hidden="true"></div></div></section><section id="tg2-auth" hidden><div class="login-card"><div class="login-logo">TG2</div><h1 id="auth-title">Masuk ke TG2</h1><p>特定技能2号 · Simpan progres dan lanjutkan belajar di perangkat lain.</p><form id="tg2-auth-form"><div id="auth-email-row"><label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" required></div><div id="auth-pass-row"><label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" required></div><button id="auth-submit" type="submit">Masuk</button></form><div class="auth-links"><button id="auth-signup" type="button">Daftar akun</button><button id="auth-forgot" type="button">Lupa password?</button><button id="auth-back" type="button" hidden>Kembali masuk</button></div><p id="auth-status" role="status" aria-live="polite">Memeriksa sesi...</p></div></section><div id="tg2-userbar" hidden><span class="uemail"></span><span id="tg2-sync-status"></span><button type="button" id="tg2-import-local">Impor progres lokal</button><button type="button" id="tg2-signout">Keluar</button></div><noscript><style>#tg2-boot{display:none!important}</style>Aktifkan JavaScript untuk masuk ke TG2.</noscript><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script><script src="tg2-account-config.js?v=2"></script><script src="tg2-new-exams.js?v=2"></script><script src="tg2-v1.js?v=4"></script><script src="tg2-account.js?v=8" onerror="document.getElementById('tg2-boot-msg').textContent='Gagal memuat. Segarkan halaman untuk mencoba lagi.';document.querySelector('#tg2-boot .boot-ring').hidden=true"></script><script id="tg2-responsive-reading-runtime">
 (function(){
   let box, panel, wrap, materialsObserver, panelObserver;
@@ -278,5 +286,160 @@
   }
   new MutationObserver(attach).observe(document.body,{childList:true});
   attach();
+})();
+</script><script id="tg2-live-meaning-runtime">
+(function(){
+  'use strict';
+  const wide=window.matchMedia('(min-width:640px)');
+  let currentRow=null,currentWord=null,changed=[],frame=0,pending=null,watchedBox=null,observer=null;
+  const common=new Set(['yang','dan','atau','dari','untuk','dengan','dalam','pada','ke','di','ini','itu','ada','akan','dapat','oleh','agar','seperti','sebagai','sing','karo','saka','kanggo']);
+  // Common alternate translations only; they are searched inside the already
+  // aligned translation, never substituted for the source or stored.
+  const aliases={
+    '改善':['perbaikan','memperbaiki','diperbaiki','perbaiki','pembenahan','membenahi','peningkatan','meningkatkan'],
+    '品質':['mutu','kualitas'], '衛生':['sanitasi','higiene','kebersihan'],
+    '衛生管理':['pengelolaan sanitasi','manajemen higiene','pengelolaan higiene','manajemen sanitasi','pengelolaan kebersihan'],
+    '危害要因':['faktor bahaya','bahaya'], '作業者':['pekerja','operator'],
+    '職長':['kepala kerja','kepala regu','mandor','kepala tim'],
+    '製造':['produksi','pembuatan','manufaktur'], '確認':['konfirmasi','memastikan','memeriksa','pemeriksaan'],
+    '保存':['penyimpanan','menyimpan'], '管理':['pengelolaan','manajemen','pengendalian'],
+    '原材料':['bahan baku','bahan mentah'], '歩留まり':['yield','rendemen'], '歩留り':['yield','rendemen']
+  };
+  function normalize(value){return String(value||'').normalize('NFKC').toLowerCase().trim();}
+  function tokens(value){
+    return Array.from(String(value||'').matchAll(/[\p{L}\p{N}]+/gu),m=>({v:normalize(m[0]),start:m.index,end:m.index+m[0].length}));
+  }
+  function stemForms(word){
+    const out=new Set([word]);
+    if(word.length<5||common.has(word))return out;
+    const stripped=[word,...['nya','kan','an','i'].filter(end=>word.endsWith(end)).map(end=>word.slice(0,-end.length))];
+    for(const w of stripped){
+      if(w.length>=4)out.add(w);
+      for(const [pre,restore] of [['memper',''],['diper',''],['per',''],['peng',''],['peng','k'],['meng',''],['meng','k'],['peny','s'],['meny','s'],['pem',''],['mem',''],['pem','p'],['mem','p'],['pen',''],['men',''],['pen','t'],['men','t'],['ber',''],['ter',''],['di',''],['ke',''],['se','']]){
+        if(w.startsWith(pre)&&w.length-pre.length+restore.length>=4)out.add(restore+w.slice(pre.length));
+      }
+    }
+    return out;
+  }
+  function findMeaningSpans(text,terms){
+    const words=tokens(text), candidates=[...new Set(terms.map(normalize).filter(Boolean))];
+    const exact=[];
+    for(const term of candidates){
+      const ts=tokens(term).map(t=>t.v);
+      if(!ts.length||ts.every(w=>common.has(w)))continue;
+      for(let i=0;i+ts.length<=words.length;i++){
+        if(ts.every((w,j)=>w===words[i+j].v))exact.push([words[i].start,words[i+ts.length-1].end]);
+      }
+    }
+    if(exact.length){
+      // If an exact phrase contains a shorter exact result, prefer the phrase.
+      return exact.filter((p,i)=>!exact.some((q,j)=>j!==i&&q[0]<=p[0]&&q[1]>=p[1]&&(q[0]<p[0]||q[1]>p[1]))).filter((p,i,a)=>a.findIndex(q=>q[0]===p[0]&&q[1]===p[1])===i);
+    }
+    const roots=candidates.map(t=>tokens(t)).filter(t=>t.length===1&&t[0].v.length>=5&&!common.has(t[0].v)).map(t=>stemForms(t[0].v));
+    return words.filter(w=>!common.has(w.v)&&roots.some(r=>[...stemForms(w.v)].some(x=>x.length>=4&&r.has(x)))).map(w=>[w.start,w.end]);
+  }
+  function textData(root){
+    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n,text='',nodes=[],previousBlock=null;
+    while((n=walker.nextNode())){
+      if(n.parentElement.closest('summary,.hr,.am,rt,rp,script,style'))continue;
+      const block=n.parentElement.closest('p,td,th');
+      if(nodes.length&&block!==previousBlock)text+='\n';
+      previousBlock=block;
+      const start=text.length;text+=n.nodeValue;nodes.push({n,start,end:text.length});
+    }
+    return {text,nodes};
+  }
+  function termOf(target){
+    const word=target.closest('.w')||target.closest('.rb,ruby');
+    if(!word)return {element:null,terms:[],alternates:[]};
+    const ruby=target.closest('.rb,ruby');
+    const chars=word.querySelector('.wb')||ruby||word;
+    const key=textData(chars).text.replace(/\s+/g,'').normalize('NFKC');
+    const sub=ruby?textData(ruby).text.replace(/\s+/g,'').normalize('NFKC'):'';
+    const gloss=word.querySelector('.am')?.textContent?.trim()||'';
+    let dict='';
+    try{
+      if(typeof GM!=='undefined'){
+        dict=GM.get(key)||GM.get(sub)||'';
+        if(dict&&typeof meaning==='function')dict=meaning(dict);
+      }
+    }catch(_){}
+    // Prefer the gloss for the displayed word. Include a known alternate for
+    // the exact Japanese compound, but never search arbitrary neighboring rows.
+    const clean=list=>list.flatMap(v=>String(v||'').split(/[;；、/|]+/)).map(v=>v.trim()).filter(Boolean);
+    const terms=clean([gloss,dict]),alternates=clean([...(aliases[key]||[]),...(aliases[sub]||[])]);
+    return {element:word,terms,alternates};
+  }
+  function clear(){
+    if(typeof CSS!=='undefined'&&CSS.highlights)CSS.highlights.delete('tg2-live-meaning');
+    for(const el of changed)el.classList.remove('tg2-live-word','tg2-live-row','tg2-live-section');
+    changed=[];currentRow=null;currentWord=null;
+  }
+  function add(el,kind){if(!el)return;el.classList.add(kind);changed.push(el);}
+  function translatedRow(source,pair){
+    const jpCell=source.closest('.mtext > .tg2-sentence');
+    if(!jpCell||!pair.classList.contains('tg2-sentence-pair'))return null;
+    const ordinal=jpCell.style.getPropertyValue('--sentence');
+    return ordinal?[...pair.querySelectorAll('.mtr > .tg2-sentence')].find(el=>el.style.getPropertyValue('--sentence')===ordinal)||null:null;
+  }
+  function paintWords(root,terms,unique=false){
+    const data=textData(root),spans=findMeaningSpans(data.text,terms);
+    if(!spans.length||(unique&&spans.length!==1))return false;
+    const ranges=[],fallback=new Set();
+    for(const [a,b] of spans){
+      const first=data.nodes.find(n=>n.end>a),last=[...data.nodes].reverse().find(n=>n.start<b);
+      if(!first||!last)continue;
+      const range=document.createRange();range.setStart(first.n,a-first.start);range.setEnd(last.n,b-last.start);ranges.push(range);
+      for(const n of data.nodes){
+        if(n.end<=a||n.start>=b)continue;
+        const el=n.n.parentElement.closest('[data-mark-id],.tg2-mark-char,.tg2-mark-token');
+        if(el&&root.contains(el))fallback.add(el);
+      }
+    }
+    if(!ranges.length)return false;
+    if(typeof Highlight==='function'&&typeof CSS!=='undefined'&&CSS.highlights){
+      try{CSS.highlights.set('tg2-live-meaning',new Highlight(...ranges));return true;}catch(_){}
+    }
+    if(fallback.size){for(const el of fallback)add(el,'tg2-live-word');return true;}
+    return false;
+  }
+  function ensureObserver(box){
+    if(watchedBox===box)return;
+    observer?.disconnect();watchedBox=box;
+    observer=new MutationObserver(clear);observer.observe(box,{childList:true,attributes:true,attributeFilter:['class']});
+    const panel=box.closest('#materi');if(panel)observer.observe(panel,{attributes:true,attributeFilter:['class']});
+  }
+  function handle(target,pointerType){
+    if(!wide.matches||pointerType==='touch'||!(target instanceof Element)){clear();return;}
+    const source=target.closest('#matBox .mtext'),box=source?.closest('#matBox');
+    if(!box||!box.closest('#materi.on')||box.classList.contains('tg2-drawing')){clear();return;}
+    const pair=source.closest('.tg2-reading-pair'),translation=pair?.querySelector('.mtr');
+    if(!translation||pair.classList.contains('tg2-no-translation')){clear();return;}
+    ensureObserver(box);
+    const row=translatedRow(target,pair),word=termOf(target);
+    const scope=row||translation;
+    if(scope===currentRow&&word.element===currentWord)return;
+    clear();currentRow=scope;currentWord=word.element;
+    if(word.terms.length&&paintWords(scope,word.terms,!row))return;
+    if(word.alternates.length&&paintWords(scope,word.alternates,!row))return;
+    if(row)add(row,'tg2-live-row');
+    // No exact row (e.g. a page-level translation) and no unique term match:
+    // leave it unchanged rather than pretending a neighboring text is correct.
+  }
+  function queue(e){
+    pending={target:e.target,pointerType:e.pointerType};
+    if(frame)return;
+    frame=requestAnimationFrame(()=>{frame=0;const p=pending;pending=null;if(p)handle(p.target,p.pointerType);});
+  }
+  function reset(){pending=null;if(frame){cancelAnimationFrame(frame);frame=0;}clear();}
+  document.addEventListener('pointermove',queue,{passive:true});
+  document.addEventListener('pointerover',queue,{passive:true});
+  document.addEventListener('pointerdown',e=>{if(e.pointerType==='pen')queue(e);},{passive:true});
+  document.addEventListener('pointerup',e=>{if(e.pointerType==='pen')reset();},{passive:true});
+  document.addEventListener('pointercancel',reset,{passive:true});
+  document.addEventListener('pointerout',e=>{if(!(e.relatedTarget instanceof Element)||!e.relatedTarget.closest('#matBox .mtext'))reset();},{passive:true});
+  window.addEventListener('blur',reset);
+  window.addEventListener('scroll',reset,{passive:true,capture:true});
+  wide.addEventListener?.('change',reset);
 })();
 </script></body></html>
