@@ -22,6 +22,24 @@
   .wrap.tg2-reading-active aside.open{display:block}
   .wrap.tg2-reading-active #menuBtn{display:flex!important;width:auto;background:var(--card);padding:8px 12px;margin-bottom:10px;font-size:14px}
 }
+</style><style id="tg2-page40-sentence-layout">
+#matBox > .tg2-reading-pair.tg2-sentence-pair{display:grid!important;grid-template-columns:minmax(0,1fr);gap:8px 16px;align-items:start;margin:12px 0 22px}
+#matBox > .tg2-reading-pair.tg2-sentence-pair > :is(.mtext,.mtr){display:contents!important}
+#matBox > .tg2-reading-pair.tg2-sentence-pair > .mtext::before{content:none!important;display:none!important}
+#matBox > .tg2-reading-pair.tg2-sentence-pair > .mtr > summary{display:none!important}
+#matBox .tg2-sentence-label{display:none;font-size:.88rem;font-weight:750;color:var(--indigo);padding:7px 10px;border-bottom:1px solid var(--line)}
+#matBox .tg2-sentence-pair .tg2-sentence{width:100%;min-width:0;margin:0!important;padding:12px 14px!important;border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere;text-align:start}
+#matBox .tg2-sentence-pair .mtext > .tg2-sentence{grid-column:1;grid-row:calc(var(--sentence)*2 - 1);background:var(--card)}
+#matBox .tg2-sentence-pair .mtr > .tg2-sentence{grid-column:1;grid-row:calc(var(--sentence)*2);background:rgba(127,127,127,.07);border-left:3px solid var(--indigo);line-height:1.75!important;margin-bottom:8px!important}
+#matBox .tg2-sentence-pair .tg2-sentence.tg2-step-heading{background:var(--indigo-soft);font-weight:700}
+@media(min-width:640px){
+  #matBox > .tg2-reading-pair.tg2-sentence-pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 18px}
+  #matBox .tg2-sentence-label{display:block;grid-row:1}
+  #matBox .tg2-sentence-label.jp{grid-column:1}
+  #matBox .tg2-sentence-label.tr{grid-column:2}
+  #matBox .tg2-sentence-pair .mtext > .tg2-sentence{grid-column:1;grid-row:calc(var(--sentence) + 1);height:100%}
+  #matBox .tg2-sentence-pair .mtr > .tg2-sentence{grid-column:2;grid-row:calc(var(--sentence) + 1);height:100%;margin-bottom:0!important}
+}
 </style></head><body><section id="tg2-boot" role="status" aria-live="polite"><div><div class="boot-logo">TG2</div><strong>TG2 Master Pro</strong><p id="tg2-boot-msg">Memuat…</p><div class="boot-ring" aria-hidden="true"></div></div></section><section id="tg2-auth" hidden><div class="login-card"><div class="login-logo">TG2</div><h1 id="auth-title">Masuk ke TG2</h1><p>特定技能2号 · Simpan progres dan lanjutkan belajar di perangkat lain.</p><form id="tg2-auth-form"><div id="auth-email-row"><label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" required></div><div id="auth-pass-row"><label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" required></div><button id="auth-submit" type="submit">Masuk</button></form><div class="auth-links"><button id="auth-signup" type="button">Daftar akun</button><button id="auth-forgot" type="button">Lupa password?</button><button id="auth-back" type="button" hidden>Kembali masuk</button></div><p id="auth-status" role="status" aria-live="polite">Memeriksa sesi...</p></div></section><div id="tg2-userbar" hidden><span class="uemail"></span><span id="tg2-sync-status"></span><button type="button" id="tg2-import-local">Impor progres lokal</button><button type="button" id="tg2-signout">Keluar</button></div><noscript><style>#tg2-boot{display:none!important}</style>Aktifkan JavaScript untuk masuk ke TG2.</noscript><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script><script src="tg2-account-config.js?v=2"></script><script src="tg2-new-exams.js?v=2"></script><script src="tg2-v1.js?v=4"></script><script src="tg2-account.js?v=8" onerror="document.getElementById('tg2-boot-msg').textContent='Gagal memuat. Segarkan halaman untuk mencoba lagi.';document.querySelector('#tg2-boot .boot-ring').hidden=true"></script><script id="tg2-responsive-reading-runtime">
 (function(){
   let box, panel, wrap, materialsObserver, panelObserver;
@@ -31,15 +49,71 @@
       if(wrap.classList.contains('tg2-reading-active')!==active)wrap.classList.toggle('tg2-reading-active',active);
     }
   }
+
+  // Printed page 40 = physical PDF page 49. Split existing rendered nodes,
+  // never regenerate the Japanese glosses or marker spans.
+  function sentenceText(p){
+    const walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);
+    const nodes=[];let node;
+    while((node=walker.nextNode()))if(!node.parentElement.closest('.hr,.am,rt,rp'))nodes.push(node);
+    return {nodes,text:nodes.map(n=>n.nodeValue).join('')};
+  }
+  function splitSentence(p,offsets){
+    const result=[p];
+    for(const offset of [...offsets].sort((a,b)=>b-a)){
+      const {nodes}=sentenceText(p);let remaining=offset,target=null;
+      for(const n of nodes){if(remaining<=n.nodeValue.length){target=n;break;}remaining-=n.nodeValue.length;}
+      if(!target)throw Error('Invalid sentence boundary');
+      const range=document.createRange();
+      if(remaining===target.nodeValue.length){
+        let boundary=target;
+        while(boundary.parentNode!==p&&!boundary.nextSibling)boundary=boundary.parentNode;
+        range.setStartAfter(boundary);
+      }else range.setStart(target,remaining);
+      range.setEnd(p,p.childNodes.length);
+      const next=p.cloneNode(false);next.append(range.extractContents());p.after(next);result.splice(1,0,next);
+    }
+    return result;
+  }
+  function page40(jp,tr,pair){
+    if(box.querySelector('#mSel')?.value!=='49'||jp.dataset.sentencePage==='40')return;
+    const j=[...jp.children].filter(el=>el.tagName==='P');
+    const t=tr?[...tr.children].filter(el=>el.tagName==='P'):[];
+    if(j.length!==11||(tr&&t.length!==9))return;
+    const a=sentenceText(j[6]).text,b=sentenceText(j[9]).text;
+    const h=b.indexOf('確認どのような')+2,stop=b.indexOf('。')+1,mid=a.indexOf('。')+1;
+    const boundaries=tr?[3,5,6,8].map(i=>{const v=sentenceText(t[i]).text;return v.indexOf('. ')+1;}):[];
+    if(mid<=0||h<=1||stop<=h||boundaries.some(x=>x<=0))return;
+    const [a1,a2]=splitSentence(j[6],[mid]);
+    const [b1,b2,b3]=splitSentence(j[9],[h,stop]);
+    // The trailing source line belongs to the unfinished sentence, not a new one.
+    b3.append(...j[10].childNodes);j[10].remove();
+    const jl=[...j.slice(0,6),a1,a2,j[7],j[8],b1,b2,b3];
+    const tl=tr?t.flatMap((p,i)=>{const k=[3,5,6,8].indexOf(i);return k<0?[p]:splitSentence(p,[boundaries[k]]);}):[];
+    jp.dataset.sentencePage='40';
+    for(const list of [jl,tl])list.forEach((p,i)=>{p.classList.add('tg2-sentence');p.style.setProperty('--sentence',String(i+1));if([1,5,10].includes(i))p.classList.add('tg2-step-heading');});
+    if(pair&&tr&&jl.length===tl.length){
+      pair.classList.add('tg2-sentence-pair');
+      // Use a normal container on this page: native details content can create
+      // an anonymous layout box and prevent the sentence rows from sharing a grid.
+      const translation=document.createElement('div');translation.className=tr.className;
+      translation.append(...tl);tr.replaceWith(translation);
+      const left=document.createElement('div');left.className='tg2-sentence-label jp';left.textContent='日本語';
+      const right=document.createElement('div');right.className='tg2-sentence-label tr';right.textContent=tr.querySelector('summary')?.textContent||'Terjemahan';
+      pair.prepend(left,right);
+    }
+  }
   function pairMaterial(){
     const children=Array.from(box.children);
     const jp=children.find(el=>el.classList.contains('mtext'));
     const tr=children.find(el=>el.classList.contains('mtr'));
-    if(!jp||!tr)return;
+    if(!jp)return;
+    if(!tr){page40(jp,null,null);return;}
     const pair=document.createElement('div');
     pair.className='tg2-reading-pair';
     jp.before(pair);
     pair.append(jp,tr);
+    page40(jp,tr,pair);
   }
   function attach(){
     const next=document.getElementById('matBox');
