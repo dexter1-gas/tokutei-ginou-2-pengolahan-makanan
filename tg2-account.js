@@ -56,6 +56,178 @@ function observeProtectedImages(){
  const scan=()=>{for(const img of document.querySelectorAll('img[data-tg2-image]'))if(!seen.has(img)){seen.add(img);img.style.minHeight='64px';if(imageObserver)imageObserver.observe(img);else show(img);}};
  imageMutations=new MutationObserver(scan);imageMutations.observe(document.body,{childList:true,subtree:true});scan();
 }
+
+function installMaterialTap(){
+ const box=document.getElementById('matBox');
+ if(!box||box.dataset.wordTapReady)return;
+ box.dataset.wordTapReady='1';
+ const style=document.createElement('style');
+ style.textContent=`
+ #matBox .tg2-tap-source{outline:2px solid #0d9488;outline-offset:2px;border-radius:3px;background:rgba(45,212,191,.18)}
+ #matBox .tg2-tap-hit{background:#fde68a!important;color:#422006!important;box-shadow:0 2px 0 #d97706;border-radius:1px}
+ #matBox .tg2-tap-result{position:sticky;top:6px;z-index:25;display:grid;gap:6px;padding:10px 12px;margin:6px 0 12px;background:var(--card,#fff);color:var(--ink,#152c2a);border:1px solid #0d9488;border-left:4px solid #0d9488;border-radius:10px;box-shadow:0 4px 14px #0002}
+ #matBox .tg2-tap-result strong{font-size:1.02rem;overflow-wrap:anywhere}
+ #matBox .tg2-tap-result small{font-size:.77rem;color:var(--muted,#666)}
+ #matBox .tg2-tap-actions{display:flex;flex-wrap:wrap;gap:8px}
+ #matBox .tg2-tap-actions button{font:inherit;font-size:.8rem;min-height:34px;padding:4px 10px;border:1px solid var(--line,#bbb);background:var(--card,#fff);color:var(--ink,#152c2a);border-radius:7px;touch-action:manipulation}
+ #matBox ::highlight(tg2-word-translation){background:#fde68a;color:#422006}
+ @media(max-width:900px){#matBox:not(.tg2-drawing) .mtext .w,#matBox:not(.tg2-drawing) .mtext .rb,#matBox:not(.tg2-drawing) .mtext .tg2-mark-char{cursor:pointer;touch-action:manipulation}}
+ `;
+ document.head.append(style);
+ const mobile=()=>matchMedia('(max-width: 900px), (pointer: coarse)').matches;
+ const clean=s=>String(s||'').trim();
+ const normalize=s=>clean(s).normalize('NFKC').toLocaleLowerCase('id');
+ const jpTest=/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]/u;
+ const letter=/[\p{L}\p{N}]/u;
+ const seg=typeof Intl.Segmenter==='function'?new Intl.Segmenter('ja',{granularity:'word'}):null;
+ let origin=null, panel=null, dictionary=null, gesture=null, pageWords=null, pageNumber=null;
+ function clear(){
+  for(const el of box.querySelectorAll('.tg2-tap-source,.tg2-tap-hit'))el.classList.remove('tg2-tap-source','tg2-tap-hit');
+  if(window.CSS?.highlights)CSS.highlights.delete('tg2-word-translation');
+  panel?.remove();panel=null;origin=null;
+ }
+ function collect(root,exclude=''){
+  const nodes=[],walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let text='',node;
+  while(node=walker.nextNode()){
+   if(exclude&&node.parentElement.closest(exclude))continue;
+   if(!node.nodeValue)continue;
+   const start=text.length;text+=node.nodeValue;nodes.push({node,start,end:text.length});
+  }
+  return {text,nodes};
+ }
+ function wordText(el){return clean(collect(el,'.am,.hr,rt,rp,svg').text)}
+ function getDictionary(){
+  if(dictionary)return dictionary;
+  dictionary=new Map();
+  for(const v of [...VOCAB,...EVX]){
+   if(!v?.jp||!v.id)continue;
+   const key=clean(v.jp).normalize('NFKC');
+   if(key&&!dictionary.has(key))dictionary.set(key,v);
+  }
+  return dictionary;
+ }
+ function available(word){
+  const key=word.normalize('NFKC');
+  if(pageNumber!==mat.p){pageNumber=mat.p;pageWords=new Map();for(const i of MATERI[mat.p-1]?.v||[]){const v=gv(i);if(v?.jp&&v.id)pageWords.set(v.jp.normalize('NFKC'),v)}}
+  return pageWords.get(key)||getDictionary().get(key);
+ }
+ function rawWord(target){
+  const block=target.closest('p,td,th,.fr,.fq,.fm,.fx')||target.closest('.mtext');
+  const char=target.closest('.tg2-mark-char');
+  if(!block||!char)return null;
+  const data=collect(block,'.am,.hr,rt,rp,svg');
+  const inner=data.nodes.find(n=>char.contains(n.node));if(!inner)return null;
+  const i=inner.start;
+  if(!jpTest.test(data.text[i]||''))return null;
+  // Prefer a lexical segment containing the tap; search the existing dictionary for longer compound words.
+  let start=i,end=i+1;
+  if(seg){const part=seg.segment(data.text).containing(i);if(part){start=part.index;end=start+part.segment.length}}
+  let term=data.text.slice(start,end),entry=available(term);
+  if(!entry){
+   const min=Math.max(0,i-20),max=Math.min(data.text.length,i+21);
+   let found=null;
+   for(let a=min;a<=i;a++){
+    if(a<i&&!jpTest.test(data.text[a]))continue;
+    for(let b=i+1;b<=max;b++){
+     if(b-a<2||found&&b-a<=found.word.length)continue;
+     const word=data.text.slice(a,b);
+     if(!/^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー・]+$/u.test(word))continue;
+     const v=available(word);if(v)found={word,v,a,b};
+    }
+   }
+   if(found){term=found.word;entry=found.v;start=found.a;end=found.b}
+  }
+  if(!entry&&term.length===1)entry=available(term);
+  return {word:term,gloss:entry?meaning(entry.id):'',elements:data.nodes.filter(n=>n.end>start&&n.start<end).map(n=>n.node.parentElement.closest('.tg2-mark-char')||n.node.parentElement)};
+ }
+ function tapped(target){
+  const w=target.closest('.w');
+  if(w){
+   const word=wordText(w.querySelector('.wb')||w),gloss=clean(w.querySelector('.am')?.textContent);
+   if(word&&jpTest.test(word))return {word,gloss:gloss||(available(word)?.id?meaning(available(word).id):''),elements:[w]};
+  }
+  return rawWord(target);
+ }
+ function variants(gloss){
+  const g=normalize(gloss);if(!g)return [];
+  const base=g.replace(/\s*\([^)]*\)\s*/g,' ').trim();
+  return [...new Set([g,base,...base.split(/\s*(?:\/|;)\s*/)])].filter(x=>x.length>=2);
+ }
+ function occurrences(text,terms){
+  // Preserve character offsets in the actual displayed translation, including spaces and punctuation.
+  const lower=text.toLocaleLowerCase('id'),hits=[];
+  for(const term of terms){
+   let start=0,index;
+   while((index=lower.indexOf(term,start))!==-1){
+    const end=index+term.length;start=end;
+    if((index>0&&letter.test(lower[index-1])&&letter.test(term[0]))||(end<lower.length&&letter.test(lower[end])&&letter.test(term.at(-1))))continue;
+    if(!hits.some(x=>x.start===index&&x.end===end))hits.push({start:index,end});
+   }
+   if(hits.length)break; // prefer the full gloss to a shortened alternative
+  }
+  return hits;
+ }
+ function markTranslation(data,hit){
+  const ranges=[];let first=null;
+  for(const n of data.nodes){
+   if(n.end<=hit.start||n.start>=hit.end)continue;
+   const el=n.node.parentElement.closest('.tg2-mark-char,.tg2-mark-gap');
+   if(el){el.classList.add('tg2-tap-hit');first||=el}
+   else if(window.CSS?.highlights&&typeof Highlight==='function'){
+    const r=document.createRange();r.setStart(n.node,Math.max(0,hit.start-n.start));r.setEnd(n.node,Math.min(n.end,hit.end)-n.start);ranges.push(r);first||=n.node.parentElement;
+   }
+  }
+  if(ranges.length){
+   let record=CSS.highlights.get('tg2-word-translation');if(!record){record=new Highlight();CSS.highlights.set('tg2-word-translation',record)}
+   for(const r of ranges)record.add(r);
+  }
+  return first;
+ }
+ function show(target){
+  if(!mobile()||box.classList.contains('tg2-drawing')||LANG==='ja')return;
+  const tr=box.querySelector('.mtr'),main=box.querySelector('.mtext');
+  if(!tr||!main||!main.contains(target))return;
+  const selected=tapped(target);if(!selected?.word)return;
+  clear();origin=selected.elements.find(el=>el.isConnected)||target;
+  for(const el of new Set(selected.elements))el.classList.add('tg2-tap-source');
+  tr.open=true;
+  const terms=variants(selected.gloss);
+  const local=target.closest('p,td,th,.fr,.fq,.fm,.fx')||main;
+  const context=[...new Set([...local.querySelectorAll('.w .am')].map(el=>normalize(el.textContent)).filter(s=>s.length>=4&&!terms.includes(s)))];
+  const matches=[];
+  for(const p of tr.querySelectorAll('p')){
+   const data=collect(p),hits=occurrences(data.text,terms);if(!hits.length)continue;
+   const score=context.reduce((sum,g)=>sum+(occurrences(data.text,[g]).length?1:0),0);
+   matches.push({p,data,hits,score});
+  }
+  matches.sort((a,b)=>b.score-a.score);
+  const best=matches[0],tied=best?matches.filter(m=>m.score===best.score):[];
+  let first=null,hitCount=0;
+  for(const m of tied)for(const hit of m.hits){const mark=markTranslation(m.data,hit);first||=mark;hitCount++}
+  panel=document.createElement('div');panel.className='tg2-tap-result';panel.setAttribute('role','status');
+  const title=document.createElement('strong');title.textContent=selected.word+' — '+(selected.gloss||'Arti kata belum tersedia');
+  const status=document.createElement('small');
+  status.textContent=!selected.gloss?'Belum ada padanan kosakata pada materi ini.':!hitCount?'Arti dari kosakata materi; padanan persis tidak ditemukan di terjemahan.':hitCount>1?'Beberapa padanan ditemukan dan disorot.':'Padanan di terjemahan disorot.';
+  const actions=document.createElement('div');actions.className='tg2-tap-actions';
+  const back=document.createElement('button');back.type='button';back.textContent='↑ Kembali ke kata Jepang';
+  back.addEventListener('click',()=>{const el=origin;clear();el?.scrollIntoView({behavior:'smooth',block:'center',inline:'nearest'})});
+  const close=document.createElement('button');close.type='button';close.textContent='Tutup';close.addEventListener('click',clear);
+  actions.append(back,close);panel.append(title,status,actions);
+  const before=best?.p||tr.querySelector('p');if(before)before.before(panel);else tr.append(panel);
+  requestAnimationFrame(()=>{(first||panel)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center',inline:'nearest'})});
+ }
+ // Native scrolling and the existing saved stabilo must not trigger word lookup.
+ box.addEventListener('pointerdown',e=>{gesture={x:e.clientX,y:e.clientY,moved:false};},{passive:true});
+ box.addEventListener('pointermove',e=>{if(gesture&&Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>9)gesture.moved=true;},{passive:true});
+ box.addEventListener('pointercancel',()=>{if(gesture)gesture.moved=true;},{passive:true});
+ box.addEventListener('click',e=>{
+  if(e.target.closest('.mtext')&&!gesture?.moved&&!window.getSelection()?.toString())show(e.target);
+  gesture=null;
+ });
+ const original=renderMateri;
+ renderMateri=function(...args){clear();return original.apply(this,args)};
+}
+
 async function initApp(){
  if(started)return;
  const {data,error}=await client.from('tg2_material_release').select('part,body').eq('release',MATERIAL_RELEASE).eq('kind','app').order('part');
@@ -72,6 +244,7 @@ async function initApp(){
  for(const old of originals){if(old.src)continue;const script=document.createElement('script');script.textContent=old.textContent;document.body.append(script);}
  if(!document.querySelector('.wrap .layout')||!document.querySelector('#dash'))throw Error('Materi gagal diinisialisasi');
  observeProtectedImages();started=true;
+ try{installMaterialTap()}catch(err){console.warn('Materi word tap setup failed',err);}
 }
 function selectMode(m){
  mode=m;document.getElementById('auth-title').textContent={login:'Masuk ke TG2',signup:'Buat akun',forgot:'Reset password',recovery:'Password baru'}[m];
