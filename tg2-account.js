@@ -34,7 +34,7 @@ function activateStorage(){
  window.tg2Storage=new Proxy(api,{get(t,k){return Object.hasOwn(t,k)?t[k]:t.getItem(k)},set(t,k,v){t.setItem(k,v);return true}});
 }
 // Material release is server-protected; no public HTML fallback.
-const MATERIAL_RELEASE='20261226-sec1', MATERIAL_PARTS=21, MATERIAL_IMAGES=41;
+const MATERIAL_RELEASE='20261227-layout1', MATERIAL_PARTS=23, MATERIAL_IMAGES=43;
 const imagePromises=new Map();
 let imageObserver, imageMutations;
 function loadImage(id){
