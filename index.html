@@ -301,6 +301,12 @@ html[data-tg2-motion="on"] :is(#dash .tg2-core,#frequency .fq-cube,#frequency .f
 html[data-tg2-motion="on"] :is(#dash .route,#dash .stats>div,#frequency .fq-card,#tips .tips-card,.wrap aside nav [role="tab"],#dash .hero .go){transform:none!important;transition:none!important}
 }
 @media(max-width:600px){html[data-tg2-motion="on"] :is(#dash .route,#dash .stats>div,#frequency .fq-card,#tips .tips-card){box-shadow:0 2px 0 var(--line),0 6px 12px #0001}#tg2-motion-toggle{min-height:40px;flex:1}}
+</style><style id="tg2-marker-collapse-style">
+/* Only the stabilo controls collapse; the reader navigation stays fixed. */
+#matBox:not([data-tg2-marker-open="true"]) #tg2-marker-bar{display:none!important}
+#matBox .mtools #tg2-marker-toggle{order:1!important;min-height:38px!important;padding:6px 9px!important;touch-action:manipulation;white-space:nowrap}
+#matBox .mtools #tg2-marker-toggle[aria-expanded="true"]{background:var(--indigo-soft);color:var(--indigo);border-color:var(--indigo)}
+@media(max-width:390px){#matBox .mtools #tg2-marker-toggle{font-size:12px!important;padding:6px 8px!important}}
 </style></head><body><section id="tg2-boot" role="status" aria-live="polite"><div><div class="boot-logo">TG2</div><strong>TG2 Master Pro</strong><p id="tg2-boot-msg">Memuat…</p><div class="boot-ring" aria-hidden="true"></div></div></section><section id="tg2-auth" hidden><div class="login-card"><div class="login-logo">TG2</div><h1 id="auth-title">Masuk ke TG2</h1><p>特定技能2号 · Simpan progres dan lanjutkan belajar di perangkat lain.</p><form id="tg2-auth-form"><div id="auth-email-row"><label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" required></div><div id="auth-pass-row"><label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" required></div><button id="auth-submit" type="submit">Masuk</button></form><div class="auth-links"><button id="auth-signup" type="button">Daftar akun</button><button id="auth-forgot" type="button">Lupa password?</button><button id="auth-back" type="button" hidden>Kembali masuk</button></div><p id="auth-status" role="status" aria-live="polite">Memeriksa sesi...</p></div></section><div id="tg2-userbar" hidden><span class="uemail"></span><span id="tg2-sync-status"></span><button type="button" id="tg2-import-local">Impor progres lokal</button><button type="button" id="tg2-signout">Keluar</button></div><noscript><style>#tg2-boot{display:none!important}</style>Aktifkan JavaScript untuk masuk ke TG2.</noscript><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script><script src="tg2-account-config.js?v=2"></script><script src="tg2-new-exams.js?v=2"></script><script src="tg2-v1.js?v=4"></script><script src="tg2-account.js?v=11" onerror="document.getElementById('tg2-boot-msg').textContent='Gagal memuat. Segarkan halaman untuk mencoba lagi.';document.querySelector('#tg2-boot .boot-ring').hidden=true"></script><script id="tg2-responsive-reading-runtime">
 (function(){
   let box, panel, wrap, materialsObserver, panelObserver;
@@ -1544,4 +1550,53 @@ if(!frame)frame=requestAnimationFrame(()=>{frame=0;if(!active||!rect||!pending||
 document.addEventListener('pointerout',e=>{if(active&&(!(e.relatedTarget instanceof Node)||!active.contains(e.relatedTarget)))clear()},{passive:true});
 window.addEventListener('scroll',()=>{if(active)clear()},{passive:true,capture:true});window.addEventListener('blur',clear);window.addEventListener('resize',clear);
 reduced.addEventListener?.('change',()=>{if(!choice)enabled=!reduced.matches;paintToggle()});fine.addEventListener?.('change',clear);
-})();</script></body></html>
+})();</script><script id="tg2-marker-collapse-runtime">
+(function(){
+ 'use strict';
+ let box=null,observer=null,expanded=false;
+ function label(){
+   const lang=document.getElementById('langBtn')?.value||'id';
+   return lang==='ja'?['マーカー','マーカーを表示','マーカーを隠す']:lang==='jv'?['Stabilo','Tampilna piranti stabilo','Singidna piranti stabilo']:['Stabilo','Tampilkan alat stabilo','Sembunyikan alat stabilo'];
+ }
+ function stopDrawing(bar){
+   // Use the original marker's toggle so active strokes finish and save normally.
+   const active=bar.querySelector('[data-mark-tool="brush"][aria-pressed="true"],[data-mark-tool="erase"][aria-pressed="true"]');
+   if(active)active.click();
+ }
+ function apply(){
+   if(!box)return;
+   const tools=box.querySelector('.mtools'),bar=tools?.querySelector('#tg2-marker-bar');
+   if(!bar)return;
+   let btn=tools.querySelector('#tg2-marker-toggle');
+   if(!btn){
+     btn=document.createElement('button');
+     btn.type='button';btn.id='tg2-marker-toggle';btn.className='chip';
+     btn.setAttribute('aria-controls',bar.id);
+     bar.before(btn);
+     btn.addEventListener('click',()=>{
+       expanded=!expanded;
+       apply();
+     });
+   }
+   if(!expanded)stopDrawing(bar);
+   box.dataset.tg2MarkerOpen=String(expanded);
+   const words=label(),text='✎ '+words[0]+(expanded?' ▴':' ▾');
+   if(btn.textContent!==text)btn.textContent=text;
+   btn.setAttribute('aria-expanded',String(expanded));
+   btn.setAttribute('aria-label',expanded?words[2]:words[1]);
+   btn.title=expanded?words[2]:words[1];
+ }
+ function attach(){
+   const next=document.getElementById('matBox');
+   if(next===box){apply();return;}
+   observer?.disconnect();box=next;if(!box)return;
+   observer=new MutationObserver(apply);
+   observer.observe(box,{childList:true,subtree:true});
+   apply();
+ }
+ // The protected reader is mounted after sign-in and its toolbar is rebuilt on page changes.
+ new MutationObserver(attach).observe(document.body,{childList:true});
+ document.addEventListener('tg2-language',apply);
+ attach();
+})();
+</script></body></html>
