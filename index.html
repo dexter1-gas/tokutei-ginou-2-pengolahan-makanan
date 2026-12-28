@@ -497,7 +497,157 @@ html.tg2-signed-in[data-tg2-design][data-tg2-motion="on"] body>.wrap.home #tg2-d
 @media(prefers-reduced-motion:reduce){
   #tg2-ambient-v3>*{animation:none!important}
 }
-</style></head><body><div id="tg2-ambient-v3" aria-hidden="true"><div class="tg2-ambient-light"></div><div class="tg2-ambient-ribbons"></div><div class="tg2-ambient-particles"></div></div><section id="tg2-boot" role="status" aria-live="polite"><div><div class="boot-logo">TG2</div><strong>TG2 Master Pro</strong><p id="tg2-boot-msg">Memuat…</p><div class="boot-ring" aria-hidden="true"></div></div></section><section id="tg2-auth" hidden><div class="login-card"><div class="login-logo">TG2</div><h1 id="auth-title">Masuk ke TG2</h1><p>特定技能2号 · Simpan progres dan lanjutkan belajar di perangkat lain.</p><form id="tg2-auth-form"><div id="auth-email-row"><label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" required></div><div id="auth-pass-row"><label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" required></div><button id="auth-submit" type="submit">Masuk</button></form><div class="auth-links"><button id="auth-signup" type="button">Daftar akun</button><button id="auth-forgot" type="button">Lupa password?</button><button id="auth-back" type="button" hidden>Kembali masuk</button></div><p id="auth-status" role="status" aria-live="polite">Memeriksa sesi...</p></div></section><div id="tg2-userbar" hidden><span class="uemail"></span><span id="tg2-sync-status"></span><button type="button" id="tg2-import-local">Impor progres lokal</button><button type="button" id="tg2-signout">Keluar</button></div><noscript><style>#tg2-boot{display:none!important}</style>Aktifkan JavaScript untuk masuk ke TG2.</noscript><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script><script src="tg2-account-config.js?v=2"></script><script src="tg2-new-exams.js?v=2"></script><script src="tg2-v1.js?v=4"></script><script src="tg2-account.js?v=11" onerror="document.getElementById('tg2-boot-msg').textContent='Gagal memuat. Segarkan halaman untuk mencoba lagi.';document.querySelector('#tg2-boot .boot-ring').hidden=true"></script><script id="tg2-responsive-reading-runtime">
+</style><style id="tg2-cosmic-space-v4">
+/* Cosmic Space — deep-space theme, layered planet scene and non-blocking click FX. */
+html[data-tg2-design="cosmic"]{
+  --bg:#050819;--card:#101a35;--surface-2:#172447;--ink:#f6f8ff;--muted:#b1c3e9;
+  --line:#344876;--line-strong:#5572a6;--indigo:#83e4ff;--indigo-hover:#b9f1ff;
+  --indigo-soft:#203765;--glass:#101a35ed;--design-radius:20px;--design-shadow:0 12px 30px #0006;
+  --design-header:#0a1027;--design-hero:#0b1431;--design-hero-ink:#fff;--design-hero-muted:#cfddff;
+  --design-primary:#285cce;--design-light:#a5b8ff;--design-track:#62d7ff;
+}
+html[data-tg2-design="cosmic"][data-theme="light"]{
+  --bg:#dce6fc;--card:#f4f7ff;--surface-2:#e5ebff;--ink:#15244a;--muted:#52658c;
+  --line:#adbfe7;--line-strong:#7e9bd7;--indigo:#315dbd;--indigo-hover:#244994;
+  --indigo-soft:#e1eafc;--glass:#f4f7ffed;--design-hero:#e3ebff;--design-hero-ink:#16274d;--design-hero-muted:#425780;
+}
+html[data-tg2-design="cosmic"] .wrap #dash .hero{
+  grid-column:1/-1;min-height:240px;isolation:isolate;padding-right:230px;
+  background:radial-gradient(ellipse at 85% 50%,#755af03d,transparent 52%),linear-gradient(118deg,var(--design-hero),color-mix(in srgb,var(--design-hero) 70%,#4857b9))!important;
+  border-color:color-mix(in srgb,var(--design-track) 60%,var(--line));
+}
+html[data-tg2-design="cosmic"] .wrap #dash .tg2-core{
+  position:absolute;right:45px;top:calc(50% - 68px);margin:0;width:136px;height:136px;border-radius:50%;font-size:45px;
+  background:radial-gradient(circle at 28% 23%,#a8ecff,#7466e6 30%,#2e3a9f 60%,#101a45 90%)!important;
+  border-color:#a0cbff!important;color:#fff;
+  box-shadow:inset -12px -15px 20px #0006,0 0 24px #68c9ff88,0 0 60px #704dff77!important;
+}
+html[data-tg2-design="cosmic"] .wrap #dash .route i{color:var(--indigo);box-shadow:inset 0 1px 0 #ffffff44,0 0 14px #5e94ff44!important}
+html[data-tg2-design="cosmic"] .wrap #dash .route{border-color:var(--line)}
+html[data-tg2-design="cosmic"] .wrap #dash .hero .go{background-color:#315ed3!important}
+html[data-tg2-design="cosmic"][data-tg2-motion="on"] .wrap #dash .hero{
+  background:radial-gradient(ellipse at 83% 50%,#6c59f064,transparent 60%),linear-gradient(118deg,var(--design-hero),color-mix(in srgb,var(--design-hero) 62%,#4857b9))!important;
+}
+html[data-tg2-design="cosmic"][data-tg2-motion="on"] .wrap #dash .hero::before{
+  background:conic-gradient(from 45deg at 70% 45%,transparent,#4de7ff2c,transparent,#bd72ff50,transparent);
+  animation:tg2AuroraV2 13s linear infinite;
+}
+html[data-tg2-design="cosmic"][data-tg2-motion="on"] .wrap #dash .hero::after{
+  background:radial-gradient(circle,#bdeaff 0 1px,transparent 1.7px) 0 0/23px 27px,radial-gradient(circle,#c59cff 0 .8px,transparent 1.8px) 9px 15px/39px 43px;
+  opacity:.48;
+}
+html[data-tg2-design="cosmic"][data-tg2-motion="on"] .wrap #dash .tg2-core::before{border-top:3px solid #8af5ff;box-shadow:0 0 17px #52dfff88}
+html[data-tg2-design="cosmic"][data-tg2-motion="on"] .wrap #dash .tg2-core::after{border-left:3px solid #db99ff;box-shadow:0 0 17px #c379ff99}
+html[data-tg2-design="cosmic"] #tg2-design-options button[data-design="cosmic"]{
+  background:linear-gradient(110deg,#243e93,#624bc4);color:#fff;border-color:#708ce4;
+}
+html[data-tg2-design="cosmic"] #tg2-design-options button[data-design="cosmic"][aria-pressed="true"]{box-shadow:0 0 14px #5aaeff65}
+/* The scene is exclusively decorative. Its parent is fixed, contained and click-through. */
+#tg2-cosmic-scene{display:none;position:absolute;inset:0;overflow:hidden;pointer-events:none}
+html.tg2-signed-in[data-tg2-design="cosmic"][data-tg2-motion="on"] #tg2-cosmic-scene{display:block}
+html[data-tg2-design="cosmic"] #tg2-ambient-v3{
+  --ambient-a:#7761ff;--ambient-b:#ed7cf8;--ambient-c:#12bde7;--ambient-strength:55%;
+  background:radial-gradient(ellipse at 12% 15%,#1f1553 0,transparent 56%),radial-gradient(ellipse at 88% 70%,#082b59,transparent 62%),#040617;
+}
+html[data-tg2-design="cosmic"][data-theme="light"] #tg2-ambient-v3{background:radial-gradient(ellipse at 10% 10%,#c5c9fd,transparent 56%),radial-gradient(ellipse at 90% 70%,#bacff8,transparent 62%),#e8edff}
+html[data-tg2-design="cosmic"] #tg2-ambient-v3 .tg2-ambient-light{animation-duration:13s;opacity:.9}
+html[data-tg2-design="cosmic"] #tg2-ambient-v3 .tg2-ambient-ribbons{opacity:.22}
+html[data-tg2-design="cosmic"] #tg2-ambient-v3 .tg2-ambient-particles{opacity:.48}
+.tg2-cosmic-nebula{
+  position:absolute;inset:-30%;
+  background:radial-gradient(ellipse at 23% 65%,#a239ff5c,transparent 28%),radial-gradient(ellipse at 35% 47%,#da75fd46,transparent 25%),radial-gradient(ellipse at 58% 35%,#3266fe55,transparent 33%),radial-gradient(ellipse at 71% 47%,#1bc1ed4d,transparent 29%);
+  transform:rotate(-24deg) scale(1.05);animation:tg2NebulaV4 19s ease-in-out infinite alternate;
+}
+.tg2-cosmic-stars{position:absolute;inset:0}
+.tg2-cosmic-stars i{
+  position:absolute;width:var(--s);height:var(--s);left:var(--x);top:var(--y);border-radius:50%;background:var(--star);
+  box-shadow:0 0 7px var(--star);opacity:.55;animation:tg2TwinkleV4 var(--duration) ease-in-out var(--delay) infinite alternate;
+}
+.tg2-cosmic-stars i:nth-child(11n){box-shadow:0 0 12px 2px var(--star)}
+.tg2-cosmic-planet-system{
+  position:absolute;width:clamp(210px,30vw,475px);aspect-ratio:1;right:-3vw;bottom:2%;
+  display:grid;place-items:center;animation:tg2PlanetFloatV4 10s ease-in-out infinite;opacity:.96;
+}
+.tg2-cosmic-ring{
+  position:absolute;inset:9% -17%;border:12px solid #8fcfff88;border-radius:50%;
+  transform:rotate(-24deg) scaleY(.35);box-shadow:0 0 0 9px #9173ff42,0 0 0 16px #4cb7ed22,0 0 30px #9b7fff99,inset 0 0 15px #b6eaffaa;
+}
+.tg2-cosmic-planet{
+  position:absolute;inset:15%;border-radius:50%;overflow:hidden;
+  background:radial-gradient(circle at 30% 23%,#c4f2ff 0,#7faefc 10%,#585bc9 28%,#33265f 54%,#100d25 79%);
+  box-shadow:inset -22px -15px 38px #030515d9,inset 8px 5px 21px #c5e9ff70,0 0 0 2px #97ccff88,0 0 48px #528dffa1,0 0 110px #8856ff58;
+}
+.tg2-cosmic-planet::before{
+  content:"";position:absolute;inset:0;border-radius:50%;
+  background:repeating-linear-gradient(150deg,#b5e5ff00 0 10px,#b1cfed48 14px,#7355c657 23px,transparent 33px),radial-gradient(ellipse at 33% 21%,#ffffff66,transparent 42%);
+  mix-blend-mode:screen;animation:tg2PlanetBandsV4 17s linear infinite alternate;
+}
+.tg2-cosmic-planet::after{
+  content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 33% 26%,transparent 10%,#05051611 48%,#000622c9 86%);
+}
+.tg2-cosmic-ring-front{
+  position:absolute;inset:9% -17%;border:12px solid #b7dcf7aa;border-radius:50%;
+  transform:rotate(-24deg) scaleY(.35);clip-path:polygon(0 50%,100% 50%,100% 100%,0 100%);
+  box-shadow:0 0 0 9px #a68fff45,0 0 18px #b6deff88;
+}
+.tg2-cosmic-moon{
+  position:absolute;width:clamp(55px,8vw,115px);aspect-ratio:1;left:5vw;top:19%;border-radius:50%;
+  background:radial-gradient(circle at 28% 25%,#d8d9ff,#777bb6 25%,#3b416f 50%,#11152d 78%);
+  box-shadow:inset -9px -10px 18px #0009,0 0 25px #849bfc77;
+  animation:tg2MoonV4 13s ease-in-out infinite alternate;
+}
+.tg2-cosmic-meteor{
+  position:absolute;left:var(--mx);top:var(--my);height:2px;width:clamp(90px,13vw,190px);border-radius:50%;
+  background:linear-gradient(90deg,transparent,#8cdcff6b,#fff);box-shadow:8px 0 12px #67dfff;
+  transform:translate3d(-300px,-170px,0) rotate(35deg);opacity:0;
+  animation:tg2MeteorV4 var(--md,9s) linear var(--delay,0s) infinite;
+}
+@keyframes tg2NebulaV4{to{transform:translate3d(6%,-5%,0) rotate(-16deg) scale(1.15)}}
+@keyframes tg2TwinkleV4{0%{opacity:.16;scale:.7}100%{opacity:1;scale:1.25}}
+@keyframes tg2PlanetFloatV4{0%,100%{transform:translate3d(0,0,0) rotate(-3deg)}50%{transform:translate3d(-18px,-20px,0) rotate(4deg)}}
+@keyframes tg2PlanetBandsV4{from{transform:rotate(-8deg) scale(1.12)}to{transform:rotate(10deg) scale(1.24)}}
+@keyframes tg2MoonV4{to{transform:translate3d(35px,-16px,0) rotate(10deg)}}
+@keyframes tg2MeteorV4{0%,54%{opacity:0;transform:translate3d(-300px,-170px,0) rotate(35deg)}57%{opacity:1}67%{opacity:.9}72%,100%{opacity:0;transform:translate3d(75vw,45vh,0) rotate(35deg)}}
+/* Pointer/keyboard click burst: fixed overlay, no resizing or event interception. */
+#tg2-click-fx-v4{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:2147483000;contain:strict}
+#tg2-click-fx-v4 .tg2-click-burst{position:absolute;width:0;height:0;left:var(--cx);top:var(--cy);--fx-color:var(--design-track,#46dfff);--fx-glow:color-mix(in srgb,var(--fx-color) 60%,#a281ff)}
+#tg2-click-fx-v4 .tg2-click-burst::before,#tg2-click-fx-v4 .tg2-click-burst::after{
+  content:"";position:absolute;left:0;top:0;width:42px;height:42px;transform:translate(-50%,-50%) scale(.12);border-radius:50%;
+  border:2px solid var(--fx-color);box-shadow:0 0 16px var(--fx-glow),inset 0 0 12px var(--fx-glow);animation:tg2ClickRingV4 .58s ease-out forwards;
+}
+#tg2-click-fx-v4 .tg2-click-burst::after{width:27px;height:27px;border-color:#fff;animation-delay:.045s}
+#tg2-click-fx-v4 .tg2-click-burst i{
+  position:absolute;width:3px;height:12px;border-radius:4px;background:var(--fx-color);box-shadow:0 0 9px var(--fx-glow);
+  transform:rotate(var(--angle)) translateY(-2px);animation:tg2ClickSparkV4 .48s cubic-bezier(.12,.7,.25,1) forwards;
+}
+@keyframes tg2ClickRingV4{0%{opacity:1;transform:translate(-50%,-50%) scale(.12)}65%{opacity:.65}100%{opacity:0;transform:translate(-50%,-50%) scale(2.35)}}
+@keyframes tg2ClickSparkV4{0%{opacity:1;transform:rotate(var(--angle)) translateY(-3px) scale(1.25)}100%{opacity:0;transform:rotate(var(--angle)) translateY(var(--travel)) scale(.25)}}
+html[data-tg2-motion="off"] #tg2-click-fx-v4{display:none}
+@media(max-width:1050px){
+  html[data-tg2-design="cosmic"] .wrap #dash .hero{padding-right:180px!important}
+  html[data-tg2-design="cosmic"] .wrap #dash .tg2-core{width:112px;height:112px;right:27px;top:calc(50% - 56px);font-size:36px}
+}
+@media(max-width:560px){
+  html[data-tg2-design="cosmic"] .wrap #dash .hero{padding:26px 16px!important}
+  html[data-tg2-design="cosmic"] .wrap #dash .tg2-core{position:relative;inset:auto;width:86px;height:86px;font-size:29px;margin:0 0 10px}
+  .tg2-cosmic-planet-system{right:-18%;bottom:4%;width:245px;opacity:.8}
+  .tg2-cosmic-moon{left:5%;top:24%;opacity:.7}
+}
+@media(prefers-reduced-motion:reduce){
+  #tg2-cosmic-scene *,#tg2-cosmic-scene *::before,#tg2-cosmic-scene *::after{animation:none!important}
+  .tg2-cosmic-meteor,#tg2-click-fx-v4{display:none!important}
+  .tg2-cosmic-stars i{opacity:.65}
+}
+</style><style id="tg2-cosmic-polish-v4">
+/* Final polish: round luminous reactor and soft animated nebula inside the dashboard. */
+html[data-tg2-design="cosmic"][data-tg2-motion="on"] .wrap #dash .tg2-core{border-radius:50%;color:#fff}
+html[data-tg2-design="cosmic"][data-tg2-motion="on"] .wrap #dash .hero::before{
+  background:radial-gradient(ellipse at 72% 40%,#8d72ff60,transparent 43%),radial-gradient(ellipse at 28% 65%,#24dcff28,transparent 44%);
+  animation:tg2HeroNebulaV4 10s ease-in-out infinite alternate;
+}
+@keyframes tg2HeroNebulaV4{to{transform:translate3d(-4%,3%,0) scale(1.16)}}
+@media(prefers-reduced-motion:reduce){html[data-tg2-design="cosmic"][data-tg2-motion="on"] .wrap #dash .hero::before{animation:none!important}}
+</style></head><body><div id="tg2-ambient-v3" aria-hidden="true"><div class="tg2-ambient-light"></div><div class="tg2-ambient-ribbons"></div><div class="tg2-ambient-particles"></div><div id="tg2-cosmic-scene" aria-hidden="true"><div class="tg2-cosmic-nebula"></div><div class="tg2-cosmic-stars"></div><div class="tg2-cosmic-moon"></div><div class="tg2-cosmic-planet-system"><div class="tg2-cosmic-ring"></div><div class="tg2-cosmic-planet"></div><div class="tg2-cosmic-ring-front"></div></div><div class="tg2-cosmic-meteor" style="--mx:12%;--my:9%;--md:8s;--delay:-3s"></div><div class="tg2-cosmic-meteor" style="--mx:46%;--my:0%;--md:12s;--delay:-6s"></div><div class="tg2-cosmic-meteor" style="--mx:0%;--my:35%;--md:15s;--delay:-10s"></div></div></div><section id="tg2-boot" role="status" aria-live="polite"><div><div class="boot-logo">TG2</div><strong>TG2 Master Pro</strong><p id="tg2-boot-msg">Memuat…</p><div class="boot-ring" aria-hidden="true"></div></div></section><section id="tg2-auth" hidden><div class="login-card"><div class="login-logo">TG2</div><h1 id="auth-title">Masuk ke TG2</h1><p>特定技能2号 · Simpan progres dan lanjutkan belajar di perangkat lain.</p><form id="tg2-auth-form"><div id="auth-email-row"><label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" required></div><div id="auth-pass-row"><label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" required></div><button id="auth-submit" type="submit">Masuk</button></form><div class="auth-links"><button id="auth-signup" type="button">Daftar akun</button><button id="auth-forgot" type="button">Lupa password?</button><button id="auth-back" type="button" hidden>Kembali masuk</button></div><p id="auth-status" role="status" aria-live="polite">Memeriksa sesi...</p></div></section><div id="tg2-userbar" hidden><span class="uemail"></span><span id="tg2-sync-status"></span><button type="button" id="tg2-import-local">Impor progres lokal</button><button type="button" id="tg2-signout">Keluar</button></div><noscript><style>#tg2-boot{display:none!important}</style>Aktifkan JavaScript untuk masuk ke TG2.</noscript><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script><script src="tg2-account-config.js?v=2"></script><script src="tg2-new-exams.js?v=2"></script><script src="tg2-v1.js?v=4"></script><script src="tg2-account.js?v=11" onerror="document.getElementById('tg2-boot-msg').textContent='Gagal memuat. Segarkan halaman untuk mencoba lagi.';document.querySelector('#tg2-boot .boot-ring').hidden=true"></script><script id="tg2-responsive-reading-runtime">
 (function(){
   let box, panel, wrap, materialsObserver, panelObserver;
   function syncView(){
@@ -1519,9 +1669,9 @@ attach();
 <script id="tg2-design-suite-runtime">
 (function(){
  'use strict';
- const DESIGNS=[['circuit','Circuit Lab'],['forge','Night Control'],['flow','Production Flow'],['orbit','Orbit Academy'],['zen','Zen Workstation']];
+ const DESIGNS=[['cosmic','Cosmic Space'],['circuit','Circuit Lab'],['forge','Night Control'],['flow','Production Flow'],['orbit','Orbit Academy'],['zen','Zen Workstation']];
  const root=document.documentElement, key='tg2-design-suite-v1';
- let selected='circuit',loadedDash=null,obs=null,authInitialized=false,hasSaved=false;
+ let selected='cosmic',loadedDash=null,obs=null,authInitialized=false,hasSaved=false;
  try{const value=localStorage.getItem(key);if(DESIGNS.some(d=>d[0]===value)){selected=value;hasSaved=true}}catch(_){}
  root.dataset.tg2Design=selected;
  function apply(choice,explicit){
@@ -1529,7 +1679,7 @@ attach();
    selected=choice;root.dataset.tg2Design=choice;
    if(explicit){
      try{localStorage.setItem(key,choice);hasSaved=true}catch(_){}
-     const desired=['forge','orbit'].includes(choice)?'dark':'light';
+     const desired=['forge','orbit','cosmic'].includes(choice)?'dark':'light';
      const button=document.getElementById('themeBtn');
      if(button&&root.getAttribute('data-theme')!==desired)button.click();
    }
@@ -1788,5 +1938,48 @@ reduced.addEventListener?.('change',()=>{if(!choice)enabled=!reduced.matches;pai
  new MutationObserver(attach).observe(document.body,{childList:true});
  document.addEventListener('tg2-language',apply);
  attach();
+})();
+</script><div id="tg2-click-fx-v4" aria-hidden="true"></div><script id="tg2-cosmic-click-runtime">
+(function(){
+ 'use strict';
+ const root=document.documentElement, reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const stars=document.querySelector('#tg2-cosmic-scene .tg2-cosmic-stars');
+ if(stars){
+   let seed=377;const rand=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+   const fragment=document.createDocumentFragment();
+   for(let i=0;i<82;i++){
+     const star=document.createElement('i');
+     star.style.setProperty('--x',(rand()*100).toFixed(2)+'%');
+     star.style.setProperty('--y',(rand()*100).toFixed(2)+'%');
+     star.style.setProperty('--s',(1+rand()*2.1).toFixed(2)+'px');
+     star.style.setProperty('--duration',(1.5+rand()*4).toFixed(2)+'s');
+     star.style.setProperty('--delay',(-rand()*5).toFixed(2)+'s');
+     star.style.setProperty('--star',['#e8f5ff','#a9d8ff','#d9baff','#ffffff'][i%4]);
+     fragment.append(star);
+   }
+   stars.append(fragment);
+ }
+ const fx=document.getElementById('tg2-click-fx-v4');
+ if(!fx)return;
+ document.addEventListener('click',function(e){
+   if(!e.isTrusted||reduced.matches||root.dataset.tg2Motion!=='on'||!root.classList.contains('tg2-signed-in'))return;
+   const control=e.target instanceof Element?e.target.closest('button,[role="button"],input[type="button"],input[type="submit"],input[type="reset"]'):null;
+   if(!control||control.matches(':disabled')||control.getAttribute('aria-disabled')==='true')return;
+   const rect=control.getBoundingClientRect();
+   if(!rect.width||!rect.height)return;
+   const x=e.detail?e.clientX:rect.left+rect.width/2, y=e.detail?e.clientY:rect.top+rect.height/2;
+   const burst=document.createElement('span');burst.className='tg2-click-burst';
+   burst.style.setProperty('--cx',Math.min(innerWidth,Math.max(0,x))+'px');
+   burst.style.setProperty('--cy',Math.min(innerHeight,Math.max(0,y))+'px');
+   while(fx.childElementCount>=10)fx.firstElementChild.remove();
+   for(let i=0;i<10;i++){
+     const spark=document.createElement('i');spark.style.setProperty('--angle',(i*36)+'deg');spark.style.setProperty('--travel',(-32-(i%3)*8)+'px');burst.append(spark);
+   }
+   fx.append(burst);
+   setTimeout(()=>burst.remove(),700);
+   if(typeof control.animate==='function'){
+     try{control.animate([{filter:'brightness(1.28)'},{filter:'brightness(1)'}],{duration:225,easing:'ease-out'})}catch(_){}
+   }
+ },{capture:true,passive:true});
 })();
 </script></body></html>
