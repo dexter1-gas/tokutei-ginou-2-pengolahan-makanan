@@ -54,7 +54,11 @@ function observeProtectedImages(){
  };
  imageObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){imageObserver.unobserve(e.target);show(e.target)}},{rootMargin:'240px'}):null;
  const scan=()=>{for(const img of document.querySelectorAll('img[data-tg2-image]'))if(!seen.has(img)){seen.add(img);img.style.minHeight='64px';if(imageObserver)imageObserver.observe(img);else show(img);}};
- imageMutations=new MutationObserver(scan);imageMutations.observe(document.body,{childList:true,subtree:true});scan();
+ imageMutations=new MutationObserver(records=>{
+  for(const record of records)for(const node of record.addedNodes){
+   if(node.nodeType===1&&(node.matches('img[data-tg2-image]')||node.querySelector('img[data-tg2-image]'))){scan();return;}
+  }
+ });imageMutations.observe(document.getElementById('matBox')||document.body,{childList:true,subtree:true});scan();
 }
 
 function installMaterialTap(){
@@ -184,7 +188,7 @@ function installMaterialTap(){
   return first;
  }
  function show(target){
-  if(!mobile()||box.classList.contains('tg2-drawing')||LANG==='ja')return;
+  if(!mobile()||box.classList.contains('tg2-drawing')||box.classList.contains('tg2-material-no-translation')||LANG==='ja')return;
   const tr=box.querySelector('.mtr'),main=box.querySelector('.mtext');
   if(!tr||!main||!main.contains(target))return;
   const selected=tapped(target);if(!selected?.word)return;
@@ -195,7 +199,11 @@ function installMaterialTap(){
   const local=target.closest('p,td,th,.fr,.fq,.fm,.fx')||main;
   const context=[...new Set([...local.querySelectorAll('.w .am')].map(el=>normalize(el.textContent)).filter(s=>s.length>=4&&!terms.includes(s)))];
   const matches=[];
-  for(const p of tr.querySelectorAll('p')){
+  const sourceRow=target.closest('.mtext > .tg2-sentence');
+  const rowId=sourceRow?.style.getPropertyValue('--sentence');
+  const paired=rowId?[...tr.children].find(el=>el.style.getPropertyValue('--sentence')===rowId):null;
+  const searchRows=paired?(paired.matches('p')?[paired]:paired.querySelectorAll('p')):tr.querySelectorAll('p');
+  for(const p of searchRows){
    const data=collect(p),hits=occurrences(data.text,terms);if(!hits.length)continue;
    const score=context.reduce((sum,g)=>sum+(occurrences(data.text,[g]).length?1:0),0);
    matches.push({p,data,hits,score});
@@ -213,7 +221,8 @@ function installMaterialTap(){
   back.addEventListener('click',()=>{const el=origin;clear();el?.scrollIntoView({behavior:'smooth',block:'center',inline:'nearest'})});
   const close=document.createElement('button');close.type='button';close.textContent='Tutup';close.addEventListener('click',clear);
   actions.append(back,close);panel.append(title,status,actions);
-  const before=best?.p||tr.querySelector('p');if(before)before.before(panel);else tr.append(panel);
+  const before=best?.p||paired||tr.querySelector('p');
+  if(paired)before.prepend(panel);else if(before)before.before(panel);else tr.append(panel);
   requestAnimationFrame(()=>{(first||panel)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center',inline:'nearest'})});
  }
  // Native scrolling and the existing saved stabilo must not trigger word lookup.
@@ -228,6 +237,95 @@ function installMaterialTap(){
  renderMateri=function(...args){clear();return original.apply(this,args)};
 }
 
+// Narrow compatibility fixes for the immutable 20261227-layout1 teaching bundle.
+// Skip unmatched fragments. All changes below are tied to this release.
+function prepareStudyCode(code){
+ if(MATERIAL_RELEASE!=='20261227-layout1')return code;
+ const changes=[
+ [
+  "window.tg2NewExamBank({UJIAN,SOAL_BANK,TR,JV_BY_Q,VOCAB});",
+  "// Recover legacy translations before generated banks reuse keys 41–50.\nfor(let pack=11;pack<=20;pack++)for(const item of UJIAN[pack]||[]){\n const k='u'+pack+'-'+item.id, old=TR['u'+(pack+30)+'-'+item.id];\n if(!TR[k]&&old?.q&&old.o?.length===item.o.length&&old.o.every(Boolean))TR[k]=old;\n}\nconst tg2Readings={'仕掛品':'しかけひん','動燃費':'どうねんひ','手指':'てゆび','パレート図':'パレートず','健康チェックリスト':'けんこうチェックリスト','ウェルシュ菌':'ウェルシュきん','バイオテロ法':'バイオテロほう','プラスチック新法':'プラスチックしんぽう'};\nfor(const v of VOCAB)if(Object.hasOwn(tg2Readings,v.jp))v.y=tg2Readings[v.jp];\nwindow.tg2NewExamBank({UJIAN,SOAL_BANK,TR,JV_BY_Q,VOCAB});\n{\n const rows=[],known=new Map();\n for(const [prefix,bank] of [['b',SOAL_BANK],['u',UJIAN]])for(const [num,items] of Object.entries(bank))for(const q of items){\n  const key=prefix+num+'-'+q.id,t=TR[key],signature=JSON.stringify([q.q,q.o,q.a]);\n  if(t?.q&&t.o?.length===q.o.length&&t.o.every(Boolean))known.set(signature,t);\n  else rows.push([key,signature]);\n }\n for(const [key,signature] of rows)if(known.has(signature))TR[key]={...known.get(signature),...TR[key]};\n}"
+ ],
+ [
+  "const gv = i =>",
+  "for(const v of EVX)if(Object.hasOwn(tg2Readings,v.jp))v.y=tg2Readings[v.jp];\nconst gv = i =>"
+ ],
+ [
+  "const correctText=q.o[q.a];",
+  "const correctText=q.o[q.a], displayed=q.sh||q.o.map((t,k)=>({t,k}));"
+ ],
+ [
+  "${'ABCD'[q.a]} — ${esc(correctText)}",
+  "${String.fromCharCode(65+displayed.findIndex(x=>x.k===q.a))} — ${esc(correctText)}"
+ ],
+ [
+  "<ul class=\"optlist\">${q.o.map((t,k)=>{",
+  "<ul class=\"optlist\">${displayed.map(({t,k},pos)=>{"
+ ],
+ [
+  "<strong>${'ABCD'[k]}. ${isRight?",
+  "<strong>${String.fromCharCode(65+pos)}. ${isRight?"
+ ],
+ [
+  "t.textContent=fmtTime(exam.remaining);",
+  "const stamp=fmtTime(exam.remaining);if(t.textContent!==stamp)t.textContent=stamp;"
+ ],
+ [
+  "function localize(){\n info.hidden=LANG!=='jv';",
+  "let lastUILanguage='';\nfunction localize(){\n const changed=lastUILanguage!==LANG;lastUILanguage=LANG;\n if(!changed&&LANG!=='jv')return;\n info.hidden=LANG!=='jv';"
+ ],
+ [
+  "const obs=new MutationObserver(()=>{if(!pending){pending=true;queueMicrotask(()=>{pending=false;localize()})}});\nobs.observe(document.body,{subtree:true,childList:true,characterData:true});",
+  "const uiChanges=new MutationObserver(list=>{\n if(LANG!=='jv'||pending)return;\n if(!list.some(r=>!r.target.parentElement?.closest('#tg2-click-fx-v4,.mtext,.mtr,.mvoc,.list,.qfig')&&!r.target.closest?.('#tg2-click-fx-v4,#examTimer,[data-v1-clock],#tg2-cosmic-scene')))return;\n pending=true;queueMicrotask(()=>{pending=false;localize()});\n});\nuiChanges.observe(document.body,{subtree:true,childList:true,characterData:true});"
+ ],
+ [
+  "<details class=\"mvoc\"><summary class=\"mhead\" style=\"cursor:pointer\">${T('mVocBab')}: ${T('mG')[g]} (${cn})</summary>${cv.map(x=>`<div class=\"mhead\" style=\"margin:14px 0 6px\">${pageLabel(x.p)} (${x.l.length})</div><div class=\"list\">${x.l.map(vrow).join('')}</div>`).join('')}</details>\n    <p class=\"note\">${T('mNote')}</p>`;",
+  "<details class=\"mvoc\"><summary class=\"mhead\" style=\"cursor:pointer\">${T('mVocBab')}: ${T('mG')[g]} (${cn})</summary><div data-chapter-words></div></details>\n    <p class=\"note\">${T('mNote')}</p>`;\n  const chapterWords=$('#matBox [data-chapter-words]');\n  if(chapterWords)chapterWords.parentElement.addEventListener('toggle',function populate(){\n    if(!this.open)return;\n    chapterWords.innerHTML=`${cv.map(x=>`<div class=\"mhead\" style=\"margin:14px 0 6px\">${pageLabel(x.p)} (${x.l.length})</div><div class=\"list\">${x.l.map(vrow).join('')}</div>`).join('')}`;\n    this.removeEventListener('toggle',populate);\n  });"
+ ],
+ [
+  "document.body.append(launch,calc);",
+  "document.body.append(calc);\nconst toolbar=document.getElementById('exBtn')?.parentElement;\n(toolbar||document.body).append(launch);"
+ ],
+ [
+  "const convert=(q,key)=>({q:q.q,o:q.o,a:q.a,trans:",
+  "const convert=(q,key)=>({q:q.q,o:q.o,a:q.a,figure:q.fig?.startsWith('<table')?(()=>{const values=Array.from(q.fig.matchAll(/<t[hd]>([^<]*)<\\/t[hd]>/g),m=>m[1]);return values.length===8?{type:'table',headers:values.slice(0,4),rows:[values.slice(4)]}:undefined})():undefined,trans:"
+ ],
+ [
+  "const opt=e.target.closest('.opt');if(opt){exam.answers[exam.i]=exam.list[exam.i].sh[Number(opt.dataset.n)].k;renderExam();return;}",
+  "const opt=e.target.closest('.opt');if(opt){\n    const picked=exam.list[exam.i].sh[Number(opt.dataset.n)].k;\n    exam.answers[exam.i]=picked;\n    const box=$('#examBox'),count=Object.keys(exam.answers).length;\n    for(const button of box.querySelectorAll('.opts .opt')){\n      button.classList.toggle('right',button===opt);\n      button.setAttribute('aria-pressed',String(button===opt));\n    }\n    box.querySelector('.exam-grid .current')?.classList.add('done');\n    box.querySelector('.exam-progress span').style.width=count/exam.list.length*100+'%';\n    box.querySelector('.exam-top .exam-meta').textContent=lx('Bab ','Bab ','第')+exam.list[exam.i].bab+lx(' · Terjawab ',' · Dijawab ','章 · 回答済み ')+count+'/'+exam.list.length;\n    return;\n  }"
+ ],
+ [
+  "Bab ${cur.bab} · Terjawab ${answered}/${exam.list.length}",
+  "${lx('Bab ','Bab ','第')}${cur.bab}${lx(' · Terjawab ',' · Dijawab ','章 · 回答済み ')}${answered}/${exam.list.length}"
+ ],
+ [
+  " · Soal ${exam.i+1} / ${exam.list.length}",
+  " · ${lx('Soal','Soal','問題')} ${exam.i+1} / ${exam.list.length}"
+ ],
+ [
+  "const q = $('#search').value.trim().toLowerCase();",
+  "const kanaKey=s=>s.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));\n  const q = kanaKey($('#search').value.trim());"
+ ],
+ [
+  "v.jp.toLowerCase().includes(q)",
+  "kanaKey(v.jp).includes(q)"
+ ],
+ [
+  "(v.y||'').includes(q)",
+  "kanaKey(v.y||'').includes(q)"
+ ],
+ [
+  "const trq=(p,it)=>LANG!=='ja'&&TRANS?(trLine(trFor(p,it).q)||trLine(lx('Terjemahan belum tersedia.','Jarwan durung ana.',''))):'';",
+  "const trq=(p,it)=>LANG!=='ja'&&TRANS?trLine(trFor(p,it).q):'';"
+ ],
+ [
+  " decorateStable(main,'jp:',oldJP);\n if(translation)decorateStable(translation,'tr:'+LANG+':',oldTR);\n applyPage();geometryDirty=true;",
+  " const light=box.dataset.tg2MarkerOpen!=='true'&&mode==='off'&&!Object.keys(pageData()).length&&window.CSS?.highlights&&typeof Highlight==='function';\n box.dataset.tg2LightReader=String(!!light);\n if(light){\n  // Keep bare kana individually tappable. Tagged vocabulary already has its own hit area.\n  const walker=document.createTreeWalker(main,NodeFilter.SHOW_TEXT),bare=[];\n  for(let node;node=walker.nextNode();){\n   if(!node.parentElement.closest('.w,.hr,.am,rt,rp,svg,button,summary')&&/[\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}ー]/u.test(node.data))bare.push(node);\n  }\n  for(const node of bare){\n   const fragment=document.createDocumentFragment();\n   for(const part of node.data.match(/[\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}ー]|[^\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}ー]+/gu)||[]){\n    if(!/[\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}ー]/u.test(part)){fragment.append(part);continue;}\n    const span=document.createElement('span');span.className='tg2-mark-char';span.textContent=part;fragment.append(span);\n   }\n   node.replaceWith(fragment);\n  }\n }else{\n  decorateStable(main,'jp:',oldJP);\n  if(translation)decorateStable(translation,'tr:'+LANG+':',oldTR);\n  applyPage();\n }\n geometryDirty=true;"
+ ]
+];
+ for(const [a,b] of changes)if(code.includes(a))code=code.replace(a,()=>b);
+ return code;
+}
 async function initApp(){
  if(started)return;
  const {data,error}=await client.from('tg2_material_release').select('part,body').eq('release',MATERIAL_RELEASE).eq('kind','app').order('part');
@@ -241,7 +339,7 @@ async function initApp(){
  const originals=[...source.querySelectorAll('script')];originals.forEach(x=>x.remove());
  source.querySelectorAll('style,link[rel=stylesheet],link[rel=preconnect]').forEach(x=>x.remove());
  for(const child of [...source.body.children])document.body.append(document.importNode(child,true));
- for(const old of originals){if(old.src)continue;const script=document.createElement('script');script.textContent=old.textContent;document.body.append(script);}
+ for(const old of originals){if(old.src)continue;const script=document.createElement('script');script.textContent=prepareStudyCode(old.textContent);document.body.append(script);}
  if(!document.querySelector('.wrap .layout')||!document.querySelector('#dash'))throw Error('Materi gagal diinisialisasi');
  observeProtectedImages();started=true;
  try{installMaterialTap()}catch(err){console.warn('Materi word tap setup failed',err);}
