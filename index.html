@@ -403,7 +403,101 @@ html[data-tg2-design][data-tg2-motion="on"] .wrap.home #tg2-design-picker{
 @keyframes tg2DashEnterV2{from{opacity:.35}to{opacity:1}}
 @keyframes tg2ProgressV2{to{background-position:200% 0}}
 }
-</style></head><body><section id="tg2-boot" role="status" aria-live="polite"><div><div class="boot-logo">TG2</div><strong>TG2 Master Pro</strong><p id="tg2-boot-msg">Memuat…</p><div class="boot-ring" aria-hidden="true"></div></div></section><section id="tg2-auth" hidden><div class="login-card"><div class="login-logo">TG2</div><h1 id="auth-title">Masuk ke TG2</h1><p>特定技能2号 · Simpan progres dan lanjutkan belajar di perangkat lain.</p><form id="tg2-auth-form"><div id="auth-email-row"><label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" required></div><div id="auth-pass-row"><label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" required></div><button id="auth-submit" type="submit">Masuk</button></form><div class="auth-links"><button id="auth-signup" type="button">Daftar akun</button><button id="auth-forgot" type="button">Lupa password?</button><button id="auth-back" type="button" hidden>Kembali masuk</button></div><p id="auth-status" role="status" aria-live="polite">Memeriksa sesi...</p></div></section><div id="tg2-userbar" hidden><span class="uemail"></span><span id="tg2-sync-status"></span><button type="button" id="tg2-import-local">Impor progres lokal</button><button type="button" id="tg2-signout">Keluar</button></div><noscript><style>#tg2-boot{display:none!important}</style>Aktifkan JavaScript untuk masuk ke TG2.</noscript><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script><script src="tg2-account-config.js?v=2"></script><script src="tg2-new-exams.js?v=2"></script><script src="tg2-v1.js?v=4"></script><script src="tg2-account.js?v=11" onerror="document.getElementById('tg2-boot-msg').textContent='Gagal memuat. Segarkan halaman untuk mencoba lagi.';document.querySelector('#tg2-boot .boot-ring').hidden=true"></script><script id="tg2-responsive-reading-runtime">
+</style><style id="tg2-ambient-fullscreen-v3">
+/* TG2 Ambient Canvas v3 — full viewport layout and theme-aware decorative motion. */
+html.tg2-signed-in body{
+  width:100%!important;max-width:none!important;margin:0!important;
+  isolation:isolate;background-color:var(--bg,#e2e5e7)!important;
+}
+html.tg2-signed-in body>.wrap{
+  box-sizing:border-box!important;width:100%!important;max-width:none!important;
+  margin-inline:0!important;
+  padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px)!important;
+  background:transparent!important;
+}
+html.tg2-signed-in body>.wrap :is(.layout,main,#dash){
+  box-sizing:border-box;min-width:0;max-width:none!important;width:100%!important;
+}
+html.tg2-signed-in body>.wrap :is(.layout,main){background:transparent!important}
+html.tg2-signed-in body>.wrap .layout{margin-inline:0!important}
+html.tg2-signed-in body>.wrap header{
+  border-radius:0!important;box-shadow:0 6px 18px #0002!important;
+}
+html.tg2-signed-in #tg2-userbar{
+  width:100%!important;max-width:none!important;margin-inline:0!important;
+  padding-inline:max(8px,env(safe-area-inset-left,0px)) max(8px,env(safe-area-inset-right,0px));
+}
+html.tg2-signed-in body>.wrap #tg2-design-picker{
+  margin-inline:0!important;
+}
+/* Preserve the existing reader layout, sticky marker toolbar, questions and dialogs. */
+#tg2-ambient-v3{
+  display:none;position:fixed;inset:0;overflow:hidden;pointer-events:none;
+  contain:strict;z-index:-1;isolation:isolate;
+  background:var(--bg,#e2e5e7);
+  --ambient-a:var(--design-track,#26bda9);
+  --ambient-b:var(--design-light,#9bcaff);
+  --ambient-c:color-mix(in srgb,var(--design-track,#26bda9) 50%,#648cff);
+  --ambient-strength:48%;
+}
+html[data-tg2-design="forge"] #tg2-ambient-v3{--ambient-a:#0ac8e5;--ambient-b:#3965f5;--ambient-c:#26d6a9;--ambient-strength:41%}
+html[data-tg2-design="orbit"] #tg2-ambient-v3{--ambient-a:#9565f4;--ambient-b:#e46ee2;--ambient-c:#3c9ce8;--ambient-strength:48%}
+html[data-tg2-design="flow"] #tg2-ambient-v3{--ambient-a:#7ca94f;--ambient-b:#f0d582;--ambient-c:#50b9a5}
+html[data-tg2-design="zen"] #tg2-ambient-v3{--ambient-a:#ce8268;--ambient-b:#f6c88f;--ambient-c:#ac82b8}
+html[data-tg2-design="circuit"] #tg2-ambient-v3{--ambient-a:#c5613b;--ambient-b:#f8aa71;--ambient-c:#60a4cb}
+html.tg2-signed-in[data-tg2-motion="on"] #tg2-ambient-v3{display:block}
+#tg2-ambient-v3 .tg2-ambient-light{
+  position:absolute;inset:-35%;
+  background:
+    radial-gradient(ellipse at 22% 25%,color-mix(in srgb,var(--ambient-a) var(--ambient-strength),transparent) 0%,transparent 37%),
+    radial-gradient(ellipse at 83% 69%,color-mix(in srgb,var(--ambient-c) var(--ambient-strength),transparent) 0%,transparent 42%),
+    radial-gradient(ellipse at 63% 14%,color-mix(in srgb,var(--ambient-b) 39%,transparent) 0%,transparent 36%);
+  animation:tg2AmbientDriftV3 18s ease-in-out infinite alternate;
+}
+#tg2-ambient-v3 .tg2-ambient-ribbons{
+  position:absolute;inset:-24%;
+  background:
+    repeating-radial-gradient(ellipse at 12% 100%,transparent 0 58px,color-mix(in srgb,var(--ambient-a) 18%,transparent) 59px 60px,transparent 62px 112px),
+    repeating-radial-gradient(ellipse at 100% 0%,transparent 0 83px,color-mix(in srgb,var(--ambient-c) 16%,transparent) 84px 85px,transparent 87px 140px);
+  transform:rotate(-8deg);
+  mask-image:radial-gradient(ellipse at 5% 92%,#000,transparent 63%),radial-gradient(ellipse at 90% 5%,#000,transparent 68%);
+  animation:tg2AmbientRibbonsV3 24s ease-in-out infinite alternate;
+}
+#tg2-ambient-v3 .tg2-ambient-particles{
+  position:absolute;inset:0;opacity:.62;
+  background-image:radial-gradient(circle,color-mix(in srgb,var(--ambient-b) 85%,#fff) 0 1.1px,transparent 2.5px),radial-gradient(circle,color-mix(in srgb,var(--ambient-c) 65%,transparent) 0 .8px,transparent 2px);
+  background-size:107px 113px,173px 157px;background-position:12px 18px,58px 79px;
+  mask-image:linear-gradient(110deg,#000,transparent 45%,#000);
+  animation:tg2AmbientStarsV3 26s linear infinite;
+}
+/* Slightly translucent dashboard surfaces let the canvas show without lowering text contrast. */
+html.tg2-signed-in[data-tg2-design][data-tg2-motion="on"] body>.wrap.home #dash :is(.route,.stats>div){
+  background:linear-gradient(145deg,color-mix(in srgb,var(--card) 87%,var(--ambient-a,var(--design-light))),color-mix(in srgb,var(--card) 94%,transparent))!important;
+}
+html.tg2-signed-in[data-tg2-design][data-tg2-motion="on"] body>.wrap.home #tg2-design-picker{
+  background:color-mix(in srgb,var(--card) 93%,transparent)!important;
+}
+@keyframes tg2AmbientDriftV3{
+  0%{transform:translate3d(-5%,-4%,0) scale(1.02) rotate(-6deg)}
+  50%{transform:translate3d(4%,2%,0) scale(1.13) rotate(3deg)}
+  100%{transform:translate3d(-1%,7%,0) scale(1.06) rotate(8deg)}
+}
+@keyframes tg2AmbientRibbonsV3{
+  from{transform:translate3d(-2%,-2%,0) rotate(-8deg)}
+  to{transform:translate3d(4%,3%,0) rotate(2deg)}
+}
+@keyframes tg2AmbientStarsV3{
+  to{background-position:119px 131px,231px 236px}
+}
+@media(max-width:600px){
+  #tg2-ambient-v3 .tg2-ambient-ribbons{opacity:.7}
+  #tg2-ambient-v3 .tg2-ambient-particles{opacity:.36}
+  #tg2-ambient-v3 .tg2-ambient-light{animation-duration:25s}
+}
+@media(prefers-reduced-motion:reduce){
+  #tg2-ambient-v3>*{animation:none!important}
+}
+</style></head><body><div id="tg2-ambient-v3" aria-hidden="true"><div class="tg2-ambient-light"></div><div class="tg2-ambient-ribbons"></div><div class="tg2-ambient-particles"></div></div><section id="tg2-boot" role="status" aria-live="polite"><div><div class="boot-logo">TG2</div><strong>TG2 Master Pro</strong><p id="tg2-boot-msg">Memuat…</p><div class="boot-ring" aria-hidden="true"></div></div></section><section id="tg2-auth" hidden><div class="login-card"><div class="login-logo">TG2</div><h1 id="auth-title">Masuk ke TG2</h1><p>特定技能2号 · Simpan progres dan lanjutkan belajar di perangkat lain.</p><form id="tg2-auth-form"><div id="auth-email-row"><label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" required></div><div id="auth-pass-row"><label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" required></div><button id="auth-submit" type="submit">Masuk</button></form><div class="auth-links"><button id="auth-signup" type="button">Daftar akun</button><button id="auth-forgot" type="button">Lupa password?</button><button id="auth-back" type="button" hidden>Kembali masuk</button></div><p id="auth-status" role="status" aria-live="polite">Memeriksa sesi...</p></div></section><div id="tg2-userbar" hidden><span class="uemail"></span><span id="tg2-sync-status"></span><button type="button" id="tg2-import-local">Impor progres lokal</button><button type="button" id="tg2-signout">Keluar</button></div><noscript><style>#tg2-boot{display:none!important}</style>Aktifkan JavaScript untuk masuk ke TG2.</noscript><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script><script src="tg2-account-config.js?v=2"></script><script src="tg2-new-exams.js?v=2"></script><script src="tg2-v1.js?v=4"></script><script src="tg2-account.js?v=11" onerror="document.getElementById('tg2-boot-msg').textContent='Gagal memuat. Segarkan halaman untuk mencoba lagi.';document.querySelector('#tg2-boot .boot-ring').hidden=true"></script><script id="tg2-responsive-reading-runtime">
 (function(){
   let box, panel, wrap, materialsObserver, panelObserver;
   function syncView(){
