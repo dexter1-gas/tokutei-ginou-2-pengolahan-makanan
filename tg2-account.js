@@ -1,10 +1,24 @@
 (async function(){
 'use strict';
-const nativeStorage=window.localStorage, authBox=document.getElementById('tg2-auth'),form=document.getElementById('tg2-auth-form'),email=document.getElementById('auth-email'),pass=document.getElementById('auth-password'),submit=document.getElementById('auth-submit'),status=document.getElementById('auth-status'),userbar=document.getElementById('tg2-userbar'),syncStatus=document.getElementById('tg2-sync-status');
+const nativeStorage=(()=>{try{return window.localStorage}catch{return null}})(), authBox=document.getElementById('tg2-auth'),form=document.getElementById('tg2-auth-form'),email=document.getElementById('auth-email'),pass=document.getElementById('auth-password'),submit=document.getElementById('auth-submit'),status=document.getElementById('auth-status'),userbar=document.getElementById('tg2-userbar'),syncStatus=document.getElementById('tg2-sync-status');
 const allowed=['tg2pages','ota_exam_history_v2','tg2_marker_v1','tg2_language','tg2_theme'];
 const conf=window.TG2_AUTH_CONFIG||{};
-let mode=/(?:^|[&#])type=recovery(?:&|$)/.test(location.hash)?'recovery':'login',client,uid=null,started=false,loading=false,dirty={},state={},debounce,flushing=false;
+let mode=/(?:^|[&#])type=recovery(?:&|$)/.test(location.hash)?'recovery':'login',client,uid=null,started=false,loading=false,submitting=false,booting=true,materialFailed=false,dirty={},state={},debounce,flushing=false;
 function setStatus(t){status.textContent=t}
+function busy(on){
+ submit.disabled=on;email.disabled=on;pass.disabled=on;
+ for(const id of ['auth-signup','auth-forgot','auth-back','auth-show-password']){const el=document.getElementById(id);if(el)el.disabled=on;}
+ form.setAttribute('aria-busy',String(on));
+}
+function authMessage(err){
+ const code=err?.code||'', n=Number(err?.status||0), msg=String(err?.message||'');
+ if(code==='invalid_credentials'||/invalid login credentials/i.test(msg))return 'Email atau password tidak sesuai. Periksa kembali.';
+ if(code==='email_not_confirmed')return 'Email belum diverifikasi. Periksa tautan verifikasi di email.';
+ if(code==='over_request_rate_limit'||code==='over_email_send_rate_limit'||n===429)return 'Terlalu banyak percobaan. Tunggu sebentar sebelum mencoba lagi.';
+ if(code==='refresh_token_not_found'||code==='refresh_token_already_used'||code==='bad_jwt'||code==='session_not_found'||n===401||n===403)return 'Sesi sudah kedaluwarsa. Masuk lagi dengan email dan password.';
+ if(n>=500||!n||err?.name==='AuthRetryableFetchError'||/fetch|network|timeout/i.test(msg))return 'Koneksi ke layanan akun terganggu. Coba lagi saat koneksi stabil.';
+ return 'Permintaan akun gagal. Coba lagi. Jika berulang, hubungi pengelola.';
+}
 function safeGet(k){try{return nativeStorage.getItem(k)}catch{return null}}
 function safeSet(k,v){try{nativeStorage.setItem(k,v)}catch{}}
 function safeRemove(k){try{nativeStorage.removeItem(k)}catch{}}
@@ -357,12 +371,16 @@ function finishBoot(){document.getElementById('tg2-boot').hidden=true;}
 function showGate(){
  document.documentElement.classList.remove('tg2-signed-in');authBox.hidden=false;userbar.hidden=true;finishBoot();
 }
-async function enter(session){
- if(loading||started)return;
+async function enter(session,confirmedUser=null){
+ if(loading||started||materialFailed)return;
  if(!session?.user){showGate();return;}
- loading=true;setStatus('Memuat progres…');let verified;
- try{verified=await client.auth.getUser();}catch(_){loading=false;showGate();setStatus('Gagal memeriksa sesi. Coba lagi.');return;}
- if(verified.error||!verified.data.user||verified.data.user.id!==session.user.id){loading=false;showGate();setStatus('Sesi tidak valid. Silakan masuk lagi.');return;}uid=session.user.id;state=readJSON(cacheKey());dirty=readJSON(dirtyKey());
+ loading=true;setStatus('Memeriksa sesi…');
+ // Password sign-in already verified this user on the server. Only a restored session needs a separate server check.
+ try{
+  if(!confirmedUser){const verified=await client.auth.getUser(session.access_token);if(verified.error)throw verified.error;confirmedUser=verified.data.user;}
+  if(!confirmedUser||confirmedUser.id!==session.user.id)throw {code:'bad_jwt'};
+ }catch(err){loading=false;showGate();setStatus(authMessage(err));return;}
+ uid=confirmedUser.id;state=readJSON(cacheKey());dirty=readJSON(dirtyKey());setStatus('Login berhasil. Memuat materi…');
  try{
   const {data,error}=await client.from('tg2_user_state').select('state_key,state_value').eq('user_id',uid);
   if(error)throw error;
@@ -371,7 +389,10 @@ async function enter(session){
   for(const [k,v] of Object.entries(dirty))if(allowed.includes(k)){if(v===null)delete remote[k];else remote[k]=v;}
   state=remote;syncStatus.textContent='Tersinkron';
  }catch(_){syncStatus.textContent='Offline / sync tertunda';}
- persist();activateStorage();try{await initApp()}catch(err){loading=false;if(!document.getElementById('tg2-boot').hidden){document.getElementById('tg2-boot-msg').textContent='Materi gagal dimuat. Segarkan halaman untuk mencoba lagi.';document.querySelector('#tg2-boot .boot-ring').hidden=true;}else setStatus('Materi gagal dimuat. Muat ulang halaman untuk mencoba lagi.');return}
+ persist();activateStorage();try{await initApp()}catch(err){
+  loading=false;materialFailed=true;console.warn('TG2 material initialization failed',err);showGate();setStatus('Login berhasil, tetapi materi belum dapat dimuat. Muat ulang halaman untuk melanjutkan.');
+  const retry=document.createElement('button');retry.type='button';retry.textContent='Muat ulang materi';retry.id='auth-retry-material';retry.onclick=()=>location.reload();if(!document.getElementById(retry.id))status.after(retry);return;
+ }
  document.querySelector('#tg2-userbar .uemail').textContent=session.user.email||'Akun TG2';
  document.documentElement.classList.add('tg2-signed-in');authBox.hidden=true;userbar.hidden=false;finishBoot();loading=false;document.title='TG2 Master Pro';
  if(window.tg2V1Setup)window.tg2V1Setup({client,uid}).catch(err=>console.error('V1 setup failed',err));
@@ -380,19 +401,21 @@ async function enter(session){
 document.getElementById('auth-signup').onclick=()=>selectMode('signup');
 document.getElementById('auth-forgot').onclick=()=>selectMode('forgot');
 document.getElementById('auth-back').onclick=()=>selectMode('login');
+const showPassword=document.getElementById('auth-show-password');
+if(showPassword)showPassword.onclick=()=>{const show=pass.type==='password';pass.type=show?'text':'password';showPassword.textContent=show?'Sembunyikan':'Lihat';showPassword.setAttribute('aria-pressed',String(show));};
 if(!conf.url||!conf.publishableKey||!window.supabase){submit.disabled=true;showGate();setStatus('Layanan akun belum terhubung.');return}
 if(mode==='recovery')selectMode('recovery');
 client=window.supabase.createClient(conf.url,conf.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 form.addEventListener('submit',async e=>{
- e.preventDefault();if(loading)return;submit.disabled=true;setStatus('Memproses…');
+ e.preventDefault();if(loading||submitting||booting||materialFailed)return;submitting=true;busy(true);setStatus('Memproses…');
  try{
   let res;
-  if(mode==='login'){res=await client.auth.signInWithPassword({email:email.value.trim(),password:pass.value});if(res.error)throw res.error;await enter(res.data.session)}
-  else if(mode==='signup'){res=await client.auth.signUp({email:email.value.trim(),password:pass.value,options:{emailRedirectTo:conf.redirect}});if(res.error)throw res.error; if(res.data.session)await enter(res.data.session);else{selectMode('login');setStatus('Cek email untuk verifikasi akun, lalu kembali ke halaman ini dan masuk.');}}
+  if(mode==='login'){res=await client.auth.signInWithPassword({email:email.value.trim(),password:pass.value});if(res.error)throw res.error;await enter(res.data.session,res.data.user);if(started)pass.value='';}
+  else if(mode==='signup'){res=await client.auth.signUp({email:email.value.trim(),password:pass.value,options:{emailRedirectTo:conf.redirect}});if(res.error)throw res.error; if(res.data.session)await enter(res.data.session,res.data.user);else{selectMode('login');setStatus('Cek email untuk verifikasi akun, lalu kembali ke halaman ini dan masuk.');}}
   else if(mode==='forgot'){res=await client.auth.resetPasswordForEmail(email.value.trim(),{redirectTo:conf.redirect});if(res.error)throw res.error;setStatus('Jika akun tersedia, link reset akan dikirim ke email.')}
   else if(mode==='recovery'){res=await client.auth.updateUser({password:pass.value});if(res.error)throw res.error;await client.auth.signOut();selectMode('login');setStatus('Password diperbarui. Silakan masuk lagi.')}
- }catch(err){setStatus(mode==='login'?'Email atau password tidak cocok, atau akun belum diverifikasi.':(err?.message||'Gagal. Coba lagi.'))}
- finally{submit.disabled=false;pass.value=''}
+ }catch(err){setStatus(mode==='login'?authMessage(err):(err?.message||'Gagal. Coba lagi.'));if(err?.code==='invalid_credentials')pass.focus();}
+ finally{submitting=false;busy(materialFailed);if(mode!=='login'||started||materialFailed)pass.value='';}
 });
 document.getElementById('tg2-signout').onclick=async()=>{
  await flush();if(Object.keys(dirty).length&&!window.confirm('Beberapa progres belum tersinkron. Tetap keluar? Progres akan dicoba disimpan saat login berikutnya.'))return;
@@ -405,10 +428,13 @@ document.getElementById('tg2-import-local').onclick=()=>{
 window.addEventListener('online',flush);
 client.auth.onAuthStateChange((event,session)=>{
  if(event==='PASSWORD_RECOVERY'){selectMode('recovery');showGate();return;}
- if(event==='SIGNED_OUT'&&started){location.reload();return;}
- if(session&&mode!=='recovery'&&!started)setTimeout(()=>enter(session),0);
+ if((event==='SIGNED_OUT'&&started)||(started&&session?.user?.id&&session.user.id!==uid)){location.reload();return;}
+ // Do not enter from SIGNED_IN/INITIAL_SESSION as well: the explicit form and boot
+ // flows own initialization, preventing old-session and fresh-login races.
 });
-try{const {data,error}=await client.auth.getSession();if(error)throw error;if(data.session&&mode!=='recovery')await enter(data.session);else if(mode==='recovery'){showGate();}else if(!loading&&!started){showGate();setStatus('');}}
-catch(_){if(!loading&&!started){showGate();setStatus('Gagal membuka sesi. Silakan masuk lagi.')}}
+busy(true);
+try{const {data,error}=await client.auth.getSession();if(error)throw error;if(data.session&&mode!=='recovery')await enter(data.session);else if(!started){showGate();setStatus('');}}
+catch(err){if(!started){showGate();setStatus(authMessage(err));}}
+finally{booting=false;busy(materialFailed);}
 })();
 
