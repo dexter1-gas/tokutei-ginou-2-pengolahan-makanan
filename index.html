@@ -307,6 +307,102 @@ html[data-tg2-motion="on"] :is(#dash .route,#dash .stats>div,#frequency .fq-card
 #matBox .mtools #tg2-marker-toggle{order:1!important;min-height:38px!important;padding:6px 9px!important;touch-action:manipulation;white-space:nowrap}
 #matBox .mtools #tg2-marker-toggle[aria-expanded="true"]{background:var(--indigo-soft);color:var(--indigo);border-color:var(--indigo)}
 @media(max-width:390px){#matBox .mtools #tg2-marker-toggle{font-size:12px!important;padding:6px 8px!important}}
+</style><style id="tg2-premium-motion-v2">
+/* TG2 Premium Motion v2 — opt-in visual layer, independent of study data. */
+@media (prefers-reduced-motion:no-preference){
+html[data-tg2-design][data-tg2-motion="on"] .wrap #dash .hero{
+  isolation:isolate;
+  background:var(--design-hero)!important;
+  background-image:radial-gradient(ellipse at 85% 5%,color-mix(in srgb,var(--design-light) 30%,transparent),transparent 54%),linear-gradient(135deg,transparent 30%,color-mix(in srgb,var(--design-track) 15%,transparent))!important;
+  box-shadow:0 22px 45px #0002,0 2px 0 color-mix(in srgb,var(--design-track) 45%,var(--line)),inset 0 1px 0 #fff5!important;
+}
+html[data-tg2-design][data-tg2-motion="on"] .wrap #dash .hero::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;inset:-35%;
+  background:conic-gradient(from 45deg at 60% 55%,transparent 0deg,color-mix(in srgb,var(--design-track) 25%,transparent) 65deg,transparent 140deg,color-mix(in srgb,var(--design-light) 30%,transparent) 220deg,transparent 300deg);
+  animation:tg2AuroraV2 18s linear infinite;
+}
+html[data-tg2-design][data-tg2-motion="on"] .wrap #dash .hero::after{
+  display:block;z-index:-1;opacity:.32;
+  mask-image:linear-gradient(135deg,transparent 15%,#000);
+}
+html[data-tg2-design][data-tg2-motion="on"] .wrap #dash .tg2-core{
+  isolation:isolate;overflow:visible;
+  border:1px solid color-mix(in srgb,var(--design-light) 55%,var(--line));
+  border-radius:24%;
+  color:var(--design-hero-ink);
+  background:linear-gradient(145deg,color-mix(in srgb,var(--design-light) 55%,var(--card)),var(--card) 51%,color-mix(in srgb,var(--design-track) 24%,var(--card)));
+  box-shadow:inset 0 2px 1px #fff7,inset 0 -7px 0 #0002,0 6px 0 color-mix(in srgb,var(--design-track) 50%,var(--line)),0 16px 24px #0003,0 0 26px color-mix(in srgb,var(--design-track) 32%,transparent);
+  animation:tg2EmblemFloatV2 5.4s ease-in-out infinite;
+}
+html[data-tg2-design][data-tg2-motion="on"] .wrap #dash .tg2-core::before,
+html[data-tg2-design][data-tg2-motion="on"] .wrap #dash .tg2-core::after{
+  content:"";position:absolute;inset:-17%;border:1px solid color-mix(in srgb,var(--design-track) 68%,transparent);border-radius:50%;pointer-events:none;
+  box-shadow:0 0 12px color-mix(in srgb,var(--design-light) 45%,transparent);
+}
+html[data-tg2-design][data-tg2-motion="on"] .wrap #dash .tg2-core::before{
+  border-top:3px solid var(--design-track);animation:tg2RingV2 7.5s linear infinite;
+}
+html[data-tg2-design][data-tg2-motion="on"] .wrap #dash .tg2-core::after{
+  inset:-23%;border-left:2px solid var(--design-light);animation:tg2RingReverseV2 10s linear infinite;
+}
+html[data-tg2-design][data-tg2-motion="on"] .wrap #dash .tg2-core>div{position:relative;z-index:1;text-shadow:0 2px 1px #0002}
+html[data-tg2-design][data-tg2-motion="on"] .wrap #dash .hero .go{
+  background-image:linear-gradient(115deg,transparent 22%,#ffffff35 48%,transparent 73%)!important;background-size:240% 100%!important;
+  animation:tg2ButtonShineV2 6s ease-in-out infinite;
+}
+html[data-tg2-design][data-tg2-motion="on"] .wrap :is(#dash .route,#dash .stats>div,#frequency .fq-card,#tips .tips-card){
+  background-image:linear-gradient(145deg,color-mix(in srgb,var(--design-light) 13%,var(--card)),var(--card) 62%,color-mix(in srgb,var(--design-track) 8%,var(--card)));
+  border:1px solid color-mix(in srgb,var(--line) 75%,var(--design-track))!important;
+  box-shadow:0 4px 0 color-mix(in srgb,var(--line) 78%,var(--design-track)),0 10px 22px #0002,inset 0 1px 0 #fff3;
+  transform:perspective(700px) translateY(var(--tg2-lift,0px)) rotateX(var(--tg2-rx,0deg)) rotateY(var(--tg2-ry,0deg));
+}
+html[data-tg2-design][data-tg2-motion="on"] .wrap #dash .route i{
+  background:linear-gradient(145deg,var(--indigo-soft),color-mix(in srgb,var(--design-light) 28%,var(--card)));
+  box-shadow:inset 1px 1px 0 #fff5,0 4px 0 var(--line),0 7px 12px #0002;
+  transition:transform .22s ease,box-shadow .22s ease;
+}
+html[data-tg2-design][data-tg2-motion="on"] .wrap #dash .route:active{
+  --tg2-lift:2px;box-shadow:0 1px 0 var(--line),0 3px 7px #0002;
+}
+html[data-tg2-design][data-tg2-motion="on"] .wrap.home #dash:not([hidden]){
+  animation:tg2DashEnterV2 .4s ease-out both;
+}
+html[data-tg2-design][data-tg2-motion="on"] .wrap :is(#tips,#frequency,#kanji).on{
+  animation:tg2DashEnterV2 .35s ease-out both;
+}
+html[data-tg2-design][data-tg2-motion="on"] .wrap #tips progress{
+  appearance:none;border:0;border-radius:12px;height:10px;overflow:hidden;background:#ffffff30;
+}
+html[data-tg2-design][data-tg2-motion="on"] .wrap #tips progress::-webkit-progress-bar{background:#ffffff30;border-radius:12px}
+html[data-tg2-design][data-tg2-motion="on"] .wrap #tips progress::-webkit-progress-value{
+  background:linear-gradient(100deg,#45bca2,#d6ffe7,#45bca2);background-size:200% 100%;border-radius:12px;animation:tg2ProgressV2 3s linear infinite;
+}
+html[data-tg2-design][data-tg2-motion="on"] .wrap #tips progress::-moz-progress-bar{background:linear-gradient(100deg,#45bca2,#d6ffe7);border-radius:12px}
+html[data-tg2-design][data-tg2-motion="on"] .wrap.home #tg2-design-picker{
+  background:linear-gradient(120deg,color-mix(in srgb,var(--card) 82%,var(--design-light)),var(--card));
+  box-shadow:0 5px 16px #0001,inset 0 1px 0 #fff5;
+}
+@media (hover:hover) and (pointer:fine){
+  html[data-tg2-design][data-tg2-motion="on"] .wrap :is(#dash .route,#dash .stats>div,#frequency .fq-card,#tips .tips-card):hover{
+    --tg2-lift:-6px;
+    border-color:var(--design-track)!important;
+    box-shadow:0 8px 0 color-mix(in srgb,var(--line) 70%,var(--design-track)),0 22px 34px #0003,inset 0 1px 0 #fff7;
+  }
+  html[data-tg2-design][data-tg2-motion="on"] .wrap #dash .route:hover i{transform:translateY(-3px) rotate(-5deg) scale(1.06)}
+}
+@media (max-width:560px){
+  html[data-tg2-design][data-tg2-motion="on"] .wrap #dash .hero{padding-top:29px!important}
+  html[data-tg2-design][data-tg2-motion="on"] .wrap #dash .tg2-core{margin-bottom:13px}
+  html[data-tg2-design][data-tg2-motion="on"] .wrap :is(#dash .route,#dash .stats>div,#frequency .fq-card,#tips .tips-card){box-shadow:0 3px 0 var(--line),0 7px 14px #0002}
+}
+@keyframes tg2AuroraV2{to{transform:rotate(360deg)}}
+@keyframes tg2EmblemFloatV2{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -7px;rotate:3deg}}
+@keyframes tg2RingV2{from{transform:rotate(-30deg) rotateX(62deg)}to{transform:rotate(330deg) rotateX(62deg)}}
+@keyframes tg2RingReverseV2{from{transform:rotate(35deg) rotateY(58deg)}to{transform:rotate(-325deg) rotateY(58deg)}}
+@keyframes tg2ButtonShineV2{0%,55%{background-position:180% 0}90%,100%{background-position:-80% 0}}
+@keyframes tg2DashEnterV2{from{opacity:.35}to{opacity:1}}
+@keyframes tg2ProgressV2{to{background-position:200% 0}}
+}
 </style></head><body><section id="tg2-boot" role="status" aria-live="polite"><div><div class="boot-logo">TG2</div><strong>TG2 Master Pro</strong><p id="tg2-boot-msg">Memuat…</p><div class="boot-ring" aria-hidden="true"></div></div></section><section id="tg2-auth" hidden><div class="login-card"><div class="login-logo">TG2</div><h1 id="auth-title">Masuk ke TG2</h1><p>特定技能2号 · Simpan progres dan lanjutkan belajar di perangkat lain.</p><form id="tg2-auth-form"><div id="auth-email-row"><label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" required></div><div id="auth-pass-row"><label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" required></div><button id="auth-submit" type="submit">Masuk</button></form><div class="auth-links"><button id="auth-signup" type="button">Daftar akun</button><button id="auth-forgot" type="button">Lupa password?</button><button id="auth-back" type="button" hidden>Kembali masuk</button></div><p id="auth-status" role="status" aria-live="polite">Memeriksa sesi...</p></div></section><div id="tg2-userbar" hidden><span class="uemail"></span><span id="tg2-sync-status"></span><button type="button" id="tg2-import-local">Impor progres lokal</button><button type="button" id="tg2-signout">Keluar</button></div><noscript><style>#tg2-boot{display:none!important}</style>Aktifkan JavaScript untuk masuk ke TG2.</noscript><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script><script src="tg2-account-config.js?v=2"></script><script src="tg2-new-exams.js?v=2"></script><script src="tg2-v1.js?v=4"></script><script src="tg2-account.js?v=11" onerror="document.getElementById('tg2-boot-msg').textContent='Gagal memuat. Segarkan halaman untuk mencoba lagi.';document.querySelector('#tg2-boot .boot-ring').hidden=true"></script><script id="tg2-responsive-reading-runtime">
 (function(){
   let box, panel, wrap, materialsObserver, panelObserver;
@@ -1545,7 +1641,7 @@ if(!card){if(active)clear();return}
 if(card!==active){clear();active=card;rect=card.getBoundingClientRect()}
 if(!rect||!rect.width||!rect.height)return;
 pending={x:e.clientX,y:e.clientY};
-if(!frame)frame=requestAnimationFrame(()=>{frame=0;if(!active||!rect||!pending||!active.isConnected){clear();return}const x=Math.max(-.5,Math.min(.5,(pending.x-rect.left)/rect.width-.5)),y=Math.max(-.5,Math.min(.5,(pending.y-rect.top)/rect.height-.5));active.style.setProperty('--tg2-rx',(-y*7).toFixed(2)+'deg');active.style.setProperty('--tg2-ry',(x*7).toFixed(2)+'deg')})
+if(!frame)frame=requestAnimationFrame(()=>{frame=0;if(!active||!rect||!pending||!active.isConnected){clear();return}const x=Math.max(-.5,Math.min(.5,(pending.x-rect.left)/rect.width-.5)),y=Math.max(-.5,Math.min(.5,(pending.y-rect.top)/rect.height-.5));active.style.setProperty('--tg2-rx',(-y*12).toFixed(2)+'deg');active.style.setProperty('--tg2-ry',(x*12).toFixed(2)+'deg')})
 },{passive:true});
 document.addEventListener('pointerout',e=>{if(active&&(!(e.relatedTarget instanceof Node)||!active.contains(e.relatedTarget)))clear()},{passive:true});
 window.addEventListener('scroll',()=>{if(active)clear()},{passive:true,capture:true});window.addEventListener('blur',clear);window.addEventListener('resize',clear);
