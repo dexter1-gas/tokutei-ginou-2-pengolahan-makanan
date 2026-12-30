@@ -62,7 +62,7 @@ window.tg2OrenSetup=async function({client,uid}){
  if(document.getElementById('tg2-oren'))return;
  let entries=[],material=[];
  try{if(typeof STUDY_VOCAB!=='undefined')entries.push(...STUDY_VOCAB);if(typeof VOCAB!=='undefined')entries.push(...VOCAB);if(typeof EVX!=='undefined')entries.push(...EVX);if(typeof MATERI!=='undefined'&&typeof gv==='function')material=MATERI.map(p=>({p:p.p,terms:(p.v||[]).map(i=>gv(i)?.jp).filter(Boolean)}));}catch(err){console.warn('TG2 Oren dictionary setup',err);}
- const index=createIndex(entries,material);let aiReady=false,aiAllowed=false,busy=false,mode='local',selected='',lastText='';
+ const index=createIndex(entries,material);let aiReady=false,aiAllowed=false,busy=false,mode='local',selected='',lastText='',imageData='',preparing=false,attachmentEpoch=0,chatEpoch=0;
  const root=document.createElement('div');root.id='tg2-oren';root.hidden=true;
  const style=document.createElement('style');style.textContent=`
  #tg2-oren{position:fixed;z-index:2147400000;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));font-family:inherit;color:var(--ink,#15283b)}#tg2-oren[hidden],#tg2-oren [hidden]{display:none!important}
@@ -73,20 +73,42 @@ window.tg2OrenSetup=async function({client,uid}){
  #tg2-oren .oren-status{font-size:11px;color:var(--muted,#526478);padding:6px 12px;border-bottom:1px solid var(--line,#ddd)}#tg2-oren .oren-log{flex:1;overflow:auto;overscroll-behavior:contain;padding:12px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;min-height:0}
  #tg2-oren .oren-message{border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;max-width:95%;background:var(--bg,#f1f5f8);border:1px solid var(--line,#dbe4e9)}#tg2-oren .oren-message.user{align-self:flex-end;background:#e5f1ff;color:#193e72;border-color:#cfdef3}
  #tg2-oren .oren-entry{padding:6px 0;border-bottom:1px solid var(--line,#dbe4e9)}#tg2-oren .oren-entry:last-child{border-bottom:0}#tg2-oren .oren-entry strong{display:block;font-size:18px;line-height:1.35}#tg2-oren .oren-read{font-size:12px;color:var(--muted,#526478)}#tg2-oren .oren-entry button{margin-top:5px;font-size:11px}
- #tg2-oren .oren-form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line,#ddd);align-items:end}#tg2-oren textarea{resize:none;min-height:42px;max-height:85px;flex:1;min-width:0;border:1px solid var(--line,#cbd5df);border-radius:12px;padding:10px;color:var(--ink,#15283b);background:var(--card,#fff);font-size:16px;line-height:1.3}#tg2-oren .oren-send{border:0;border-radius:10px;background:#dd7625;color:white;padding:12px 14px;font-weight:700;min-height:44px}#tg2-oren .oren-send:disabled{opacity:.5}#tg2-oren .oren-select-tools{padding:0 10px 10px;display:flex;gap:7px;justify-content:space-between} 
+ #tg2-oren .oren-form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line,#ddd);align-items:end}#tg2-oren textarea{resize:none;min-height:42px;max-height:85px;flex:1;min-width:0;border:1px solid var(--line,#cbd5df);border-radius:12px;padding:10px;color:var(--ink,#15283b);background:var(--card,#fff);font-size:16px;line-height:1.3}#tg2-oren .oren-send{border:0;border-radius:10px;background:#dd7625;color:white;padding:12px 14px;font-weight:700;min-height:44px}#tg2-oren .oren-send:disabled{opacity:.5}#tg2-oren .oren-select-tools{padding:0 10px 10px;display:flex;flex-wrap:wrap;gap:7px;justify-content:space-between}#tg2-oren .oren-attachment{display:flex;align-items:center;gap:8px;padding:8px 10px;border-top:1px solid var(--line,#ddd);font-size:12px}#tg2-oren .oren-attachment img{height:64px;max-width:100px;object-fit:contain;border-radius:6px}#tg2-oren .oren-attachment span{flex:1} 
  @media(max-width:520px){#tg2-oren{right:10px;bottom:max(12px,env(safe-area-inset-bottom))}#tg2-oren .oren-panel{width:min(390px,calc(100vw - 20px));height:min(560px,72dvh)}#tg2-oren .oren-launch{width:52px;height:52px}}
  `;document.head.append(style);
- root.innerHTML='<section class="oren-panel" role="dialog" aria-label="Kang Oren AI" hidden><header class="oren-header"><span class="oren-avatar" aria-hidden="true">😸</span><div><div class="oren-title">Kang Oren AI</div><div class="oren-sub">Asisten kosakata TG2</div></div><button type="button" data-close aria-label="Tutup chatbot">×</button></header><div class="oren-toolbar"><button type="button" class="oren-chip" data-local aria-pressed="true">Kamus kilat</button><button type="button" class="oren-chip" data-ai aria-pressed="false" disabled>AI online</button><select class="oren-chip" aria-label="Bahasa jawaban" data-lang><option value="id">Indonesia</option><option value="jv">Jawa</option></select></div><div class="oren-status" data-status></div><div class="oren-log" role="log" aria-live="polite"></div><form class="oren-form"><textarea rows="1" maxlength="1200" placeholder="職長, 歩留り, arti kata…" aria-label="Tanyakan kosakata"></textarea><button type="submit" class="oren-send">Kirim</button></form><div class="oren-select-tools"><button type="button" data-selected class="oren-chip" disabled>Pakai teks terpilih</button><button type="button" data-clear class="oren-chip">Hapus chat</button></div></section><button type="button" class="oren-launch" title="Kang Oren AI" aria-label="Buka Kang Oren AI" aria-expanded="false">😸</button>';document.body.append(root);
+ root.innerHTML='<section class="oren-panel" role="dialog" aria-label="Kang Oren AI" hidden><header class="oren-header"><span class="oren-avatar" aria-hidden="true">😸</span><div><div class="oren-title">Kang Oren AI</div><div class="oren-sub">Asisten belajar TG2</div></div><button type="button" data-close aria-label="Tutup chatbot">×</button></header><div class="oren-toolbar"><button type="button" class="oren-chip" data-local aria-pressed="true">Kamus kilat</button><button type="button" class="oren-chip" data-ai aria-pressed="false" disabled>AI online</button><select class="oren-chip" aria-label="Bahasa jawaban" data-lang><option value="id">Indonesia</option><option value="jv">Jawa</option></select></div><div class="oren-status" data-status></div><div class="oren-log" role="log" aria-live="polite"></div><div class="oren-attachment" data-attachment hidden><img data-preview alt="Pratinjau screenshot"><span>Screenshot akan dikirim ke OpenAI saat menekan Kirim.</span><button type="button" class="oren-chip" data-remove aria-label="Hapus screenshot">×</button></div><form class="oren-form"><textarea rows="1" maxlength="1200" placeholder="職長, 歩留り, arti kata…" aria-label="Tanyakan kosakata atau soal"></textarea><button type="submit" class="oren-send">Kirim</button></form><div class="oren-select-tools"><button type="button" data-selected class="oren-chip" disabled>Pakai teks terpilih</button><button type="button" data-upload class="oren-chip" disabled hidden>📷 Screenshot</button><input type="file" data-file accept="image/jpeg,image/png,image/webp" hidden><button type="button" data-clear class="oren-chip">Hapus chat</button></div></section><button type="button" class="oren-launch" title="Kang Oren AI" aria-label="Buka Kang Oren AI" aria-expanded="false">😸</button>';document.body.append(root);
  const $=s=>root.querySelector(s),panel=$('.oren-panel'),launch=$('.oren-launch'),log=$('.oren-log'),input=$('textarea'),send=$('.oren-send'),status=$('[data-status]'),idLang=$('[data-lang]');
  const locale=(id,jv)=>idLang.value==='jv'?jv:id;
- function state(){status.textContent=index.all.length.toLocaleString('id-ID')+' kosakata lokal · '+(aiReady?'AI online siap':aiAllowed?'AI online belum diaktifkan':'Kamus lokal gratis');$('[data-ai]').disabled=!aiReady;send.disabled=busy;root.querySelector('[data-local]').setAttribute('aria-pressed',String(mode==='local'));root.querySelector('[data-ai]').setAttribute('aria-pressed',String(mode==='ai'));}
+ function state(){status.textContent=index.all.length.toLocaleString('id-ID')+' kosakata lokal · '+(aiReady?'AI online · maks. 20/hari':aiAllowed?'AI online belum diaktifkan':'Kamus lokal gratis');$('[data-ai]').disabled=!aiReady||busy;$('[data-upload]').hidden=!aiAllowed;$('[data-upload]').disabled=!aiReady||busy||preparing;send.disabled=busy||preparing;$('[data-local]').disabled=busy;root.querySelector('[data-local]').setAttribute('aria-pressed',String(mode==='local'));root.querySelector('[data-ai]').setAttribute('aria-pressed',String(mode==='ai'));}
  function append(text,user=false){const el=document.createElement('div');el.className='oren-message'+(user?' user':'');if(text)el.textContent=text;log.append(el);while(log.children.length>60)log.firstElementChild.remove();log.scrollTop=log.scrollHeight;return el;}
- function reset(){log.replaceChildren();append('Ketik kotoba Jepang, hiragana, romaji, utawa artinya. Kamus kilat menjawab dari materi TG2 yang sudah dimuat.');}
+ function clearAttachment(){attachmentEpoch++;imageData='';$('[data-preview]').removeAttribute('src');$('[data-attachment]').hidden=true;$('[data-file]').value='';}
+ function reset(){chatEpoch++;clearAttachment();log.replaceChildren();append('Ketik kotoba Jepang, hiragana, romaji, utawa artinya. Kamus kilat menjawab dari materi TG2 yang sudah dimuat.');}
  function open(yes){panel.hidden=!yes;launch.setAttribute('aria-expanded',String(yes));if(yes)input.focus();else launch.focus();}
  function blocked(){return !document.documentElement.classList.contains('tg2-signed-in')||runningExamModes().some(m=>m!=='study');}
- function sync(){const hide=blocked();root.hidden=hide;if(hide){panel.hidden=true;launch.setAttribute('aria-expanded','false');selected='';$('[data-selected]').disabled=true;}}
+ function sync(){const hide=blocked();root.hidden=hide;if(hide){chatEpoch++;clearAttachment();panel.hidden=true;launch.setAttribute('aria-expanded','false');selected='';$('[data-selected]').disabled=true;}}
  const nav=document.querySelector('.wrap nav');if(nav)new MutationObserver(sync).observe(nav,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-selected']});new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['class']});document.addEventListener('tg2-exam-state',sync);sync();reset();state();
- launch.onclick=()=>{if(!blocked())open(panel.hidden);};$('[data-close]').onclick=()=>open(false);$('[data-clear]').onclick=reset;$('[data-local]').onclick=()=>{mode='local';state();input.focus();};$('[data-ai]').onclick=()=>{if(aiReady){mode='ai';state();input.focus();}};
+ launch.onclick=()=>{if(!blocked())open(panel.hidden);};$('[data-close]').onclick=()=>open(false);$('[data-clear]').onclick=reset;$('[data-local]').onclick=()=>{mode='local';clearAttachment();state();input.focus();};$('[data-ai]').onclick=()=>{if(aiReady){mode='ai';state();input.focus();}};
+ async function attachImage(file){
+  if(blocked()||!aiReady||busy||preparing||!file)return;
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>12000000){append('Pilih PNG, JPG, atau WebP dengan ukuran maksimal 12 MB.');return;}
+  clearAttachment();const epoch=attachmentEpoch;preparing=true;state();let url='';
+  try{
+   url=URL.createObjectURL(file);const img=new Image();img.src=url;await img.decode();
+   if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>50000000)throw Error('size');
+   const canvas=document.createElement('canvas'),scale=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight));
+   canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+   const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   let data=canvas.toDataURL('image/jpeg',.9);for(const q of [.78,.66,.55,.44]){if(data.length<=1900000)break;data=canvas.toDataURL('image/jpeg',q);}
+   if(data.length>1900000||!data.startsWith('data:image/jpeg;base64,'))throw Error('size');
+   if(blocked()||!aiReady||epoch!==attachmentEpoch)return;
+   imageData=data;mode='ai';$('[data-preview]').src=data;$('[data-attachment]').hidden=false;input.focus();
+  }catch(_){if(!blocked()&&epoch===attachmentEpoch)append('Gambar tidak dapat dibaca. Coba crop atau screenshot ulang.');}
+  finally{if(url)URL.revokeObjectURL(url);preparing=false;$('[data-file]').value='';state();}
+ }
+ $('[data-upload]').onclick=()=>{if(!blocked()&&aiReady&&!busy&&!preparing)$('[data-file]').click();};
+ $('[data-file]').onchange=e=>attachImage(e.target.files?.[0]);
+ $('[data-remove]').onclick=()=>{clearAttachment();state();};
+ input.addEventListener('paste',e=>{if(blocked()||!aiReady||busy||preparing)return;const file=[...(e.clipboardData?.files||[])].find(f=>f.type.startsWith('image/'));if(file){e.preventDefault();attachImage(file);}});
  document.addEventListener('selectionchange',()=>{if(blocked())return;const sel=window.getSelection();const node=sel?.anchorNode?.parentElement;if(node?.closest('#materi,#vocab,#kanji,#babBox,#examBox,#v1-public .v1box,#v1-private .v1box')&&String(sel).trim()){selected=String(sel).trim().slice(0,1200);$('[data-selected]').disabled=false;}});
  $('[data-selected]').onclick=()=>{if(!blocked()&&selected){input.value=selected;input.focus();}};
  function entry(result){const el=append(result.kind==='exact'?locale('Hasil kamus TG2','Asil kamus TG2'):result.kind==='parts'?locale('Pecahan kosakata (bukan terjemahan kalimat penuh)','Pecahan kosakata (dudu jarwan ukara lengkap)'):result.kind==='related'?locale('Kosakata terkait','Kosakata sing cocog'):locale('Belum ditemukan dalam kamus TG2. Coba kata yang lebih pendek atau hiragana.','Durung ketemu neng kamus TG2. Coba tembung luwih cendhak utawa hiragana.'));
@@ -94,9 +116,28 @@ window.tg2OrenSetup=async function({client,uid}){
    const page=[...v.pages].sort((a,b)=>a-b)[0];if(page){const b=document.createElement('button');b.type='button';b.className='oren-chip';b.setAttribute('data-tg2-ref-page',String(page));b.textContent=locale('Buka materi · Hal. ','Bukak materi · Kaca ')+(page-9);row.append(b);}else if(v.chapter){const note=document.createElement('small');note.textContent='Bab '+v.chapter;row.append(note);}el.append(row);}
   if(result.unknown.length){const note=document.createElement('small');note.textContent=locale('Bagian belum dikenali: ','Bagean durung dikenal: ')+result.unknown.join('');el.append(note);}log.scrollTop=log.scrollHeight;
  }
- root.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();if(blocked()||busy)return;const val=input.value.trim();if(!val)return;input.value='';lastText=val;append(val,true);if(mode==='local'){entry(searchIndex(index,val));return;}if(!aiReady){append('AI online belum aktif. Gunakan Kamus kilat.');return;}busy=true;state();const reply=append('Menerjemahkan…');try{const {data,error}=await client.functions.invoke('tg2-oren-chat',{body:{mode:'chat',text:val,lang:idLang.value}});if(error||!data?.text){reply.textContent='AI online tidak tersedia. Kamu tetap bisa memakai Kamus kilat.';return;}if(blocked()){reply.remove();return;}reply.textContent=data.text;}catch(_){reply.textContent='Koneksi AI gagal. Coba Kamus kilat.';}finally{busy=false;state();sync();log.scrollTop=log.scrollHeight;}});
+ root.querySelector('form').addEventListener('submit',async e=>{
+  e.preventDefault();if(blocked()||busy||preparing)return;
+  const image=imageData,val=input.value.trim()||(image?'Jelaskan soal pada screenshot langkah demi langkah.':'');
+  if(!val)return;
+  if(mode==='ai'&&!aiReady){append('AI online belum aktif. Gunakan Kamus kilat.');return;}
+  input.value='';lastText=val;clearAttachment();append(val+(image?'\n📷 Screenshot terlampir':''),true);
+  if(mode==='local'){entry(searchIndex(index,val));return;}
+  const epoch=chatEpoch;busy=true;state();const reply=append(image?'Menganalisis screenshot…':'Menganalisis pertanyaan…');
+  try{
+   const {data,error}=await client.functions.invoke('tg2-oren-chat',{body:{mode:'chat',text:val,lang:idLang.value,...(image?{image}:{})}});
+   if(blocked()||epoch!==chatEpoch){reply.remove();return;}
+   if(error||!data?.text){
+    let message='AI online tidak tersedia. Coba lagi atau gunakan Kamus kilat.';
+    if(error?.context?.status===429)message='Batas 20 permintaan AI hari ini tercapai. Kamus kilat tetap gratis.';
+    reply.textContent=message;return;
+   }
+   reply.textContent=data.text;
+  }catch(_){if(blocked()||epoch!==chatEpoch)reply.remove();else reply.textContent='Koneksi AI gagal. Coba Kamus kilat.';}
+  finally{busy=false;state();sync();log.scrollTop=log.scrollHeight;}
+ });
  input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();root.querySelector('form').requestSubmit();}});
  idLang.value=document.getElementById('langBtn')?.value==='jv'?'jv':'id';
- try{const {data,error}=await client.from('tg2_v1_access').select('owner_id').eq('owner_id',uid).maybeSingle();aiAllowed=!error&&data?.owner_id===uid;if(aiAllowed){const r=await client.functions.invoke('tg2-oren-chat',{body:{mode:'status'}});aiReady=!r.error&&r.data?.enabled===true;}}catch(_){}state();
+ try{const {data,error}=await client.from('tg2_v1_access').select('owner_id').eq('owner_id',uid).maybeSingle();if(!error&&data?.owner_id===uid){const r=await client.functions.invoke('tg2-oren-chat',{body:{mode:'status'}});aiAllowed=!r.error&&r.data?.allowed===true;aiReady=aiAllowed&&r.data?.enabled===true&&r.data?.vision===true;}}catch(_){}state();
 };
 })();
