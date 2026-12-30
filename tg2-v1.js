@@ -32,8 +32,20 @@ window.tg2V1Setup=async function({client,uid}){
  (f.values||[]).forEach((vs,i)=>{let y=200,x=74+i*(345/Math.max(1,f.values.length));vs.forEach((v,k)=>{const h=num(v)*1.65;y-=h;g+=rect(x,y,63,h,(f.colors||[])[k]);});g+=txt(x+31,220,(f.labels||[])[i],'text-anchor="middle"');});
  body=svg(g,236)+legend((f.categories||[]).map((label,i)=>({label,color:(f.colors||[])[i]})));
  }else if(f.type==='timeline'){
- const start=num(f.start),end=num(f.end),X=t=>70+(num(t)-start)/(end-start||1)*375;
- let g='';for(let t=start;t<=end;t++)g+=txt(X(t),20,t+':00','text-anchor="middle"');(f.rows||[]).forEach((r,i)=>{const y=36+i*48;g+=txt(60,y+22,r.label,'text-anchor="end"')+'<rect x="70" y="'+y+'" width="375" height="27" fill="#e8edf1" stroke="#526170"/>';for(const a of r.stops||[])g+=rect(X(a[0]),y,X(a[1])-X(a[0]),27,'#d33342');});body=svg(g,148)+(f.note?'<small>'+esc(f.note)+'</small>':'');
+ const start=num(f.start),end=num(f.end),left=70,right=445,X=t=>left+(num(t)-start)/(end-start||1)*(right-left);
+ const clockLabel=t=>{const mins=Math.round(t*60);return Math.floor(mins/60)+':'+String(mins%60).padStart(2,'0')};
+ const first=Math.round(start*60),last=Math.round(end*60),fractional=last%60!==0;
+ const axisY=fractional?44:30,firstRow=axisY+6;
+ let g='<path d="M'+left+' '+axisY+'H'+right+'" stroke="currentColor" stroke-width="1" fill="none"/>';
+ for(let m=first;m<=last;m+=15){
+  const major=m%60===0,x=X(m/60),isEnd=m===last;
+  g+='<path d="M'+x+' '+axisY+'v-'+(major||isEnd?7:3)+'" stroke="currentColor" stroke-width="'+(major||isEnd?1.3:.7)+'"/>';
+  if(major||m===first)g+=txt(x,20,clockLabel(m/60),'text-anchor="middle"');
+ }
+ if(fractional)g+=txt(right+12,34,clockLabel(end),'text-anchor="end" font-weight="700"');
+ else if((last-first)%15!==0)g+=txt(right,20,clockLabel(end),'text-anchor="middle"');
+ (f.rows||[]).forEach((r,i)=>{const y=firstRow+i*48;g+=txt(60,y+22,r.label,'text-anchor="end"')+'<rect x="'+left+'" y="'+y+'" width="'+(right-left)+'" height="27" fill="#e8edf1" stroke="#526170"/>';for(const a of r.stops||[])g+=rect(X(a[0]),y,X(a[1])-X(a[0]),27,'#d33342');});
+ body=svg(g,firstRow+Math.max(1,(f.rows||[]).length)*48+16)+(f.note?'<small>'+esc(f.note)+'</small>':'');
  }else return '';
  return '<figure class="v1figure">'+(f.title?'<figcaption>'+esc(f.title)+'</figcaption>':'')+body+(f.approx?'<small>図の再作成（概形）</small>':'')+'</figure>';
  };
