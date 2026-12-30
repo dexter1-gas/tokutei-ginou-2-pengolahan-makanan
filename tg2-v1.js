@@ -70,6 +70,10 @@ window.tg2V1Setup=async function({client,uid}){
  html+='<div class="v1row"><button class="chip" aria-pressed="'+(s.kind==='chapter')+'" data-kind="chapter">'+esc(label('chapter'))+'</button><button class="chip" aria-pressed="'+(s.kind==='simulation')+'" data-kind="simulation">'+esc(label('simulation'))+'</button></div>';
  if(!s.kind){box.innerHTML=html;return;}
  let banks=bankList(key).filter(b=>b.kind===s.kind);
+ if(priv&&s.kind==='simulation'){
+  const examNumber=b=>{const id=String(b.bank_id??'').match(/^exam-(?:\d{4}-\d{2}-\d{2}-)?(\d+)$/i);const title=String(b.title??'').match(/(?:soal\s+ujian|ujian)\s*(?:no\.?\s*)?(\d+)/i);return id?Number(id[1]):title?Number(title[1]):Infinity;};
+  banks.sort((a,b)=>{const na=examNumber(a),nb=examNumber(b);return na!==nb?na-nb:String(a.bank_id).localeCompare(String(b.bank_id));});
+ }
  html+='<div class="v1grid">'+banks.map((b,i)=>'<button class="v1tile" data-bank="'+esc(b.bank_id)+'"><strong>'+esc(!priv&&b.kind==='chapter'?lx('Bab ','Bab ','第')+b.chapter+(lang()==='ja'?'章':''):!priv?lx('Paket ','Paket ','セット ')+(i+1):b.title)+'</strong><small>'+b.questions.length+' '+esc(lx('soal','soal','問'))+(b.kind==='simulation'?' · '+b.duration_minutes+' '+esc(lx('menit','menit','分')):'')+(b.exam_date?' · '+esc(b.exam_date):'')+'</small></button>').join('')+'</div>';
  if(!banks.length&&!privateLoading)html+='<p class="v1meta">'+esc(lx('Belum ada bank soal. Impor file yang sah terlebih dahulu.','Durung ana bank soal. Impor file sing sah dhisik.','問題バンクがありません。許可済みのファイルを読み込んでください。'))+'</p>';
  box.innerHTML=html;
