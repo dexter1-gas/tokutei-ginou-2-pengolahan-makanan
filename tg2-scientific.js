@@ -70,8 +70,15 @@ style.textContent+=
 '#tg2-sci [data-panel-resize=se],#tg2-oren [data-panel-resize=se]{font-size:23px;align-self:flex-end;border:1px solid var(--line,#c5d6df);color:var(--ink,#15283b);background:var(--card,#fff)}'+
 '#tg2-oren .oren-header [data-panel-resize=nw]{margin-left:0;color:white}#tg2-oren .oren-header [data-close]{margin-left:auto;flex-shrink:0}'+
 '#tg2-oren[data-draggable] .oren-panel{box-sizing:border-box;container-type:inline-size;max-width:calc(100vw - 16px)}'+
-'#tg2-sci[data-custom-size] .sci-grid button{font-size:clamp(15px,3.4cqw,25px);min-height:clamp(40px,8.8cqw,65px)}#tg2-sci[data-custom-size] .sci-grid button[data-kind=number]{font-size:clamp(20px,4.6cqw,32px)}'+
-'#tg2-sci[data-custom-size] input{font-size:clamp(20px,4.2cqw,32px)}#tg2-sci[data-custom-size] output{font-size:clamp(26px,7cqw,52px)}'+
+// Explicitly sized calculator: keys fill all remaining space in nine flexible rows.
+'#tg2-sci[data-custom-size]{container-type:size}#tg2-sci[data-custom-size] .sci-content{display:flex;flex-direction:column}'+
+'#tg2-sci[data-custom-size] .sci-content>.sci-screen,#tg2-sci[data-custom-size] .sci-content>.sci-hint,#tg2-sci[data-custom-size] .sci-content>details{flex:0 0 auto}'+
+'#tg2-sci[data-custom-size] .sci-grid{--sci-gap:clamp(3px,min(1.25cqw,1.25cqh),12px);gap:var(--sci-gap);flex:1 1 0;min-height:calc(252px + 8 * var(--sci-gap));grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(9,minmax(28px,1fr));container-type:size}'+
+'#tg2-sci[data-custom-size] .sci-grid button{min-height:0;min-width:0;height:100%;width:100%;padding:clamp(2px,.65cqw,8px);border-radius:clamp(5px,1.8cqw,14px);font-size:clamp(11px,min(4.1cqw,5.1cqh),36px);line-height:1.05;white-space:nowrap;overflow:hidden}'+
+'#tg2-sci[data-custom-size] .sci-grid button[data-kind=operator]{font-size:clamp(13px,min(4.8cqw,5.8cqh),40px)}#tg2-sci[data-custom-size] .sci-grid button[data-kind=number],#tg2-sci[data-custom-size] .sci-grid button[data-key=equals]{font-size:clamp(15px,min(5.2cqw,6.2cqh),46px)}'+
+'#tg2-sci[data-custom-size] .sci-screen{padding:clamp(5px,1.4cqh,16px);margin-bottom:clamp(5px,1.2cqh,12px)}#tg2-sci[data-custom-size] .sci-meta{font-size:clamp(10px,min(2.7cqw,2.4cqh),15px)}'+
+'#tg2-sci[data-custom-size] input{font-size:clamp(16px,min(4.6cqw,4.2cqh),35px);min-height:24px;margin-top:clamp(2px,.8cqh,6px)}#tg2-sci[data-custom-size] output{font-size:clamp(20px,min(7cqw,6cqh),56px);min-height:0;line-height:1.15}'+
+'#tg2-sci[data-custom-size] .sci-hint{font-size:clamp(10px,min(2.7cqw,2cqh),13px);margin-top:clamp(4px,1cqh,8px)}#tg2-sci[data-custom-size] details{margin-top:clamp(4px,1cqh,12px);padding-top:4px}'+
 '#tg2-oren .oren-panel[data-custom-size] .oren-message{font-size:clamp(14px,3.6cqw,20px)}#tg2-oren .oren-panel[data-custom-size] .oren-entry strong{font-size:clamp(18px,4.6cqw,26px)}'+
 '@media(max-width:520px){#tg2-oren .oren-header{gap:5px;padding:8px}#tg2-oren .oren-header>div{min-width:0}#tg2-sci .sci-head{gap:5px}#tg2-sci .sci-head button{min-width:36px}#tg2-sci [data-panel-resize],#tg2-oren [data-panel-resize]{width:38px;min-width:38px;height:38px;min-height:38px}}';
 document.head.append(style);
