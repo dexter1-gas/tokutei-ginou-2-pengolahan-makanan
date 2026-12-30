@@ -44,7 +44,7 @@ window.tg2V1Setup=async function({client,uid}){
  const label=kind=>kind==='chapter'?lx('Soal Bab V1','Soal Bab V1','章別問題 V1'):lx('Simulasi Ujian V1','Simulasi Ujian V1','模擬試験 V1');
  const accessLabel=p=>p?lx('V1 Pribadi','V1 Pribadi','V1 個人用'):lx('V1 Publik','V1 Publik','V1 共通');
  const pub=window.tg2V1Public||[];
- const style=document.createElement('style');style.textContent='.v1box .v1grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:16px 0}.v1box .v1tile{text-align:left;border:1px solid var(--line);color:var(--ink);background:var(--card);padding:14px;border-radius:14px;cursor:pointer;font:inherit}.v1box .v1tile:hover{border-color:var(--accent)}.v1box .v1tile strong{display:block}.v1box .v1tile small{color:var(--muted)}.v1box .v1heading{margin:0 0 8px}.v1box .v1meta{color:var(--muted);font-size:.88rem}.v1box .v1review{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}.v1box .v1review p{margin:6px 0}.v1box .v1review .good{color:#14805c;font-weight:700}.v1box .v1review .bad{color:#cb5353;font-weight:700}.v1box .v1nums{display:flex;flex-wrap:wrap;gap:5px;margin:14px 0}.v1box .v1nums button{min-width:34px}.v1box .v1nums button[aria-pressed=true]{outline:2px solid var(--indigo)}.v1box .v1nums button.answered{background:#19765c;color:#fff}.v1box .v1import{margin:14px 0;display:grid;gap:8px}.v1box pre{white-space:pre-wrap;word-break:break-word;font-size:12px}.v1box .v1row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.v1box .v1calc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0}.v1box .v1calc input{max-width:100px;width:100%}.v1box .v1calc output{font-weight:700}';style.textContent+='.v1figure{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden}.v1figure figcaption{font-weight:700;margin-bottom:8px}.v1figure-svg{width:100%;max-height:360px;display:block}.v1figure-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}.v1figure-pair .v1figure{margin:0}.v1legend{display:flex;flex-wrap:wrap;gap:8px;font-size:.85rem}.v1table-wrap{overflow:auto}.v1figure table{border-collapse:collapse;width:100%;font-size:.95rem}.v1figure th,.v1figure td{border:1px solid var(--line);padding:7px;text-align:center;white-space:nowrap}.v1box .prompt,.v1review strong{white-space:pre-line}';document.head.append(style);
+ const style=document.createElement('style');style.textContent='.v1box .v1grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:16px 0}.v1box .v1tile{text-align:left;border:1px solid var(--line);color:var(--ink);background:var(--card);padding:14px;border-radius:14px;cursor:pointer;font:inherit}.v1box .v1tile:hover{border-color:var(--accent)}.v1box .v1tile strong{display:block}.v1box .v1tile small{color:var(--muted)}.v1box .v1heading{margin:0 0 8px}.v1box .v1meta{color:var(--muted);font-size:.88rem}.v1box .v1review{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}.v1box .v1review p{margin:6px 0}.v1box .v1review .good{color:#14805c;font-weight:700}.v1box .v1review .bad{color:#cb5353;font-weight:700}.v1box .v1nums{display:flex;flex-wrap:wrap;gap:5px;margin:14px 0}.v1box .v1nums button{min-width:34px}.v1box .v1nums button[aria-pressed=true]{outline:2px solid var(--indigo)}.v1box .v1nums button.answered{background:#19765c;color:#fff}.v1box .v1import{margin:14px 0;display:grid;gap:8px}.v1box pre{white-space:pre-wrap;word-break:break-word;font-size:12px}.v1box .v1row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.v1box .v1calc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0}.v1box .v1calc input{max-width:100px;width:100%}.v1box .v1calc output{font-weight:700}';style.textContent+='.v1figure{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden}.v1figure figcaption{font-weight:700;margin-bottom:8px}.v1figure-svg{width:100%;max-height:360px;display:block}.v1figure-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}.v1figure-pair .v1figure{margin:0}.v1legend{display:flex;flex-wrap:wrap;gap:8px;font-size:.85rem}.v1table-wrap{overflow:auto}.v1figure table{border-collapse:collapse;width:100%;font-size:.95rem}.v1figure th,.v1figure td{border:1px solid var(--line);padding:7px;text-align:center;white-space:nowrap}.v1box .prompt,.v1review strong{white-space:pre-line}';style.textContent+=' .v1-private-ref{margin-top:12px}.v1-private-ref .v1-ref-main{background:var(--accent,var(--indigo,#2563eb));color:#fff;border-color:transparent;font-weight:700;padding:10px 13px;min-height:44px;text-align:left;white-space:normal}.v1-private-ref .tg2-ref-pages{gap:8px;flex-wrap:wrap}';document.head.append(style);
  let privateOK=false,privateBanks=[],active='public',privateLoading=false,privateStatus='',timer=null;
  const state={public:{kind:null,run:null},private:{kind:null,run:null}};
  const icon=priv=>priv?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 7h10M7 12h10M7 17h6"/></svg>';
@@ -82,11 +82,103 @@ window.tg2V1Setup=async function({client,uid}){
  function tick(){let ongoing=false;for(const key of ['public','private']){const r=state[key].run;if(r?.endAt&&!r.done){ongoing=true;const time=clock(r);const out=document.querySelector('#v1-'+key+' [data-v1-clock]');if(out&&out.textContent!==fmt(time))out.textContent=fmt(time);if(!time)finish(key);}}if(!ongoing){clearInterval(timer);timer=null;}}
  function finish(key){const r=state[key].run;if(!r)return;r.done=true;render(key);}
  function name(r,key){return key==='public'&&r.bank.kind==='chapter'?lx('Bab ','Bab ','第')+r.bank.chapter+(lang()==='ja'?'章':''):key==='public'?lx('Paket V1','Paket V1','V1セット')+' '+r.bank.bank_id.split('-').at(-1):r.bank.title;}
+ const privateTopics=[[/ボトルネック/iu,[102,117]],
+  [/人時生産性|人時.*生産|工数|MH/iu,[100,98]],
+  [/標準偏差|[3３]\s*[σΣ]|スリーシグマ|σ/iu,[81,82,108]],
+  [/歩留[りまり]*|歩留まり/iu,[103,106,107]],
+  [/原単位/iu,[97,96]],
+  [/作業開始|A号機|B号機/iu,[109,110]],
+  [/稼働率|稼働表|停止時間|チョコ停|負荷時間/iu,[109,110,114]],
+  [/ライン.*(標準能力|生産能力)|工程.*(処理能力|標準能力)/iu,[98,100,102]],
+  [/進捗管理|進捗管理図|標準線|出来高|納期|標準時間/iu,[98,99,101]],
+  [/QCD/iu,[63,95]],
+  [/原価|労務費|製造費|材料費/iu,[95,97,108]],
+  [/ヒストグラム/iu,[88,89]],
+  [/管理図|管理限界線|中心線|UCL|LCL/iu,[90,92,93]],
+  [/散布図|相関|湿度.*温度/iu,[87]],
+  [/パレート図/iu,[86]],
+  [/特性要因図/iu,[91]],
+  [/工場.*(20代|年代|割合)|20代以下/iu,[85,83]],
+  [/レーダーチャート|円グラフ|帯グラフ|折れ線グラフ|棒グラフ|QCの7|QC7|QCの７/iu,[83,84,85]],
+  [/チェックシート/iu,[91,43]],
+  [/ノロウイルス/iu,[46,47]],
+  [/サルモネラ|カンピロバクター|黄色ブドウ|腸炎ビブリオ|ボツリヌス|ウェルシュ|アニサキス|ヒスタミン|細菌|寄生虫/iu,[33,34,44,45,46]],
+  [/アレルゲン|アレルギー|アレルギ/iu,[33,34,69]],
+  [/物理的危害|化学的危害|生物的危害/iu,[33,34,55]],
+  [/フードディフェンス|食品防御/iu,[144,145]],
+  [/HACCPチーム|チームの編成/iu,[49]],
+  [/フローダイアグラム|製造工程一覧図/iu,[51,52,53]],
+  [/重要管理点|CCP/iu,[55,56,57]],
+  [/モニタリング/iu,[57,58]],
+  [/管理基準|CLの|臨界限界/iu,[56,57]],
+  [/改善措置|逸脱/iu,[58,60]],
+  [/検証方法|妥当性確認|バリデーション/iu,[59,60]],
+  [/HACCP/iu,[48,49,61]],
+  [/SSOP|衛生標準作業手順|SOP/iu,[36,38,39]],
+  [/洗浄|洗剤|殺菌|清掃|サニテーション/iu,[37,38,39,73,74,75,76]],
+  [/食品衛生法|食品表示法|計量法|賞味期限|消費期限|法令/iu,[68,69]],
+  [/校正|はかり|秤|計量器/iu,[69,71]],
+  [/ATP|代理特性|官能検査|抜取検査|検査/iu,[71,72]],
+  [/FSSC\s*22000|ISO\s*(9001|14001|22000)|食品安全マネジメント/iu,[150,70]],
+  [/トレーサビリティ|トレースバック|トレースフォワード|BSE/iu,[77,150,151]],
+  [/サプライチェーン/iu,[143,151]],
+  [/食中毒/iu,[44,45,46,47]],
+  [/危害要因|異物混入|ガラス片|金属片/iu,[33,34,55]],
+  [/作業者の衛生|作業服|手洗い|健康チェック|食堂/iu,[40,41,42]],
+  [/5\s*S|整理.*整頓|清潔.*清掃/iu,[35,125]],
+  [/PDCA|SDCA/iu,[64,65]],
+  [/ヒヤリ[・･-]?ハット/iu,[127,128]],
+  [/ヒューマンエラー|近道|省略行動|危険軽視|場面行動本能|集団欠陥/iu,[128,129,130]],
+  [/危険予知|KYT|KY活動|ラウンド/iu,[126,127]],
+  [/リスクアセスメント|リスクポイント|リスクレベル|重大性|リスク低減/iu,[133,134,135,136,137]],
+  [/フールプルーフ|フェールセーフ/iu,[131,132]],
+  [/保護具|安全カバー|インターロック|ガード|巻き込まれ|挟まれ|騒音/iu,[131,132,136,137]],
+  [/熱中症|健康管理|体調/iu,[139,140,124]],
+  [/災害|火災|消火|緊急|応急措置/iu,[137,138,139]],
+  [/OSHMS|労働安全衛生マネジメント/iu,[152]],
+  [/労働安全|労働災害|安全活動/iu,[121,122,123,124]],
+  [/ハラスメント|パワハラ|セクハラ/iu,[25,26,27,28,29]],
+  [/OJT|Off.?JT|指導・教育|教育訓練|技能教育|知識教育|部下の指導/iu,[22,23,24]],
+  [/設備管理|予防保全|故障|始業点検|保全|終了時点検/iu,[113,114,125,126]],
+  [/食品ロス|廃棄物/iu,[115,116,151]],
+  [/環境対策|排水|二酸化炭素|CO2|省エネ/iu,[115,116,152]],
+  [/SDGs|ESG|デューデリジェンス/iu,[145,146]],
+  [/品質保証|品質管理/iu,[63,64,70]],
+  [/生産性|生産管理/iu,[95,97,98,100]],
+  [/異常時|異常発見|異常.*対応|異常な|異常を発見/iu,[137,138,101]],
+  [/リーダーシップ|コミュニケーション|職長の役割|職長の業務|部下/iu,[18,19,20,21,24]],
+  [/日本の生活|交通|在留資格|永住/iu,[11,12,13,14,15]]];
+ const refNorm=s=>String(s??'').normalize('NFKC').replace(/\s/gu,'');
+ function privateResolveReference(q,hint){
+  const valid=pages=>[...new Set((Array.isArray(pages)?pages:[]).map(Number).filter(p=>Number.isInteger(p)&&p>=10&&p<=165))];
+  const recorded=valid(q.srcPages);if(recorded.length)return {kind:'recorded',pages:recorded};
+  const prompt=refNorm(q.q),answer=refNorm(q.o?.[q.a]);
+  const rule=(/ボトルネック/iu.test(answer)&&/能力|工程|生産ライン/iu.test(prompt)?privateTopics[0]:null)||privateTopics.find(([re])=>re.test(prompt))||privateTopics.find(([re])=>re.test(answer));
+  if(rule)return {kind:'related',pages:rule[1]};
+  try{
+   if(typeof tg2ResolveReference==='function'){
+    const r=tg2ResolveReference(q,hint),pages=valid(r?.pages);if(pages.length)return {kind:r.kind,pages};
+   }
+  }catch(err){console.warn('Private material reference unavailable',err);}
+  return {kind:'none',pages:[]};
+ }
+ function privateReferenceHTML(q,hint){
+  const ref=privateResolveReference(q,hint);
+  if(!ref.pages.length)return window.tg2ReferenceHTML?window.tg2ReferenceHTML(q,hint):'<p class="v1meta">'+esc(lx('Rujukan belum ditemukan.','Rujukan durung ditemokake.','参照先未特定'))+'</p>';
+  const label=ref.kind==='recorded'?lx('Rujukan tercatat','Rujukan kacathet','登録済み参照'):lx('Materi terkait · saran topik','Materi sing cocog · saran topik','関連教材・提案');
+  const buttons=ref.pages.slice(0,3).map((p,i)=>{
+   const chapter=p<30?1:p<62?2:p<94?3:p<120?4:p<142?5:p<148?6:0;
+   const where=(chapter?lx('Bab ','Bab ','第')+chapter+(lang()==='ja'?'章':''):lx('Referensi','Referensi','参考'))+' · '+lx('Halaman ','Kaca ','ページ ')+(p-9);
+   const prefix=i===0?lx('Buka materi','Bukak materi','教材を開く')+' · ':'';
+   return '<button type="button" class="tg2-ref-link'+(i===0?' v1-ref-main':'')+'" data-tg2-ref-page="'+p+'">'+esc(prefix+where)+' <span aria-hidden="true">↗</span></button>';
+  }).join('');
+  return '<div class="tg2-ref v1-private-ref"><strong>'+esc(label)+'</strong><div class="tg2-ref-pages">'+buttons+'</div></div>';
+ }
  function renderRun(box,key,r){const n=r.qs.length,q=r.qs[r.i],cnt=Object.keys(r.answers).length,correct=r.qs.filter((q,i)=>r.answers[i]===q.a).length;const weight=x=>Number.isInteger(x.points)&&x.points>0&&x.points<=100?x.points:1,total=r.qs.reduce((sum,x)=>sum+weight(x),0),earned=r.qs.reduce((sum,x,i)=>sum+(r.answers[i]===x.a?weight(x):0),0),weighted=r.qs.some(x=>weight(x)!==1);
  let html='<div class="v1row"><button class="chip" data-v1="back">'+esc(lx('Kembali','Bali','戻る'))+'</button><strong>'+esc(name(r,key))+'</strong></div>';
  if(r.qs.some(q=>q.provisional))html+='<p class="v1meta">'+esc(lx('Kunci latihan sementara; belum diverifikasi dengan kunci sumber.','Kunci latihan sementara, durung dicocogake karo kunci sumber.','暫定解答（原本の正解未確認）'))+'</p>';
  if(r.done){html+='<p class="score">'+earned+' / '+total+' ('+Math.round(earned/total*100)+'%)</p><p>'+esc(r.bank.kind==='simulation'?(earned/total>=.8?lx('Lulus latihan','Lolos latihan','合格'):lx('Belum lulus latihan','Durung lolos latihan','不合格')):lx('Selesai','Rampung','終了'))+'</p><button class="btn" data-v1="review">'+esc(lx('Lihat pembahasan','Deleng andharan','解説を見る'))+'</button>';
- if(weighted){html+='<p class="v1meta">'+esc(lx('Jawaban benar','Jawaban bener','正解数'))+': '+correct+' / '+n+'</p>';const groups=[...new Set(r.qs.map(x=>x.section).filter(Boolean))];for(const section of groups){const members=r.qs.map((x,i)=>({x,i})).filter(v=>v.x.section===section);html+='<p class="v1meta">'+esc(section)+' · '+members.reduce((s,v)=>s+(r.answers[v.i]===v.x.a?weight(v.x):0),0)+' / '+members.reduce((s,v)=>s+weight(v.x),0)+'</p>';}} if(r.review)html+=r.qs.map((q,i)=>'<div class="v1review"><p><strong>'+(i+1)+'. '+esc(q.q)+'</strong>'+(key==='private'?'':sv(tt(q,'q')))+'</p>'+(q.section?'<p class="v1meta">'+esc(q.section)+' · '+weight(q)+' '+esc(lx('poin','poin','点'))+'</p>':'')+figHTML(q.figure)+q.o.map((o,k)=>'<p class="'+(k===q.a?'good':r.answers[i]===k?'bad':'')+'">'+String.fromCharCode(65+k)+'. '+esc(o)+(key==='private'?'':sv(tt(q,'o',k)))+'</p>').join('')+'<p>'+esc(tt(q,'e')||lx('Pembahasan bahasa ini belum tersedia.','Andharan basa iki durung ana.','この言語の解説は未収録です。'))+'</p>'+(window.tg2ReferenceHTML?window.tg2ReferenceHTML(q,r.bank.chapter):'')+'</div>').join('');
+ if(weighted){html+='<p class="v1meta">'+esc(lx('Jawaban benar','Jawaban bener','正解数'))+': '+correct+' / '+n+'</p>';const groups=[...new Set(r.qs.map(x=>x.section).filter(Boolean))];for(const section of groups){const members=r.qs.map((x,i)=>({x,i})).filter(v=>v.x.section===section);html+='<p class="v1meta">'+esc(section)+' · '+members.reduce((s,v)=>s+(r.answers[v.i]===v.x.a?weight(v.x):0),0)+' / '+members.reduce((s,v)=>s+weight(v.x),0)+'</p>';}} if(r.review)html+=r.qs.map((q,i)=>'<div class="v1review"><p><strong>'+(i+1)+'. '+esc(q.q)+'</strong>'+(key==='private'?'':sv(tt(q,'q')))+'</p>'+(q.section?'<p class="v1meta">'+esc(q.section)+' · '+weight(q)+' '+esc(lx('poin','poin','点'))+'</p>':'')+figHTML(q.figure)+q.o.map((o,k)=>'<p class="'+(k===q.a?'good':r.answers[i]===k?'bad':'')+'">'+String.fromCharCode(65+k)+'. '+esc(o)+(key==='private'?'':sv(tt(q,'o',k)))+'</p>').join('')+'<p>'+esc(tt(q,'e')||lx('Pembahasan bahasa ini belum tersedia.','Andharan basa iki durung ana.','この言語の解説は未収録です。'))+'</p>'+(key==='private'?privateReferenceHTML(q,r.bank.chapter):(window.tg2ReferenceHTML?window.tg2ReferenceHTML(q,r.bank.chapter):''))+'</div>').join('');
  box.innerHTML=html;return;}
  html+='<div class="exam-top"><p class="prog">'+esc(lx('Soal','Soal','問題'))+' '+(r.i+1)+' / '+n+' · '+cnt+'/'+n+'</p>'+(r.endAt?'<div class="timer" data-v1-clock>'+fmt(clock(r))+'</div>':'')+'</div><div class="exam-progress"><span style="width:'+cnt/n*100+'%"></span></div>'+(q.section?'<p class="v1meta">'+esc(q.section)+' · '+weight(q)+' '+esc(lx('poin','poin','点'))+'</p>':'')+figHTML(q.figure)+'<p class="prompt">'+esc(q.q)+(key==='private'?'':sv(tt(q,'q')))+'</p>';
  html+='<div class="opts">'+q.o.map((t,k)=>'<button class="opt '+(r.answers[r.i]===k?'right':'')+'" data-answer="'+k+'" aria-pressed="'+(r.answers[r.i]===k)+'">'+esc(t)+(key==='private'?'':sv(tt(q,'o',k)))+'</button>').join('')+'</div>';
