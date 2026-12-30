@@ -256,6 +256,17 @@ function installMaterialTap(){
 function prepareStudyCode(code){
  if(MATERIAL_RELEASE!=='20261227-layout1')return code;
  const changes=[
+ ["function startBab(ch){","function startBab(ch){window.tg2ChooseExamChat(mode=>startBabWithChat(ch,mode));}\nfunction startBabWithChat(ch,mode){\n  bab.chatMode=mode;"],
+ ["bab.ch=ch; bab.mode='q';","bab.ch=ch; bab.mode='q';window.tg2ExamChatNotify();"],
+ ["bab.mode='menu';","bab.mode='menu';window.tg2ExamChatNotify();"],
+ ["bab.mode='done';","bab.mode='done';window.tg2ExamChatNotify();"],
+ ["<button class=\"chip\" type=\"button\" data-act=\"menu-bab\">","${window.tg2ExamChatBadge(bab.chatMode)}<button class=\"chip\" type=\"button\" data-act=\"menu-bab\">"],
+ ["function startExam(n){","function startExam(n){window.tg2ChooseExamChat(mode=>startExamWithChat(n,mode));}\nfunction startExamWithChat(n,mode){\n  exam.chatMode=mode;"],
+ ["exam.started=true;\n  renderExam();","exam.started=true;window.tg2ExamChatNotify();\n  renderExam();"],
+ ["stopExamClock();exam.mode='menu';","stopExamClock();exam.mode='menu';window.tg2ExamChatNotify();"],
+ ["exam.submitted=true;exam.mode='done';","exam.submitted=true;exam.mode='done';window.tg2ExamChatNotify();"],
+ ["exam.submitted=true;exam.studyMode=true;","exam.submitted=true;exam.studyMode=true;window.tg2ExamChatNotify();"],
+ ["<div class=\"timer\" id=\"examTimer\">","${window.tg2ExamChatBadge(exam.chatMode)}<div class=\"timer\" id=\"examTimer\">"],
  [
   "window.tg2NewExamBank({UJIAN,SOAL_BANK,TR,JV_BY_Q,VOCAB});",
   "// Recover legacy translations before generated banks reuse keys 41–50.\nfor(let pack=11;pack<=20;pack++)for(const item of UJIAN[pack]||[]){\n const k='u'+pack+'-'+item.id, old=TR['u'+(pack+30)+'-'+item.id];\n if(!TR[k]&&old?.q&&old.o?.length===item.o.length&&old.o.every(Boolean))TR[k]=old;\n}\nconst tg2Readings={'仕掛品':'しかけひん','動燃費':'どうねんひ','手指':'てゆび','パレート図':'パレートず','健康チェックリスト':'けんこうチェックリスト','ウェルシュ菌':'ウェルシュきん','バイオテロ法':'バイオテロほう','プラスチック新法':'プラスチックしんぽう'};\nfor(const v of VOCAB)if(Object.hasOwn(tg2Readings,v.jp))v.y=tg2Readings[v.jp];\nwindow.tg2NewExamBank({UJIAN,SOAL_BANK,TR,JV_BY_Q,VOCAB});\n{\n const rows=[],known=new Map();\n for(const [prefix,bank] of [['b',SOAL_BANK],['u',UJIAN]])for(const [num,items] of Object.entries(bank))for(const q of items){\n  const key=prefix+num+'-'+q.id,t=TR[key],signature=JSON.stringify([q.q,q.o,q.a]);\n  if(t?.q&&t.o?.length===q.o.length&&t.o.every(Boolean))known.set(signature,t);\n  else rows.push([key,signature]);\n }\n for(const [key,signature] of rows)if(known.has(signature))TR[key]={...known.get(signature),...TR[key]};\n}"
