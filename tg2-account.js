@@ -396,6 +396,7 @@ async function enter(session,confirmedUser=null){
  document.querySelector('#tg2-userbar .uemail').textContent=session.user.email||'Akun TG2';
  document.documentElement.classList.add('tg2-signed-in');authBox.hidden=true;userbar.hidden=false;finishBoot();loading=false;document.title='TG2 Master Pro';
  if(window.tg2V1Setup)window.tg2V1Setup({client,uid}).catch(err=>console.error('V1 setup failed',err));
+ if(window.tg2OrenSetup)window.tg2OrenSetup({client,uid}).catch(err=>console.warn('Oren setup failed',err));
  if(Object.keys(dirty).length)schedule();
 }
 document.getElementById('auth-signup').onclick=()=>selectMode('signup');
