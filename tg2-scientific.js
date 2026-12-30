@@ -33,6 +33,15 @@ function draggable(handle,element,{key,update=()=>{},suppress=false}={}){
  handle.style.touchAction='none';handle.addEventListener('pointerdown',start);handle.addEventListener('pointermove',move);for(const name of ['pointerup','pointercancel','lostpointercapture'])handle.addEventListener(name,end);
  if(suppress)handle.addEventListener('click',e=>{if(swallow&&e.detail!==0){e.preventDefault();e.stopImmediatePropagation();swallow=false}},true);
 }
+// Both panels have separate, device-local size settings. Launch buttons are unaffected.
+const panelSizes=['normal','large','max'];
+function setupPanelSize(el,header,button,key,onChange){
+ let mode='normal';
+ try{const saved=localStorage.getItem(key);if(panelSizes.includes(saved))mode=saved}catch(_){}
+ function apply(notify){el.dataset.panelSize=mode;const next=panelSizes[(panelSizes.indexOf(mode)+1)%panelSizes.length];const names={normal:'Normal',large:'Besar',max:'Layar penuh'};button.textContent=mode==='normal'?'⤢':mode==='large'?'⛶':'⤡';button.title='Ukuran '+names[mode]+' · Ketuk: '+names[next];button.setAttribute('aria-label',button.title);if(notify)onChange()}
+ button.addEventListener('click',()=>{mode=panelSizes[(panelSizes.indexOf(mode)+1)%panelSizes.length];try{localStorage.setItem(key,mode)}catch(_){}apply(true)});
+ apply(false);
+}
 const style=document.createElement('style');
 style.textContent='#tg2-calc,#tg2-calc-open,.v1box .v1calc{display:none!important}'+
 '#tg2-sci-open[hidden],#tg2-sci[hidden]{display:none!important}'+
@@ -46,10 +55,24 @@ style.textContent='#tg2-calc,#tg2-calc-open,.v1box .v1calc{display:none!importan
 '@media(max-width:520px){#tg2-sci{padding:10px;left:10px;bottom:76px}#tg2-sci .sci-grid{gap:5px}#tg2-sci .sci-grid button{min-height:43px;font-size:15px}#tg2-sci .sci-grid button[data-kind=number]{font-size:20px}#tg2-sci-open{left:10px;bottom:max(12px,env(safe-area-inset-bottom));min-height:48px;padding:10px 14px}}'+
 '@media(max-height:620px){#tg2-sci .sci-grid button{min-height:37px}#tg2-sci .sci-screen{padding:7px}#tg2-sci output{min-height:30px}#tg2-sci .sci-head{margin-bottom:6px}}'+
 '#tg2-oren .oren-launch{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}#tg2-oren .oren-launch:active{cursor:grabbing}#tg2-oren[data-draggable] .oren-panel{position:fixed;margin:0;max-height:calc(100dvh - 16px)}';
+style.textContent+=
+'#tg2-sci[data-panel-size=large]{width:min(700px,calc(100vw - 16px));max-height:calc(100dvh - 16px)}'+
+'#tg2-sci[data-panel-size=max]{width:calc(100vw - 16px);height:calc(100dvh - 16px);max-height:calc(100dvh - 16px)}'+
+'#tg2-sci[data-panel-size=large] .sci-grid button,#tg2-sci[data-panel-size=max] .sci-grid button{font-size:clamp(17px,2.2vw,24px);min-height:clamp(44px,6dvh,65px)}'+
+'#tg2-sci[data-panel-size=large] .sci-grid button[data-kind=number],#tg2-sci[data-panel-size=max] .sci-grid button[data-kind=number]{font-size:clamp(22px,3vw,32px)}'+
+'#tg2-sci[data-panel-size=large] input,#tg2-sci[data-panel-size=max] input{font-size:clamp(22px,3vw,32px)}'+
+'#tg2-sci[data-panel-size=large] output,#tg2-sci[data-panel-size=max] output{font-size:clamp(30px,5vw,52px)}'+
+'#tg2-oren[data-draggable] .oren-panel[data-panel-size=large]{box-sizing:border-box;width:min(680px,calc(100vw - 16px));height:min(820px,92dvh);max-height:calc(100dvh - 16px)}'+
+'#tg2-oren[data-draggable] .oren-panel[data-panel-size=max]{box-sizing:border-box;width:calc(100vw - 16px);height:calc(100dvh - 16px);max-height:calc(100dvh - 16px)}'+
+'#tg2-oren .oren-panel[data-panel-size=large] .oren-message,#tg2-oren .oren-panel[data-panel-size=max] .oren-message{font-size:clamp(16px,1.8vw,20px)}'+
+'#tg2-oren .oren-panel[data-panel-size=large] .oren-entry strong,#tg2-oren .oren-panel[data-panel-size=max] .oren-entry strong{font-size:clamp(20px,2.2vw,26px)}'+
+'#tg2-oren .oren-header [data-panel-resize]{margin-left:auto;min-width:40px;min-height:40px;flex-shrink:0}#tg2-oren .oren-header [data-panel-resize]+[data-close]{margin-left:0;min-width:36px;min-height:40px;flex-shrink:0}'+
+'#tg2-sci [data-panel-resize],#tg2-oren [data-panel-resize]{touch-action:manipulation}'+
+'@media(max-width:520px){#tg2-oren .oren-header{gap:6px;padding:8px}#tg2-oren .oren-header>div{min-width:0}#tg2-sci .sci-head{gap:5px}#tg2-sci .sci-head button{min-width:38px}}';
 document.head.append(style);
 const launch=document.createElement('button');launch.id='tg2-sci-open';launch.type='button';launch.hidden=true;launch.textContent='▦ Kalkulator';launch.title='Ketuk untuk membuka, geser untuk memindahkan';launch.setAttribute('aria-expanded','false');launch.setAttribute('aria-controls','tg2-sci');
 const panel=document.createElement('section');panel.id='tg2-sci';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Kalkulator scientific');
-panel.innerHTML='<div class="sci-head"><div class="sci-handle" title="Geser kalkulator">⠿ Scientific</div><button type="button" data-copy title="Salin hasil">⧉</button><button type="button" data-close aria-label="Tutup kalkulator">×</button></div><div class="sci-screen"><div class="sci-meta"><span data-angle>DEG</span><span data-memory>M: 0</span></div><input autocomplete="off" spellcheck="false" aria-label="Ekspresi hitungan" maxlength="240" placeholder="0"><output aria-live="polite">0</output><div class="sci-error" role="status"></div></div><div class="sci-grid"></div><p class="sci-hint">Persen: 20% = 0,2 · DEG/RAD untuk trigonometri</p><details><summary>Riwayat hitungan</summary><div class="sci-history"></div><button type="button" data-clearhistory>Hapus riwayat</button></details>';
+panel.innerHTML='<div class="sci-head"><div class="sci-handle" title="Geser kalkulator">⠿ Scientific</div><button type="button" data-panel-resize aria-label="Perbesar kalkulator">⤢</button><button type="button" data-copy title="Salin hasil">⧉</button><button type="button" data-close aria-label="Tutup kalkulator">×</button></div><div class="sci-screen"><div class="sci-meta"><span data-angle>DEG</span><span data-memory>M: 0</span></div><input autocomplete="off" spellcheck="false" aria-label="Ekspresi hitungan" maxlength="240" placeholder="0"><output aria-live="polite">0</output><div class="sci-error" role="status"></div></div><div class="sci-grid"></div><p class="sci-hint">Persen: 20% = 0,2 · DEG/RAD untuk trigonometri</p><details><summary>Riwayat hitungan</summary><div class="sci-history"></div><button type="button" data-clearhistory>Hapus riwayat</button></details>';
 document.body.append(launch,panel);
 const $=s=>panel.querySelector(s),input=$('input'),out=$('output'),grid=$('.sci-grid'),error=$('.sci-error'),history=$('.sci-history');
 let degrees=true,memory=0,ans=0,rows=[],justEvaluated=false;
@@ -78,6 +101,8 @@ $('[data-copy]').onclick=async()=>{try{await navigator.clipboard.writeText(fmt(c
 function setOpen(yes){panel.hidden=!yes;launch.setAttribute('aria-expanded',String(yes));if(yes){const p=getPos('tg2-scientific-pos-v1');if(p)position(panel,p.x,p.y);else {const r=panel.getBoundingClientRect();position(panel,r.left,r.top)}}}
 launch.onclick=()=>setOpen(panel.hidden);$('[data-close]').onclick=()=>{setOpen(false);launch.focus()};panel.addEventListener('keydown',e=>{if(e.key==='Escape'){setOpen(false);launch.focus()}});
 draggable($('.sci-handle'),panel,{key:'tg2-scientific-pos-v1'});
+setupPanelSize(panel,$('.sci-head'),$('[data-panel-resize]'),'tg2-scientific-size-v1',()=>{if(!panel.hidden){const r=panel.getBoundingClientRect();position(panel,r.left,r.top)}});
+
 const launchKey='tg2-scientific-launch-v1';
 function restoreLaunch(){if(launch.hidden)return;const p=getPos(launchKey);if(p)position(launch,p.x,p.y)}
 draggable(launch,launch,{key:launchKey,suppress:true});
@@ -103,6 +128,8 @@ function watchTargets(){const wrap=document.querySelector('.wrap');watch(wrap,{a
 let oren=null,adjustOren=()=>{};
 function mountOren(){const root=document.getElementById('tg2-oren'),button=root?.querySelector('.oren-launch'),p=root?.querySelector('.oren-panel');if(!root||!button||!p||root===oren)return;oren=root;root.dataset.draggable='true';root.style.width='max-content';const key='tg2-oren-position-v1';let last=getPos(key);
  function adjust(){if(root.hidden)return;const r=button.getBoundingClientRect();if(last){last=position(root,last.x,last.y)}const b=button.getBoundingClientRect();if(!p.hidden){const pr=p.getBoundingClientRect(),x=b.left+b.width/2-pr.width/2,above=b.top-pr.height-10,below=b.bottom+10;position(p,x,above>=8?above:below+pr.height<=innerHeight-8?below:clamp(above,8,innerHeight-pr.height-8))}}
+ const header=p.querySelector('.oren-header'),close=header?.querySelector('[data-close]');
+ if(header&&close){const resizeBtn=document.createElement('button');resizeBtn.type='button';resizeBtn.setAttribute('data-panel-resize','');header.insertBefore(resizeBtn,close);setupPanelSize(p,header,resizeBtn,'tg2-oren-size-v1',adjust)}
  adjustOren=()=>{last=getPos(key)||last;adjust()};draggable(button,root,{key,suppress:true,update:()=>{last=getPos(key)||{x:root.getBoundingClientRect().left,y:root.getBoundingClientRect().top};adjust()}});new MutationObserver(adjustOren).observe(p,{attributes:true,attributeFilter:['hidden']});new MutationObserver(adjustOren).observe(root,{attributes:true,attributeFilter:['hidden']});adjust();
 }
 function resize(){restoreLaunch();if(!panel.hidden){const r=panel.getBoundingClientRect();position(panel,r.left,r.top)}adjustOren()}
