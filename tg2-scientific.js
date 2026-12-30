@@ -33,14 +33,22 @@ function draggable(handle,element,{key,update=()=>{},suppress=false}={}){
  handle.style.touchAction='none';handle.addEventListener('pointerdown',start);handle.addEventListener('pointermove',move);for(const name of ['pointerup','pointercancel','lostpointercapture'])handle.addEventListener(name,end);
  if(suppress)handle.addEventListener('click',e=>{if(swallow&&e.detail!==0){e.preventDefault();e.stopImmediatePropagation();swallow=false}},true);
 }
-// Both panels have separate, device-local size settings. Launch buttons are unaffected.
-const panelSizes=['normal','large','max'];
-function setupPanelSize(el,header,button,key,onChange){
- let mode='normal';
- try{const saved=localStorage.getItem(key);if(panelSizes.includes(saved))mode=saved}catch(_){}
- function apply(notify){el.dataset.panelSize=mode;const next=panelSizes[(panelSizes.indexOf(mode)+1)%panelSizes.length];const names={normal:'Normal',large:'Besar',max:'Layar penuh'};button.textContent=mode==='normal'?'⤢':mode==='large'?'⛶':'⤡';button.title='Ukuran '+names[mode]+' · Ketuk: '+names[next];button.setAttribute('aria-label',button.title);if(notify)onChange()}
- button.addEventListener('click',()=>{mode=panelSizes[(panelSizes.indexOf(mode)+1)%panelSizes.length];try{localStorage.setItem(key,mode)}catch(_){}apply(true)});
- apply(false);
+// Free two-axis resizing with mouse/touch, independent of launcher size.
+function setupPanelResize(el,handles,key,{minWidth=280,minHeight=300,onCommit=()=>{}}={}){
+ let saved=null,gesture=null;
+ try{const v=JSON.parse(localStorage.getItem(key));if(v&&Number.isFinite(v.w)&&v.w>0&&Number.isFinite(v.h)&&v.h>0)saved=v}catch(_){}
+ const bounds=()=>({w:Math.max(1,innerWidth-16),h:Math.max(1,innerHeight-16)});
+ function apply(w,h){const lim=bounds();w=clamp(w,Math.min(minWidth,lim.w),lim.w);h=clamp(h,Math.min(minHeight,lim.h),lim.h);el.dataset.customSize='true';el.style.width=w+'px';el.style.height=h+'px';return {w,h}}
+ function fit(){if(saved&&!gesture)apply(saved.w,saved.h)}
+ function begin(e,side){if(e.button!==0||!e.isPrimary||gesture||el.hidden)return;const r=el.getBoundingClientRect();gesture={id:e.pointerId,side,x:e.clientX,y:e.clientY,l:r.left,t:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height,moved:false};try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}if(e.cancelable)e.preventDefault()}
+ function change(g,dx,dy){const nw=g.side==='nw',lim=bounds(),maxW=Math.max(1,Math.min(lim.w,nw?g.r-8:innerWidth-g.l-8)),maxH=Math.max(1,Math.min(lim.h,nw?g.b-8:innerHeight-g.t-8)),w=clamp(g.w+(nw?-dx:dx),Math.min(minWidth,maxW),maxW),h=clamp(g.h+(nw?-dy:dy),Math.min(minHeight,maxH),maxH);
+  const size=apply(w,h),r=el.getBoundingClientRect();position(el,nw?g.r-r.width:g.l,nw?g.b-r.height:g.t);return size}
+ function persist(size){saved=size;savePos(key,saved);onCommit()}
+ function move(e){if(!gesture||gesture.id!==e.pointerId)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;if(!gesture.moved&&Math.hypot(dx,dy)<2)return;gesture.moved=true;gesture.size=change(gesture,dx,dy);if(e.cancelable)e.preventDefault()}
+ function end(e){if(gesture?.id!==e.pointerId)return;const g=gesture;gesture=null;if(g.moved)persist(g.size)}
+ for(const handle of handles){if(!handle)continue;const side=handle.dataset.panelResize;handle.title='Tarik sudut untuk mengubah lebar dan tinggi';handle.setAttribute('aria-label',side==='nw'?'Ubah ukuran dari sudut kiri atas; gunakan tombol panah':'Ubah ukuran dari sudut kanan bawah; gunakan tombol panah');handle.addEventListener('pointerdown',e=>begin(e,side));handle.addEventListener('pointermove',move);for(const n of ['pointerup','pointercancel','lostpointercapture'])handle.addEventListener(n,end);
+ handle.addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d)return;e.preventDefault();const r=el.getBoundingClientRect(),step=e.shiftKey?40:10;persist(change({side,l:r.left,t:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height},d[0]*step,d[1]*step))})}
+ fit();return fit;
 }
 const style=document.createElement('style');
 style.textContent='#tg2-calc,#tg2-calc-open,.v1box .v1calc{display:none!important}'+
@@ -56,23 +64,20 @@ style.textContent='#tg2-calc,#tg2-calc-open,.v1box .v1calc{display:none!importan
 '@media(max-height:620px){#tg2-sci .sci-grid button{min-height:37px}#tg2-sci .sci-screen{padding:7px}#tg2-sci output{min-height:30px}#tg2-sci .sci-head{margin-bottom:6px}}'+
 '#tg2-oren .oren-launch{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}#tg2-oren .oren-launch:active{cursor:grabbing}#tg2-oren[data-draggable] .oren-panel{position:fixed;margin:0;max-height:calc(100dvh - 16px)}';
 style.textContent+=
-'#tg2-sci[data-panel-size=large]{width:min(700px,calc(100vw - 16px));max-height:calc(100dvh - 16px)}'+
-'#tg2-sci[data-panel-size=max]{width:calc(100vw - 16px);height:calc(100dvh - 16px);max-height:calc(100dvh - 16px)}'+
-'#tg2-sci[data-panel-size=large] .sci-grid button,#tg2-sci[data-panel-size=max] .sci-grid button{font-size:clamp(17px,2.2vw,24px);min-height:clamp(44px,6dvh,65px)}'+
-'#tg2-sci[data-panel-size=large] .sci-grid button[data-kind=number],#tg2-sci[data-panel-size=max] .sci-grid button[data-kind=number]{font-size:clamp(22px,3vw,32px)}'+
-'#tg2-sci[data-panel-size=large] input,#tg2-sci[data-panel-size=max] input{font-size:clamp(22px,3vw,32px)}'+
-'#tg2-sci[data-panel-size=large] output,#tg2-sci[data-panel-size=max] output{font-size:clamp(30px,5vw,52px)}'+
-'#tg2-oren[data-draggable] .oren-panel[data-panel-size=large]{box-sizing:border-box;width:min(680px,calc(100vw - 16px));height:min(820px,92dvh);max-height:calc(100dvh - 16px)}'+
-'#tg2-oren[data-draggable] .oren-panel[data-panel-size=max]{box-sizing:border-box;width:calc(100vw - 16px);height:calc(100dvh - 16px);max-height:calc(100dvh - 16px)}'+
-'#tg2-oren .oren-panel[data-panel-size=large] .oren-message,#tg2-oren .oren-panel[data-panel-size=max] .oren-message{font-size:clamp(16px,1.8vw,20px)}'+
-'#tg2-oren .oren-panel[data-panel-size=large] .oren-entry strong,#tg2-oren .oren-panel[data-panel-size=max] .oren-entry strong{font-size:clamp(20px,2.2vw,26px)}'+
-'#tg2-oren .oren-header [data-panel-resize]{margin-left:auto;min-width:40px;min-height:40px;flex-shrink:0}#tg2-oren .oren-header [data-panel-resize]+[data-close]{margin-left:0;min-width:36px;min-height:40px;flex-shrink:0}'+
-'#tg2-sci [data-panel-resize],#tg2-oren [data-panel-resize]{touch-action:manipulation}'+
-'@media(max-width:520px){#tg2-oren .oren-header{gap:6px;padding:8px}#tg2-oren .oren-header>div{min-width:0}#tg2-sci .sci-head{gap:5px}#tg2-sci .sci-head button{min-width:38px}}';
+'#tg2-sci{display:flex;flex-direction:column;overflow:hidden;container-type:inline-size;max-width:calc(100vw - 16px)}#tg2-sci .sci-head{flex:0 0 auto}#tg2-sci .sci-content{overflow:auto;overscroll-behavior:contain;min-height:0;flex:1 1 auto;padding:2px}'+
+'#tg2-sci .sci-resize-footer,#tg2-oren .oren-resize-footer{display:flex;justify-content:flex-end;align-items:center;flex:0 0 auto;min-height:28px;padding:0 1px}'+
+'#tg2-sci [data-panel-resize],#tg2-oren [data-panel-resize]{touch-action:none;user-select:none;-webkit-user-select:none;cursor:nwse-resize;flex:0 0 auto;width:36px;min-width:36px;height:34px;min-height:34px;padding:0;line-height:1;font-size:22px;border-radius:8px;display:grid;place-items:center}'+
+'#tg2-sci [data-panel-resize=se],#tg2-oren [data-panel-resize=se]{font-size:23px;align-self:flex-end;border:1px solid var(--line,#c5d6df);color:var(--ink,#15283b);background:var(--card,#fff)}'+
+'#tg2-oren .oren-header [data-panel-resize=nw]{margin-left:0;color:white}#tg2-oren .oren-header [data-close]{margin-left:auto;flex-shrink:0}'+
+'#tg2-oren[data-draggable] .oren-panel{box-sizing:border-box;container-type:inline-size;max-width:calc(100vw - 16px)}'+
+'#tg2-sci[data-custom-size] .sci-grid button{font-size:clamp(15px,3.4cqw,25px);min-height:clamp(40px,8.8cqw,65px)}#tg2-sci[data-custom-size] .sci-grid button[data-kind=number]{font-size:clamp(20px,4.6cqw,32px)}'+
+'#tg2-sci[data-custom-size] input{font-size:clamp(20px,4.2cqw,32px)}#tg2-sci[data-custom-size] output{font-size:clamp(26px,7cqw,52px)}'+
+'#tg2-oren .oren-panel[data-custom-size] .oren-message{font-size:clamp(14px,3.6cqw,20px)}#tg2-oren .oren-panel[data-custom-size] .oren-entry strong{font-size:clamp(18px,4.6cqw,26px)}'+
+'@media(max-width:520px){#tg2-oren .oren-header{gap:5px;padding:8px}#tg2-oren .oren-header>div{min-width:0}#tg2-sci .sci-head{gap:5px}#tg2-sci .sci-head button{min-width:36px}#tg2-sci [data-panel-resize],#tg2-oren [data-panel-resize]{width:38px;min-width:38px;height:38px;min-height:38px}}';
 document.head.append(style);
 const launch=document.createElement('button');launch.id='tg2-sci-open';launch.type='button';launch.hidden=true;launch.textContent='▦ Kalkulator';launch.title='Ketuk untuk membuka, geser untuk memindahkan';launch.setAttribute('aria-expanded','false');launch.setAttribute('aria-controls','tg2-sci');
 const panel=document.createElement('section');panel.id='tg2-sci';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Kalkulator scientific');
-panel.innerHTML='<div class="sci-head"><div class="sci-handle" title="Geser kalkulator">⠿ Scientific</div><button type="button" data-panel-resize aria-label="Perbesar kalkulator">⤢</button><button type="button" data-copy title="Salin hasil">⧉</button><button type="button" data-close aria-label="Tutup kalkulator">×</button></div><div class="sci-screen"><div class="sci-meta"><span data-angle>DEG</span><span data-memory>M: 0</span></div><input autocomplete="off" spellcheck="false" aria-label="Ekspresi hitungan" maxlength="240" placeholder="0"><output aria-live="polite">0</output><div class="sci-error" role="status"></div></div><div class="sci-grid"></div><p class="sci-hint">Persen: 20% = 0,2 · DEG/RAD untuk trigonometri</p><details><summary>Riwayat hitungan</summary><div class="sci-history"></div><button type="button" data-clearhistory>Hapus riwayat</button></details>';
+panel.innerHTML='<div class="sci-head"><button type="button" data-panel-resize="nw">◤</button><div class="sci-handle" title="Geser kalkulator">⠿ Scientific</div><button type="button" data-copy title="Salin hasil">⧉</button><button type="button" data-close aria-label="Tutup kalkulator">×</button></div><div class="sci-content"><div class="sci-screen"><div class="sci-meta"><span data-angle>DEG</span><span data-memory>M: 0</span></div><input autocomplete="off" spellcheck="false" aria-label="Ekspresi hitungan" maxlength="240" placeholder="0"><output aria-live="polite">0</output><div class="sci-error" role="status"></div></div><div class="sci-grid"></div><p class="sci-hint">Persen: 20% = 0,2 · DEG/RAD untuk trigonometri</p><details><summary>Riwayat hitungan</summary><div class="sci-history"></div><button type="button" data-clearhistory>Hapus riwayat</button></details></div><div class="sci-resize-footer"><button type="button" data-panel-resize="se">◢</button></div>';
 document.body.append(launch,panel);
 const $=s=>panel.querySelector(s),input=$('input'),out=$('output'),grid=$('.sci-grid'),error=$('.sci-error'),history=$('.sci-history');
 let degrees=true,memory=0,ans=0,rows=[],justEvaluated=false;
@@ -98,10 +103,10 @@ grid.addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.ke
 input.addEventListener('input',()=>{justEvaluated=false;preview()});input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();evaluate()}});
 $('[data-clearhistory]').onclick=()=>{rows=[];renderHistory()};
 $('[data-copy]').onclick=async()=>{try{await navigator.clipboard.writeText(fmt(current()));error.textContent='Hasil disalin'}catch(_){error.textContent='Hasil belum bisa disalin'}};
-function setOpen(yes){panel.hidden=!yes;launch.setAttribute('aria-expanded',String(yes));if(yes){const p=getPos('tg2-scientific-pos-v1');if(p)position(panel,p.x,p.y);else {const r=panel.getBoundingClientRect();position(panel,r.left,r.top)}}}
+function setOpen(yes){panel.hidden=!yes;launch.setAttribute('aria-expanded',String(yes));if(yes){fitCalc();const p=getPos('tg2-scientific-pos-v1');if(p)position(panel,p.x,p.y);else {const r=panel.getBoundingClientRect();position(panel,r.left,r.top)}}}
 launch.onclick=()=>setOpen(panel.hidden);$('[data-close]').onclick=()=>{setOpen(false);launch.focus()};panel.addEventListener('keydown',e=>{if(e.key==='Escape'){setOpen(false);launch.focus()}});
 draggable($('.sci-handle'),panel,{key:'tg2-scientific-pos-v1'});
-setupPanelSize(panel,$('.sci-head'),$('[data-panel-resize]'),'tg2-scientific-size-v1',()=>{if(!panel.hidden){const r=panel.getBoundingClientRect();position(panel,r.left,r.top)}});
+const fitCalc=setupPanelResize(panel,panel.querySelectorAll('[data-panel-resize]'),'tg2-scientific-dimensions-v1',{minWidth:270,minHeight:240,onCommit:()=>{const r=panel.getBoundingClientRect();savePos('tg2-scientific-pos-v1',{x:r.left,y:r.top})}});
 
 const launchKey='tg2-scientific-launch-v1';
 function restoreLaunch(){if(launch.hidden)return;const p=getPos(launchKey);if(p)position(launch,p.x,p.y)}
@@ -127,12 +132,13 @@ function watch(el,options){if(el&&!watched.has(el)){watched.add(el);observer.obs
 function watchTargets(){const wrap=document.querySelector('.wrap');watch(wrap,{attributes:true,attributeFilter:['class']});watch(wrap?.querySelector('nav'),{childList:true,subtree:true,attributes:true,attributeFilter:['aria-selected']});watch(wrap?.querySelector('main'),{childList:true});for(const id of ['babBox','examBox','v1-public','v1-private'])watch(document.getElementById(id),{childList:true,subtree:id.startsWith('v1')});for(const box of document.querySelectorAll('.v1box'))watch(box,{childList:true})}
 let oren=null,adjustOren=()=>{};
 function mountOren(){const root=document.getElementById('tg2-oren'),button=root?.querySelector('.oren-launch'),p=root?.querySelector('.oren-panel');if(!root||!button||!p||root===oren)return;oren=root;root.dataset.draggable='true';root.style.width='max-content';const key='tg2-oren-position-v1';let last=getPos(key);
- function adjust(){if(root.hidden)return;const r=button.getBoundingClientRect();if(last){last=position(root,last.x,last.y)}const b=button.getBoundingClientRect();if(!p.hidden){const pr=p.getBoundingClientRect(),x=b.left+b.width/2-pr.width/2,above=b.top-pr.height-10,below=b.bottom+10;position(p,x,above>=8?above:below+pr.height<=innerHeight-8?below:clamp(above,8,innerHeight-pr.height-8))}}
+ let fitChat=()=>{};
+ function adjust(){if(root.hidden)return;fitChat();const r=button.getBoundingClientRect();if(last){last=position(root,last.x,last.y)}const b=button.getBoundingClientRect();if(!p.hidden){const pr=p.getBoundingClientRect(),x=b.left+b.width/2-pr.width/2,above=b.top-pr.height-10,below=b.bottom+10;position(p,x,above>=8?above:below+pr.height<=innerHeight-8?below:clamp(above,8,innerHeight-pr.height-8))}}
  const header=p.querySelector('.oren-header'),close=header?.querySelector('[data-close]');
- if(header&&close){const resizeBtn=document.createElement('button');resizeBtn.type='button';resizeBtn.setAttribute('data-panel-resize','');header.insertBefore(resizeBtn,close);setupPanelSize(p,header,resizeBtn,'tg2-oren-size-v1',adjust)}
+ if(header&&close){const nw=document.createElement('button'),se=document.createElement('button'),footer=document.createElement('div');nw.type=se.type='button';nw.dataset.panelResize='nw';se.dataset.panelResize='se';nw.textContent='◤';se.textContent='◢';header.prepend(nw);footer.className='oren-resize-footer';footer.append(se);p.append(footer);fitChat=setupPanelResize(p,[nw,se],'tg2-oren-dimensions-v1',{minWidth:270,minHeight:360})}
  adjustOren=()=>{last=getPos(key)||last;adjust()};draggable(button,root,{key,suppress:true,update:()=>{last=getPos(key)||{x:root.getBoundingClientRect().left,y:root.getBoundingClientRect().top};adjust()}});new MutationObserver(adjustOren).observe(p,{attributes:true,attributeFilter:['hidden']});new MutationObserver(adjustOren).observe(root,{attributes:true,attributeFilter:['hidden']});adjust();
 }
-function resize(){restoreLaunch();if(!panel.hidden){const r=panel.getBoundingClientRect();position(panel,r.left,r.top)}adjustOren()}
+function resize(){restoreLaunch();fitCalc();if(!panel.hidden){const r=panel.getBoundingClientRect();position(panel,r.left,r.top)}adjustOren()}
 $('details').addEventListener('toggle',resize);window.addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);
 renderHistory();preview();updateAngle();updateMemory();sync();
 })();
