@@ -27,6 +27,37 @@ function searchIndex(index,input){
  const found=index.all.filter(v=>normalize(v.jp).includes(k)||normalize(v.y).includes(k)||normalize(v.id).includes(k)).sort((a,b)=>a.jp.length-b.jp.length);
  return {kind:found.length?'related':'none',items:found.slice(0,8),unknown:[]};
 }
+
+const examModeText=(id,jv,ja)=>{try{if(typeof LANG!=='undefined')return LANG==='ja'?ja:LANG==='jv'?jv:id;}catch(_){}return id;};
+function runningExamModes(){
+ const modes=[];
+ try{if(typeof bab!=='undefined'&&bab.mode==='q')modes.push(bab.chatMode||'serious');}catch(_){}
+ try{if(typeof exam!=='undefined'&&exam.mode==='q'&&!exam.submitted)modes.push(exam.chatMode||'serious');}catch(_){}
+ try{if(typeof window.tg2V1ExamModes==='function')modes.push(...window.tg2V1ExamModes());}catch(_){modes.push('serious');}
+ return modes;
+}
+window.tg2ExamChatNotify=()=>document.dispatchEvent(new Event('tg2-exam-state'));
+window.tg2ExamChatBadge=mode=>'<span class="tg2-exam-chat-badge" data-chat-mode="'+(mode==='study'?'study':'serious')+'">'+(mode==='study'?examModeText('Chatbot diizinkan','Chatbot diidini','チャットボット許可'):examModeText('Chatbot dilarang','Chatbot dilarang','チャットボット禁止'))+'</span>';
+window.tg2ChooseExamChat=function(onChoose){
+ if(document.getElementById('tg2-exam-chat-dialog'))return;
+ const T=examModeText, previous=document.activeElement, modal=document.createElement('dialog');
+ modal.id='tg2-exam-chat-dialog';modal.setAttribute('aria-labelledby','tg2-exam-chat-title');modal.setAttribute('aria-modal','true');
+ const ongoing=runningExamModes().length>0;
+ modal.innerHTML='<div class="tg2-exam-chat-inner"><h2 id="tg2-exam-chat-title">'+T('Pengaturan sebelum ujian','Setelan sadurunge ujian','試験前の設定')+'</h2>'+
+ (ongoing?'<p>'+T('Masih ada ujian yang berjalan. Selesaikan atau keluar dari ujian sebelumnya terlebih dahulu.','Isih ana ujian sing mlaku. Rampungna utawa metu saka ujian sadurunge dhisik.','進行中の試験があります。先に終了してください。')+'</p>':
+ '<p>'+T('Pilih izin chatbot. Pilihan terkunci sampai ujian selesai.','Pilih izin chatbot. Pilihan dikunci nganti ujian rampung.','チャットボットの使用許可を選択してください。試験中は変更できません。')+'</p>'+
+ '<button type="button" class="tg2-exam-chat-choice" data-chat-choice="study"><strong>💬 '+T('Mode Belajar — Chatbot diizinkan','Mode Sinau — Chatbot diidini','学習モード — チャットボット許可')+'</strong><span>'+T('Cari arti kotoba sambil mengerjakan soal.','Goleki arti kotoba sinambi nggarap soal.','問題を解きながら語彙を調べる。')+'</span></button>'+
+ '<button type="button" class="tg2-exam-chat-choice" data-chat-choice="serious"><strong>🔒 '+T('Mode Serius — Chatbot dilarang','Mode Serius — Chatbot dilarang','本番モード — チャットボット禁止')+'</strong><span>'+T('Latihan tanpa bantuan chatbot.','Latihan tanpa bantuan chatbot.','チャットボットなしで練習する。')+'</span></button>')+
+ '<button type="button" class="tg2-exam-chat-cancel" data-chat-choice="cancel">'+T('Batal','Batal','キャンセル')+'</button></div>';
+ let closed=false;function close(mode){if(closed)return;closed=true;if(modal.open&&typeof modal.close==='function')modal.close();modal.remove();previous?.focus?.();if(mode==='study'||mode==='serious')onChoose(mode);}
+ modal.addEventListener('cancel',e=>{e.preventDefault();close('cancel');});
+ modal.addEventListener('click',e=>{const b=e.target.closest('[data-chat-choice]');if(b)close(b.dataset.chatChoice);});
+ document.body.append(modal);if(typeof modal.showModal==='function')modal.showModal();else modal.setAttribute('open','');modal.querySelector('[data-chat-choice]')?.focus();
+};
+const examChatStyle=document.createElement('style');examChatStyle.textContent=
+ '#tg2-exam-chat-dialog{width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);margin:auto;padding:0;border:1px solid var(--line,#d1dce3);border-radius:18px;background:var(--card,#fff);color:var(--ink,#15283b);box-shadow:0 18px 70px #0005;z-index:2147483646;overflow:auto;font:inherit}#tg2-exam-chat-dialog::backdrop{background:#101e2bc0;backdrop-filter:blur(3px)}#tg2-exam-chat-dialog .tg2-exam-chat-inner{padding:20px;display:grid;gap:12px}#tg2-exam-chat-dialog h2{margin:0;font-size:1.25rem}#tg2-exam-chat-dialog p{margin:0;line-height:1.5;color:var(--muted,#526478)}#tg2-exam-chat-dialog button{font:inherit;cursor:pointer;min-height:44px}#tg2-exam-chat-dialog .tg2-exam-chat-choice{text-align:left;padding:14px;border:1px solid var(--line,#becbd4);background:var(--card,#fff);color:var(--ink,#15283b);border-radius:12px;display:grid;gap:5px;line-height:1.4}#tg2-exam-chat-dialog .tg2-exam-chat-choice:hover,#tg2-exam-chat-dialog button:focus-visible{outline:2px solid var(--accent,#dd7625);outline-offset:2px}#tg2-exam-chat-dialog .tg2-exam-chat-choice span{font-size:.88rem;color:var(--muted,#526478)}#tg2-exam-chat-dialog .tg2-exam-chat-cancel{border:0;background:transparent;color:var(--ink,#15283b);font-weight:600}.tg2-exam-chat-badge{display:inline-flex;align-items:center;font-size:.76rem;font-weight:700;border-radius:999px;padding:5px 10px;color:#7c3913;background:#fff0dc;white-space:normal}.tg2-exam-chat-badge[data-chat-mode=study]{color:#12613c;background:#def5e7}';
+document.head.append(examChatStyle);
+
 window.tg2OrenSetup=async function({client,uid}){
  if(document.getElementById('tg2-oren'))return;
  let entries=[],material=[];
@@ -52,11 +83,11 @@ window.tg2OrenSetup=async function({client,uid}){
  function append(text,user=false){const el=document.createElement('div');el.className='oren-message'+(user?' user':'');if(text)el.textContent=text;log.append(el);while(log.children.length>60)log.firstElementChild.remove();log.scrollTop=log.scrollHeight;return el;}
  function reset(){log.replaceChildren();append('Ketik kotoba Jepang, hiragana, romaji, utawa artinya. Kamus kilat menjawab dari materi TG2 yang sudah dimuat.');}
  function open(yes){panel.hidden=!yes;launch.setAttribute('aria-expanded',String(yes));if(yes)input.focus();else launch.focus();}
- function blocked(){if(!document.documentElement.classList.contains('tg2-signed-in'))return true;const tab=document.querySelector('nav [role=tab][aria-selected="true"]')?.dataset.tab;if(['exam','bab','v1-public','v1-private'].includes(tab))return true;try{if(window.tg2OrenExamActive?.())return true;if(typeof exam!=='undefined'&&exam.mode==='q'&&!exam.submitted)return true;}catch(_){}return false;}
- function sync(){const hide=blocked();root.hidden=hide;if(hide){panel.hidden=true;launch.setAttribute('aria-expanded','false');}}
+ function blocked(){return !document.documentElement.classList.contains('tg2-signed-in')||runningExamModes().some(m=>m!=='study');}
+ function sync(){const hide=blocked();root.hidden=hide;if(hide){panel.hidden=true;launch.setAttribute('aria-expanded','false');selected='';$('[data-selected]').disabled=true;}}
  const nav=document.querySelector('.wrap nav');if(nav)new MutationObserver(sync).observe(nav,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-selected']});new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['class']});document.addEventListener('tg2-exam-state',sync);sync();reset();state();
  launch.onclick=()=>{if(!blocked())open(panel.hidden);};$('[data-close]').onclick=()=>open(false);$('[data-clear]').onclick=reset;$('[data-local]').onclick=()=>{mode='local';state();input.focus();};$('[data-ai]').onclick=()=>{if(aiReady){mode='ai';state();input.focus();}};
- document.addEventListener('selectionchange',()=>{if(blocked())return;const sel=window.getSelection();const node=sel?.anchorNode?.parentElement;if(node?.closest('#materi,#vocab,#kanji')&&String(sel).trim()){selected=String(sel).trim().slice(0,1200);$('[data-selected]').disabled=false;}});
+ document.addEventListener('selectionchange',()=>{if(blocked())return;const sel=window.getSelection();const node=sel?.anchorNode?.parentElement;if(node?.closest('#materi,#vocab,#kanji,#babBox,#examBox,#v1-public .v1box,#v1-private .v1box')&&String(sel).trim()){selected=String(sel).trim().slice(0,1200);$('[data-selected]').disabled=false;}});
  $('[data-selected]').onclick=()=>{if(!blocked()&&selected){input.value=selected;input.focus();}};
  function entry(result){const el=append(result.kind==='exact'?locale('Hasil kamus TG2','Asil kamus TG2'):result.kind==='parts'?locale('Pecahan kosakata (bukan terjemahan kalimat penuh)','Pecahan kosakata (dudu jarwan ukara lengkap)'):result.kind==='related'?locale('Kosakata terkait','Kosakata sing cocog'):locale('Belum ditemukan dalam kamus TG2. Coba kata yang lebih pendek atau hiragana.','Durung ketemu neng kamus TG2. Coba tembung luwih cendhak utawa hiragana.'));
   for(const v of result.items){const row=document.createElement('div');row.className='oren-entry';const jp=document.createElement('strong');jp.lang='ja';jp.setAttribute('translate','no');jp.classList.add('notranslate');jp.textContent=v.jp;row.append(jp);if(v.y){const reading=document.createElement('div');reading.className='oren-read';reading.textContent=v.y+' · '+romaji(v.y);row.append(reading);}const desc=document.createElement('div');let meaning=v.id;if(idLang.value==='jv'&&typeof jaw==='function')meaning=jaw(v.id);desc.textContent=meaning;row.append(desc);
