@@ -256,17 +256,21 @@ function installMaterialTap(){
 function prepareStudyCode(code){
  if(MATERIAL_RELEASE!=='20261227-layout1')return code;
  const changes=[
- ["function startBab(ch){","function startBab(ch){window.tg2ChooseExamChat(mode=>startBabWithChat(ch,mode));}\nfunction startBabWithChat(ch,mode){\n  bab.chatMode=mode;"],
+["<p class=\"prompt\">${cur.rubyQ||esc(cur.q)}${trq('b'+bab.ch,cur)}</p>${cur.fig?`<div class=\"qfig\">${cur.fig}</div>`:''}","<p class=\"prompt\">${cur.rubyQ||esc(cur.q)}${trq('b'+bab.ch,cur)}</p>${cur.fig?`<div class=\"qfig\">${cur.fig}</div>`:''}${window.tg2ExamLiveReference(bab.chatMode,bab.referenceMode,()=>tg2ReferenceHTML(cur,bab.ch))}"],
+["<p class=\"prompt\">${esc(cur.q)}${trq('u'+exam.no,cur)}</p>${cur.fig?`<div class=\"qfig\">${cur.fig}</div>`:''}<div class=\"opts\">","<p class=\"prompt\">${esc(cur.q)}${trq('u'+exam.no,cur)}</p>${cur.fig?`<div class=\"qfig\">${cur.fig}</div>`:''}${window.tg2ExamLiveReference(exam.chatMode,exam.referenceMode,()=>tg2ReferenceHTML(cur,cur.bab))}<div class=\"opts\">"],
+["<div class=\"exam-actions\"><button class=\"btn\" data-bab=\"${bab.ch}\">","<details class=\"tg2-bab-refs\"><summary>${lx('Referensi materi semua soal','Referensi materi kabeh soal','全問題の教材参照')}</summary>${bab.list.map((q,i)=>`<div class=\"review-item\"><p><strong>${i+1}. ${esc(q.q)}</strong></p>${tg2ReferenceHTML(q,bab.ch)}</div>`).join('')}</details><div class=\"exam-actions\"><button class=\"btn\" data-bab=\"${bab.ch}\">"],
+["button.textContent=lx('← Kembali ke pembahasan','← Bali neng andharan','← 解説に戻る');","button.textContent=go.closest('[data-tg2-live-reference]')?lx('← Kembali ke soal','← Bali neng soal','← 問題に戻る'):lx('← Kembali ke pembahasan','← Bali neng andharan','← 解説に戻る');"],
+ ["function startBab(ch){","function startBab(ch){window.tg2ChooseExamChat((mode,refs)=>startBabWithChat(ch,mode,refs));}\nfunction startBabWithChat(ch,mode,refs){\n  bab.chatMode=mode;bab.referenceMode=window.tg2ExamReferenceAllowed(mode,refs);"],
  ["bab.ch=ch; bab.mode='q';","bab.ch=ch; bab.mode='q';window.tg2ExamChatNotify();"],
  ["bab.mode='menu';","bab.mode='menu';window.tg2ExamChatNotify();"],
  ["bab.mode='done';","bab.mode='done';window.tg2ExamChatNotify();"],
- ["<button class=\"chip\" type=\"button\" data-act=\"menu-bab\">","${window.tg2ExamChatBadge(bab.chatMode)}<button class=\"chip\" type=\"button\" data-act=\"menu-bab\">"],
- ["function startExam(n){","function startExam(n){window.tg2ChooseExamChat(mode=>startExamWithChat(n,mode));}\nfunction startExamWithChat(n,mode){\n  exam.chatMode=mode;"],
+ ["<button class=\"chip\" type=\"button\" data-act=\"menu-bab\">","${window.tg2ExamChatBadge(bab.chatMode,bab.referenceMode)}<button class=\"chip\" type=\"button\" data-act=\"menu-bab\">"],
+ ["function startExam(n){","function startExam(n){window.tg2ChooseExamChat((mode,refs)=>startExamWithChat(n,mode,refs));}\nfunction startExamWithChat(n,mode,refs){\n  exam.chatMode=mode;exam.referenceMode=window.tg2ExamReferenceAllowed(mode,refs);"],
  ["exam.started=true;\n  renderExam();","exam.started=true;window.tg2ExamChatNotify();\n  renderExam();"],
  ["stopExamClock();exam.mode='menu';","stopExamClock();exam.mode='menu';window.tg2ExamChatNotify();"],
  ["exam.submitted=true;exam.mode='done';","exam.submitted=true;exam.mode='done';window.tg2ExamChatNotify();"],
  ["exam.submitted=true;exam.studyMode=true;","exam.submitted=true;exam.studyMode=true;window.tg2ExamChatNotify();"],
- ["<div class=\"timer\" id=\"examTimer\">","${window.tg2ExamChatBadge(exam.chatMode)}<div class=\"timer\" id=\"examTimer\">"],
+ ["<div class=\"timer\" id=\"examTimer\">","${window.tg2ExamChatBadge(exam.chatMode,exam.referenceMode)}<div class=\"timer\" id=\"examTimer\">"],
  [
   "window.tg2NewExamBank({UJIAN,SOAL_BANK,TR,JV_BY_Q,VOCAB});",
   "// Recover legacy translations before generated banks reuse keys 41–50.\nfor(let pack=11;pack<=20;pack++)for(const item of UJIAN[pack]||[]){\n const k='u'+pack+'-'+item.id, old=TR['u'+(pack+30)+'-'+item.id];\n if(!TR[k]&&old?.q&&old.o?.length===item.o.length&&old.o.every(Boolean))TR[k]=old;\n}\nconst tg2Readings={'仕掛品':'しかけひん','動燃費':'どうねんひ','手指':'てゆび','パレート図':'パレートず','健康チェックリスト':'けんこうチェックリスト','ウェルシュ菌':'ウェルシュきん','バイオテロ法':'バイオテロほう','プラスチック新法':'プラスチックしんぽう'};\nfor(const v of VOCAB)if(Object.hasOwn(tg2Readings,v.jp))v.y=tg2Readings[v.jp];\nwindow.tg2NewExamBank({UJIAN,SOAL_BANK,TR,JV_BY_Q,VOCAB});\n{\n const rows=[],known=new Map();\n for(const [prefix,bank] of [['b',SOAL_BANK],['u',UJIAN]])for(const [num,items] of Object.entries(bank))for(const q of items){\n  const key=prefix+num+'-'+q.id,t=TR[key],signature=JSON.stringify([q.q,q.o,q.a]);\n  if(t?.q&&t.o?.length===q.o.length&&t.o.every(Boolean))known.set(signature,t);\n  else rows.push([key,signature]);\n }\n for(const [key,signature] of rows)if(known.has(signature))TR[key]={...known.get(signature),...TR[key]};\n}"
@@ -313,7 +317,7 @@ function prepareStudyCode(code){
  ],
  [
   "const convert=(q,key)=>({q:q.q,o:q.o,a:q.a,trans:",
-  "const convert=(q,key)=>({q:q.q,o:q.o,a:q.a,figure:q.fig?.startsWith('<table')?(()=>{const values=Array.from(q.fig.matchAll(/<t[hd]>([^<]*)<\\/t[hd]>/g),m=>m[1]);return values.length===8?{type:'table',headers:values.slice(0,4),rows:[values.slice(4)]}:undefined})():undefined,trans:"
+  "const convert=(q,key)=>({q:q.q,o:q.o,a:q.a,bab:q.bab,srcPages:q.srcPages,figure:q.fig?.startsWith('<table')?(()=>{const values=Array.from(q.fig.matchAll(/<t[hd]>([^<]*)<\\/t[hd]>/g),m=>m[1]);return values.length===8?{type:'table',headers:values.slice(0,4),rows:[values.slice(4)]}:undefined})():undefined,trans:"
  ],
  [
   "const opt=e.target.closest('.opt');if(opt){exam.answers[exam.i]=exam.list[exam.i].sh[Number(opt.dataset.n)].k;renderExam();return;}",
