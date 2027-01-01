@@ -1,0 +1,101 @@
+/* TG2 Inferno — original energy/fire motion; visual only, no study data. */
+html[data-tg2-motion="on"]{--tf-hot:#ff773d;--tf-gold:#ffe5a2;--tf-cool:var(--tg2-aura,#7eeaff);--tf-violet:var(--tg2-aura-alt,#b394ff)}
+html.tg2-signed-in[data-tg2-design][data-tg2-motion="on"] .wrap :is(aside nav button[role="tab"],#homeBtn,#dash .route,#dash .hero .go){
+  border-color:color-mix(in srgb,var(--tf-hot) 48%,var(--tf-cool))!important;
+  box-shadow:inset 0 1px 0 #ffdca977,inset 0 -2px 0 #ff793b52,0 0 11px #ff883b35,0 0 6px color-mix(in srgb,var(--tf-cool) 34%,transparent)!important;
+}
+html.tg2-signed-in[data-tg2-design][data-tg2-motion="on"] .wrap :is(aside nav button[aria-selected="true"],#homeBtn.active,#dash .hero .go){
+  color:#fff!important;background:linear-gradient(115deg,#24172f 0%,#613022 48%,#282448 100%)!important;
+  border-color:#ffcf85!important;box-shadow:inset 0 0 0 1px #ffe2a788,inset 0 0 16px #ff752e55,0 0 12px #ff8c4266,0 0 24px #ff5b251f!important;
+}
+html.tg2-signed-in[data-tg2-design][data-tg2-motion="on"] .wrap :is(aside nav button[aria-selected="true"],#homeBtn.active,#dash .hero .go)::after{
+  inset:1px;box-shadow:inset 0 0 0 1px #ffdc92,inset 0 -10px 18px #ff592d38;
+  background:linear-gradient(110deg,transparent 12%,#ffd37935 46%,transparent 76%);
+  animation:tfEmberPulse 2.7s ease-in-out infinite alternate;opacity:.7;
+}
+html.tg2-signed-in[data-tg2-design][data-tg2-motion="on"] .wrap #dash .route{position:relative;overflow:hidden}
+html.tg2-signed-in[data-tg2-design][data-tg2-motion="on"] .wrap #dash .route::before{
+  content:"";position:absolute;left:4%;right:4%;bottom:0;height:5px;border-radius:50%;pointer-events:none;
+  background:linear-gradient(90deg,transparent,#ff572f,#ffdfa0,var(--tf-cool),transparent);
+  box-shadow:0 -2px 13px 2px #ff7f45a6;opacity:.82;transform-origin:center;
+}
+html.tg2-signed-in[data-tg2-design][data-tg2-motion="on"] .wrap #dash .route i{
+  box-shadow:inset 0 1px 1px #fff5,0 0 14px #ff8b4755,0 0 7px color-mix(in srgb,var(--tf-cool) 40%,transparent)!important;
+  border-color:color-mix(in srgb,var(--tf-hot) 50%,var(--tf-cool))!important;
+}
+html.tg2-signed-in[data-tg2-design][data-tg2-motion="on"] .wrap.home #dash .route:nth-of-type(-n+5)::before{animation:tfEdgeFlow 3.7s ease-in-out infinite alternate}
+html.tg2-signed-in[data-tg2-design][data-tg2-motion="on"] .wrap.home #dash .route:nth-of-type(2n)::before{animation-delay:-1.8s}
+html.tg2-signed-in[data-tg2-design][data-tg2-motion="on"] .wrap.home #dash .route:nth-of-type(3n)::before{animation-delay:-2.6s}
+@keyframes tfEmberPulse{from{opacity:.28}to{opacity:.78}}
+@keyframes tfEdgeFlow{0%{opacity:.35;transform:scaleX(.56)}100%{opacity:1;transform:scaleX(1)}}
+@media(hover:hover) and (pointer:fine){
+ html.tg2-signed-in[data-tg2-design][data-tg2-motion="on"]:not([data-tg2-scrolling]) .wrap :is(aside nav button[role="tab"],#homeBtn,#dash .route,#dash .hero .go):not(:disabled):hover{
+  border-color:#ffe0a0!important;box-shadow:inset 0 0 0 1px #ffcf8c,inset 0 0 16px #ff9a4a30,0 0 24px #ff773f8c,0 0 10px color-mix(in srgb,var(--tf-cool) 35%,transparent)!important;
+ }
+ html.tg2-signed-in[data-tg2-design][data-tg2-motion="on"]:not([data-tg2-scrolling]) .wrap #dash .route:hover::before{animation:tfEdgeFlow .63s ease-in-out infinite alternate}
+}
+/* A local fire field in the dashboard hero, not a full-page repainted texture. */
+#tg2-inferno-field{display:none;position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1;contain:paint;border-radius:inherit}
+html.tg2-signed-in[data-tg2-design][data-tg2-motion="on"] .wrap.home #tg2-inferno-field{display:block}
+#tg2-inferno-field::before,#tg2-inferno-field::after{
+ content:"";position:absolute;pointer-events:none;bottom:-38%;width:68%;height:92%;border-radius:50%;
+ background:radial-gradient(ellipse at 50% 58%,#ffdb7577 0%,#ff7d3c70 23%,#cf3f3938 48%,transparent 70%);
+ transform-origin:50% 100%;animation:tfSolarFlare 6s ease-in-out infinite alternate;
+}
+#tg2-inferno-field::before{left:2%}
+#tg2-inferno-field::after{right:-5%;background:radial-gradient(ellipse at 50% 58%,#ffd18277 0%,#f75e3566 23%,#8b4eff35 48%,transparent 70%);animation-delay:-3s}
+#tg2-inferno-field i{position:absolute;bottom:3%;left:var(--tf-x);width:var(--tf-size);height:calc(var(--tf-size)*2.8);border-radius:50%;background:linear-gradient(#fff7cc,#ffc25b,#ff5d35);box-shadow:0 0 8px #ff8b47;opacity:0;animation:tfRise var(--tf-time) linear var(--tf-delay) infinite}
+@keyframes tfSolarFlare{0%{transform:translateX(-4%) scale(.94,.8);opacity:.65}100%{transform:translateX(6%) scale(1.08,1.12);opacity:1}}
+@keyframes tfRise{0%{opacity:0;transform:translate3d(0,0,0) rotate(-18deg) scale(.55)}15%{opacity:.9}70%{opacity:.64}100%{opacity:0;transform:translate3d(var(--tf-drift),-185px,0) rotate(27deg) scale(.15)}}
+/* Bounded burst: two shockwaves, cinders, tiny flares; fixed and click-through. */
+#tg2-click-fx-v4 .tf-burst{position:absolute;left:var(--tf-x);top:var(--tf-y);width:0;height:0;--tf-burst-hot:#ff9a52}
+#tg2-click-fx-v4 .tf-burst::before,#tg2-click-fx-v4 .tf-burst::after{
+ content:"";position:absolute;top:-24px;left:-24px;width:48px;height:48px;border-radius:50%;border:2px solid #ffe0a0;
+ box-shadow:0 0 16px #ff773b,inset 0 0 9px #ff9b49;animation:tfShock .6s cubic-bezier(.13,.64,.25,1) both;
+}
+#tg2-click-fx-v4 .tf-burst::after{border:1px solid var(--tf-cool);box-shadow:0 0 10px var(--tf-cool);animation-delay:.07s}
+#tg2-click-fx-v4 .tf-spark{position:absolute;left:-2px;top:-5px;width:4px;height:13px;border-radius:70% 70% 40% 40%;background:linear-gradient(#fff8cf,#ffc06f,#ff542c);box-shadow:0 0 8px #ff8c43;animation:tfSpark .63s cubic-bezier(.1,.68,.3,1) both}
+#tg2-click-fx-v4 .tf-spark:nth-of-type(3n){width:3px;height:8px;background:linear-gradient(#fff,var(--tf-cool));box-shadow:0 0 6px var(--tf-cool)}
+#tg2-click-fx-v4 .tf-core{position:absolute;left:-13px;top:-13px;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle,#fff9db,#ffb35b 25%,#ff632940 50%,transparent 72%);animation:tfFlash .35s ease-out both}
+@keyframes tfShock{0%{transform:scale(.13);opacity:.95}60%{opacity:.45}100%{transform:scale(2.5);opacity:0}}
+@keyframes tfSpark{0%{transform:rotate(var(--tf-angle)) translateY(-3px) scale(1.1);opacity:1}100%{transform:rotate(var(--tf-angle)) translateY(var(--tf-distance)) scale(.12);opacity:0}}
+@keyframes tfFlash{0%{transform:scale(.35);opacity:1}100%{transform:scale(2.4);opacity:0}}
+/* Portal transition: one lightweight sweep, no hiding or shifting study contents. */
+#tg2-click-fx-v4 .tf-portal{position:absolute;inset:0;overflow:hidden;pointer-events:none;animation:tfPortalLife .52s ease-out both}
+#tg2-click-fx-v4 .tf-portal::before{
+ content:"";position:absolute;top:-25%;bottom:-25%;width:min(32vw,270px);left:-35%;transform:skewX(-16deg);
+ background:linear-gradient(90deg,transparent,#ff602c0b,#ffac593a 44%,#ffe0a89c 49%,#fff2bdaa 50%,#76dfff52 54%,transparent 75%);
+ animation:tfPortalSweep .49s cubic-bezier(.18,.65,.28,1) both;
+}
+#tg2-click-fx-v4 .tf-portal::after{
+ content:"";position:absolute;inset:0;border:2px solid #ffbd7a66;box-shadow:inset 0 0 32px #ff713d44;animation:tfPortalRim .52s ease-out both;
+}
+#tg2-click-fx-v4 .tf-portal.tf-page::before{width:min(21vw,150px);opacity:.55;animation-duration:.39s}
+#tg2-click-fx-v4 .tf-portal.tf-page::after{opacity:.3}
+@keyframes tfPortalSweep{from{transform:translate3d(0,0,0) skewX(-16deg)}to{transform:translate3d(155vw,0,0) skewX(-16deg)}}
+@keyframes tfPortalLife{0%{opacity:.9}70%{opacity:.68}100%{opacity:0}}
+@keyframes tfPortalRim{from{opacity:.7}to{opacity:0}}
+html:is([data-tg2-scrolling],[data-tg2-page-hidden]) :is(#tg2-inferno-field,#tg2-inferno-field i,.wrap #dash .route)::before,
+html:is([data-tg2-scrolling],[data-tg2-page-hidden]) #tg2-inferno-field::after,
+html:is([data-tg2-scrolling],[data-tg2-page-hidden]) #tg2-inferno-field i{animation-play-state:paused!important}
+@media (hover:none),(pointer:coarse),(max-width:640px){
+ #tg2-inferno-field i:nth-child(n+7){display:none}
+ #tg2-inferno-field::after{animation:none}
+ html.tg2-signed-in[data-tg2-design][data-tg2-motion="on"] .wrap.home #dash .route:nth-of-type(n+3)::before{animation:none}
+ html.tg2-signed-in[data-tg2-design][data-tg2-motion="on"] .wrap #dash .route{box-shadow:inset 0 1px 0 #ffdca966,0 0 8px #ff883b30!important}
+ #tg2-click-fx-v4 .tf-spark{box-shadow:0 0 4px #ff8c43}
+ #tg2-click-fx-v4 .tf-portal::before{width:25vw}
+}
+@media(prefers-reduced-motion:reduce){
+ #tg2-inferno-field,#tg2-click-fx-v4{display:none!important}
+ html.tg2-signed-in[data-tg2-design][data-tg2-motion="on"] .wrap :is(#dash .route,aside nav button[aria-selected="true"],#homeBtn.active,#dash .hero .go)::after,
+ html.tg2-signed-in[data-tg2-design][data-tg2-motion="on"] .wrap #dash .route::before{animation:none!important}
+}
+
+/* Actual tapered flame tongues; only transform and opacity animate. */
+#tg2-inferno-field .tf-flame{position:absolute;left:var(--tf-left);bottom:-22px;width:var(--tf-width);height:var(--tf-height);border-radius:75% 25% 60% 40% / 85% 75% 25% 15%;transform-origin:50% 95%;
+ background:radial-gradient(ellipse at 50% 94%,#fff6b6bb 0%,#ffca6b99 20%,#ff6a3e66 39%,#b92d4b30 63%,transparent 75%);
+ animation:tfFlameDance var(--tf-speed) ease-in-out var(--tf-phase) infinite alternate;pointer-events:none}
+@keyframes tfFlameDance{0%{transform:skewX(-14deg) scale(.83,.7);opacity:.46}100%{transform:skewX(14deg) scale(1.1,1.18);opacity:.95}}
+html:is([data-tg2-scrolling],[data-tg2-page-hidden]) #tg2-inferno-field .tf-flame{animation-play-state:paused!important}
+@media(hover:none),(pointer:coarse),(max-width:640px){#tg2-inferno-field .tf-flame:nth-of-type(n+4){display:none}}
