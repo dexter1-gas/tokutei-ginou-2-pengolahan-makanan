@@ -279,7 +279,7 @@ window.tg2V1Setup=async function({client,uid}){
    ['緊急対応','5',/緊急時|応急措置|応急手当|消火器|火災|非常口|避難経路/],
    ['OSHMS','5',/OSHMS|OHSAS|労働安全衛生マネジメント/],
    ['労働災害','5',/労働災害|休業災害|度数率|強度率/],
-   ['HACCP','2',/HACCP|ハサップ|重要管理点|CCP|管理基準|モニタリング|フローダイアグラム|製造工程一覧図|改善措置|危害要因分析|7原則|12手順/],
+   ['HACCP','2',/HACCP|ハサップ|重要管理点|CCP|管理基準|モニタリング|フローダイアグラム|製造工程一覧図|改善措置|危害要因分析|7原則|12手順|記録と保存方法の設定/],
    ['危害要因','2',/危害要因|物理的危害|生物的危害|化学的危害|異物混入/],
    ['アレルゲン','23',/アレルゲン|アレルギー?|特定原材料/],
    ['食中毒','2',/食中毒|ノロウイルス|サルモネラ|カンピロバクター|黄色ブドウ|腸炎ビブリオ|ボツリヌス|ウェルシュ|アニサキス|ヒスタミン|寄生虫/],
@@ -314,6 +314,7 @@ window.tg2V1Setup=async function({client,uid}){
    ['日本の生活','1',/日本の生活|交通ルール|在留資格|永住/],
    ['フードディフェンス','6',/フードディフェンス|食品防御/],
    ['サプライチェーン','6',/サプライチェーン/],
+   ['認証規格','36',/ISO規格|ISO[0-9]{4,5}|第三者認証|FSSC22000|食品安全規格/],
    ['SDGs・ESG','6',/SDGS|ESG|デューデリジェンス|持続可能|社会的責任/]
   ];
   function pageContext(p){
@@ -347,9 +348,7 @@ window.tg2V1Setup=async function({client,uid}){
     if(body||!recorded||!declared.length)return null;
    }
    if(hits.length&&!relevant.length)return null;
-   const answer=norm(q.o[q.a]);
-   const inferred=topics.find(t=>t[2].test(answer));
-   if(!hits.length&&inferred&&active.includes(inferred)&&(!ch||inferred[1].includes(String(ch))))return inferred[0];
+   // An answer mentioning a topic cannot put an unrelated prompt in that group.
    // Unclassified questions need an actual distinctive phrase in the lesson.
    const words=stem.match(/[\p{Script=Han}]{3,}|[ァ-ヶー]{4,}|[A-Z]{3,}/gu)||[];
    const common=/^(食品工場|作業者|作業場|製造現場|飲食料品製造業|管理者|責任者|食品製造|選択肢|具体的|最適切|作業中|作業前|従業員|テキスト|トレーニング|チーム|ポイント|ストーリー|メンバー)$/;
