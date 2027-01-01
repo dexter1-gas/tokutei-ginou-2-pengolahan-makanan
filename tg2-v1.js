@@ -261,7 +261,109 @@ window.tg2V1Setup=async function({client,uid}){
    for(const [key,items] of [['public',pub],['private',privateOK?privateBanks:[]]])for(const b of items)if(Array.isArray(b.questions))rows.push({...b,key});
    return rows;
   }
+
+  // PDF page IDs match mSel. Printed page numbers start nine pages later.
+  const chapterOf=p=>p<10||p>147?0:p<30?1:p<62?2:p<94?3:p<120?4:p<142?5:6;
+  const norm=s=>refNorm(s).toUpperCase().replace(/[・･‐‑–—−-]/gu,'');
+  // Topic, applicable chapters, expressions in the Japanese prompt/lesson.
+  // Specific concepts precede generic wording such as "quality" or "worker".
+  const topics=[
+   ['KYT · 危険予知','5',/危険予知|KYT|KY活動|KYミーティング|4ラウンド|ラウンド[1-4]|第?[1-4]ラウンド/],
+   ['ヒヤリ・ハット','5',/ヒヤリハット|ハインリッヒ|ヒヤリと|ハッとした/],
+   ['設備点検','45',/設備点検|始業点検|終了時点検|作業前の点検|定期点検|法定点検/],
+   ['リスクアセスメント','5',/リスクアセスメント|リスク低減|リスクポイント|リスクレベル|リスクの見積|危険性[、とや]?有害性/],
+   ['ヒューマンエラー','5',/ヒューマンエラー|場面行動本能|危険軽視|近道行動|省略行動|集団欠陥/],
+   ['機械の安全','5',/フールプルーフ|フェールセーフ|安全カバー|インターロック|安全装置|危険源|挟まれ|巻き込まれ/],
+   ['保護具','5',/保護具|防護具|安全靴|保護眼鏡/],
+   ['熱中症','5',/熱中症|WBGT/],
+   ['緊急対応','5',/緊急時|応急措置|応急手当|消火器|火災|非常口|避難経路/],
+   ['OSHMS','5',/OSHMS|OHSAS|労働安全衛生マネジメント/],
+   ['労働災害','5',/労働災害|休業災害|度数率|強度率/],
+   ['HACCP','2',/HACCP|ハサップ|重要管理点|CCP|管理基準|モニタリング|フローダイアグラム|製造工程一覧図|改善措置|危害要因分析|7原則|12手順/],
+   ['危害要因','2',/危害要因|物理的危害|生物的危害|化学的危害|異物混入/],
+   ['アレルゲン','23',/アレルゲン|アレルギー?|特定原材料/],
+   ['食中毒','2',/食中毒|ノロウイルス|サルモネラ|カンピロバクター|黄色ブドウ|腸炎ビブリオ|ボツリヌス|ウェルシュ|アニサキス|ヒスタミン|寄生虫/],
+   ['衛生管理','2',/手洗い|作業者の衛生|作業服|健康チェック|一般衛生管理|SSOP/],
+   ['洗浄・殺菌','23',/洗浄|殺菌|洗剤|サニテーション|消毒/],
+   ['5S','25',/5S|整理[、とや]?整頓/],
+   ['トレーサビリティ','3',/トレ[ーイ]サビリティ|トレースバック|トレースフォワード|追跡可能性/],
+   ['PDCA・SDCA','13',/PDCA|SDCA/],
+   ['食品表示','3',/食品表示|消費期限|賞味期限|食品衛生法|計量法/],
+   ['検査・校正','3',/抜取|官能検査|代理特性|ATP|校正|計量器|はかり/],
+   ['標準偏差','34',/標準偏差|[3３]Σ|シグマ|分散/],
+   ['ヒストグラム','3',/ヒストグラム|度数分布/],
+   ['パレート図','3',/パレート図|累積比率/],
+   ['散布図','3',/散布図|相関/],
+   ['管理図','3',/管理図|管理限界|UCL|LCL/],
+   ['特性要因図','3',/特性要因図|魚の骨/],
+   ['グラフ','3',/円グラフ|帯グラフ|棒グラフ|折れ線グラフ|レーダーチャート|QCの?7/],
+   ['品質管理','3',/品質管理|品質保証|品質規格/],
+   ['歩留り','4',/歩留|ぶどまり|炊飯倍率/],
+   ['ボトルネック','4',/ボトルネック|隘路/],
+   ['人時生産性','4',/人時|工数|労働生産性/],
+   ['稼働率','4',/稼働率|稼働表|負荷時間|停止時間|チョコ停|可動率/],
+   ['原単位','4',/原単位/],
+   ['原価','4',/原価|労務費|材料費|製造費|不良コスト/],
+   ['設備管理','4',/設備管理|予防保全|事後保全|設備の保全|保全計画/],
+   ['生産管理','4',/生産管理|生産計画|納期管理|進捗管理|出来高|標準時間|仕掛品/],
+   ['食品ロス','46',/食品ロス|廃棄物|リサイクル/],
+   ['環境対策','46',/排水|環境対策|二酸化炭素|CO2|省エネ/],
+   ['ハラスメント','1',/ハラスメント|パワハラ|セクハラ/],
+   ['教育・指導','1',/OJT|OFFJT|教育訓練|指導教育|技能教育|知識教育|部下の指導/],
+   ['リーダーシップ','1',/リーダーシップ|コミュニケーション|職長の役割|職長の業務/],
+   ['日本の生活','1',/日本の生活|交通ルール|在留資格|永住/],
+   ['フードディフェンス','6',/フードディフェンス|食品防御/],
+   ['サプライチェーン','6',/サプライチェーン/],
+   ['SDGs・ESG','6',/SDGS|ESG|デューデリジェンス|持続可能|社会的責任/]
+  ];
+  function pageContext(p){
+   const jp=box.querySelector('.mtext')?.cloneNode(true);
+   jp?.querySelectorAll('rt,rp,.am,button,script,style').forEach(n=>n.remove());
+   const body=norm(jp?.textContent);
+   const active=topics.filter(t=>t[2].test(body));
+   // These spreads contain distinct sections. Keep them separate even if
+   // text is missing from a table or an illustration.
+   const focus=p===126?[0,2]:p===127?[0,1]:null;
+   return {p,ch:chapterOf(p),body,active:focus?focus.map(i=>topics[i]):active,focus};
+  }
+  function practiceTopic(q,b,ctx,recorded){
+   const {ch,body,active,focus}=ctx;
+   const declared=[q.bab,q.chapter,b.kind==='chapter'?b.chapter:null].map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=6);
+   if(ch&&declared.some(n=>n!==ch))return null;
+   const stem=norm(q.q)+' '+norm(q.figure?.title);
+   const hits=topics.filter(t=>t[2].test(stem));
+   // Never infer a different discipline from a distractor or the answer alone.
+   if(ch&&hits.some(t=>(t[0]==='HACCP'||t===topics[0])&&!t[1].includes(String(ch))))return null;
+   if(focus){
+    if(hits.some(t=>t[0]==='HACCP'))return null;
+    const match=active.find(t=>hits.includes(t));
+    return match?match[0]:null;
+   }
+   const relevant=hits.filter(t=>!ch||t[1].includes(String(ch)));
+   if(relevant.length){
+    const main=relevant[0];
+    if(active.includes(main))return main[0];
+    // An explicit but unrelated subject overrides a noisy page reference.
+    if(body||!recorded||!declared.length)return null;
+   }
+   if(hits.length&&!relevant.length)return null;
+   const answer=norm(q.o[q.a]);
+   const inferred=topics.find(t=>t[2].test(answer));
+   if(!hits.length&&inferred&&active.includes(inferred)&&(!ch||inferred[1].includes(String(ch))))return inferred[0];
+   // Unclassified questions need an actual distinctive phrase in the lesson.
+   const words=stem.match(/[\p{Script=Han}]{3,}|[ァ-ヶー]{4,}|[A-Z]{3,}/gu)||[];
+   const common=/^(食品工場|作業者|作業場|製造現場|飲食料品製造業|管理者|責任者|食品製造|選択肢|具体的|最適切|作業中|作業前|従業員|テキスト|トレーニング|チーム|ポイント|ストーリー|メンバー)$/;
+   if(words.some(w=>!common.test(w)&&body.includes(w))||
+      (recorded&&declared.length&&!body))return 'page';
+   return null;
+  }
+
   function resolve(q,b){
+   const stem=norm(q.q);
+   if(topics[0][2].test(stem)&&!topics.find(t=>t[0]==='HACCP')[2].test(stem)){
+    const recorded=Array.isArray(q.srcPages)?q.srcPages.map(Number):[];
+    return {kind:'related',pages:[126,127],exact:recorded};
+   }
    if(b.key==='private')return privateResolveReference(q,b.chapter);
    try{if(typeof tg2ResolveReference==='function'){const ref=tg2ResolveReference(q,b.chapter);if(ref?.kind==='recorded'||ref?.kind==='related')return ref;}}catch(_){}
    return privateResolveReference(q,b.chapter);
@@ -283,9 +385,11 @@ window.tg2V1Setup=async function({client,uid}){
       const source={title:b.title||b.bank_id||'',number:i+1};
       for(const p of new Set((ref.pages||[]).map(Number))){
        if(!Number.isInteger(p)||p<1||p>165)continue;
+       const ch=chapterOf(p);
+       if(ch&&[q.bab,q.chapter,b.kind==='chapter'?b.chapter:null].map(Number).some(n=>Number.isInteger(n)&&n>=1&&n<=6&&n!==ch))continue;
        const key=p+'|'+fingerprint;
        if(unique.has(key)){unique.get(key).sources.push(source);continue;}
-       const entry={q,b,kind:ref.kind,sources:[source]};
+       const entry={q,b,kind:ref.exact?.includes(p)?'recorded':ref.kind,sources:[source]};
        unique.set(key,entry);if(!result.has(p))result.set(p,[]);result.get(p).push(entry);
       }
      }
@@ -305,15 +409,24 @@ window.tg2V1Setup=async function({client,uid}){
   button.addEventListener('click',async()=>{
    if(examRunning()){alert(tr('Selesaikan atau keluar dari ujian yang sedang berjalan sebelum membuka latihan materi.','Rampungna utawa metu saka ujian sing lagi mlaku dhisik.','実施中の試験を終了してから教材練習を開いてください。'));return;}
    const p=currentPage();if(!p||document.getElementById('tg2-practice-dialog'))return;
+   const ctx=pageContext(p);
    const dialog=document.createElement('dialog');dialog.id='tg2-practice-dialog';dialog.setAttribute('aria-label',tr('Soal terkait materi','Soal sing cocog karo materi','関連問題'));
    document.body.append(dialog);
    let closed=false;dialog.addEventListener('close',()=>{closed=true;dialog.remove();button.focus();},{once:true});
    dialog.addEventListener('cancel',()=>{closed=true;});
    const close=tr('Kembali ke materi','Bali neng materi','教材に戻る');
-   const head=()=>'<div class="mp-row"><strong>'+esc(pageName(p))+'</strong><button type="button" class="chip" data-mp="close">← '+esc(close)+'</button></div>';
+   const head=()=>'<div class="mp-row"><strong>'+esc((ctx.ch?tr('Bab ','Bab ','第')+ctx.ch+(lang()==='ja'?'章':'')+' · ':'')+pageName(p))+'</strong><button type="button" class="chip" data-mp="close">← '+esc(close)+'</button></div>';
    dialog.innerHTML=head()+'<p role="status">'+esc(tr('Mencari soal berdasarkan referensi halaman…','Nggoleki soal adhedhasar referensi kaca…','ページ参照から関連問題を検索中…'))+'</p>';
    dialog.showModal();
    let all=[],category='chapter',access='all',limit=30,selected=null,choice=null,visible=[];
+   let topic='',choices=[];
+   const topicLabel=t=>t==='page'?tr('Lainnya di halaman ini','Liyane ing kaca iki','その他の関連問題'):t;
+   function topicMenu(){
+    if(!choices.length)return '';
+    return '<div class="mp-row" style="margin:12px 0;justify-content:flex-start"><strong>'+esc(tr('Topik','Topik','テーマ'))+'</strong>'+choices.map((t,i)=>'<button type="button" class="chip" data-mp-topic="'+i+'" aria-pressed="'+(topic===t)+'">'+esc(topicLabel(t))+'</button>').join('')+'</div>';
+   }
+   const filtered=()=>all.filter(e=>e.topic===topic&&(access==='all'||e.b.key===access));
+   function resetCategory(){const rows=filtered();if(!rows.some(e=>e.b.kind===category))category=rows[0]?.b.kind||'chapter';limit=30;}
    function render(){
     if(closed)return;
     if(examRunning()){dialog.close();return;}
@@ -325,16 +438,17 @@ window.tg2V1Setup=async function({client,uid}){
      dialog.innerHTML=head()+'<div class="mp-row"><button type="button" class="chip" data-mp="list">← '+esc(tr('Daftar soal','Dhaptar soal','問題一覧'))+'</button><small class="mp-muted">'+esc(sourceName(e))+'</small></div><h2>'+esc(sourceText(e.sources[0]))+'</h2>'+(others.length?'<details><summary>'+esc(tr('Juga ada di ','Uga ana ing ','他の出題元 ')+others.length)+'</summary><p>'+others.map(s=>esc(sourceText(s))).join('<br>')+'</p></details>':'')+figure+'<p class="mp-question" translate="no">'+esc(q.q)+'</p><div class="mp-list">'+q.o.map((o,k)=>'<button type="button" class="mp-item '+(checked&&k===q.a?'mp-correct':checked&&k===choice?'mp-wrong':'')+'" data-mp-answer="'+k+'" '+(checked?'disabled':'')+'><span translate="no">'+String.fromCharCode(65+k)+'. '+esc(o)+'</span></button>').join('')+'</div>'+(checked?'<div class="mp-result" role="status"><strong>'+esc(choice===q.a?tr('Benar!','Bener!','正解！'):tr('Belum tepat.','Durung pas.','不正解。'))+'</strong><p>'+esc(tr('Kunci: ','Kunci: ','正解: ')+String.fromCharCode(65+q.a)+'. '+q.o[q.a])+'</p>'+(explanation?'<p>'+esc(explanation)+'</p>':'')+'</div>':'')+'<div class="mp-row"><button class="chip" type="button" data-mp="prev" '+(visible.indexOf(e)<=0?'disabled':'')+'>'+esc(tr('Soal sebelumnya','Soal sadurunge','前の問題'))+'</button><button class="btn" type="button" data-mp="next" '+(visible.indexOf(e)>=visible.length-1?'disabled':'')+'>'+esc(tr('Soal berikutnya','Soal sabanjure','次の問題'))+'</button></div>';
      return;
     }
-    const matches=all.filter(e=>access==='all'||e.b.key===access);
+    const matches=filtered();
     visible=matches.filter(e=>e.b.kind===category);
-    dialog.innerHTML=head()+'<h2>'+esc(tr('Soal terkait halaman ini','Soal sing cocog karo kaca iki','このページの関連問題'))+'</h2><p class="mp-muted">'+esc(tr('Latihan bebas tanpa timer; tidak mengubah hasil ujian. Saran topik bukan rujukan pasti.','Latihan bebas tanpa timer; ora ngowahi asil ujian. Saran topik dudu rujukan pasti.','時間制限なし。試験結果には影響しません。提案は確定参照ではありません。'))+'</p>'+(privateStatus?'<p class="mp-muted" role="status">'+esc(privateStatus)+'</p>':'')+'<div class="mp-row"><button type="button" class="chip" data-mp-kind="chapter" aria-pressed="'+(category==='chapter')+'">'+esc(tr('Soal Bab','Soal Bab','章別問題'))+' ('+matches.filter(e=>e.b.kind==='chapter').length+')</button><button type="button" class="chip" data-mp-kind="simulation" aria-pressed="'+(category==='simulation')+'">'+esc(tr('Simulasi Ujian','Simulasi Ujian','模擬試験'))+' ('+matches.filter(e=>e.b.kind==='simulation').length+')</button></div><div class="mp-row"><label>'+esc(tr('Sumber','Sumber','出題元'))+' <select data-mp-access>'+[['all',tr('Semua','Kabeh','すべて')],['normal',tr('Bank reguler','Bank reguler','通常問題')],['public','V1 '+tr('Publik','Publik','共通')],...(privateOK?[['private','V1 '+tr('Pribadi','Pribadi','個人用')]]:[])].map(([k,t])=>'<option value="'+k+'" '+(access===k?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select></label><small class="mp-muted">'+visible.length+' '+esc(tr('soal','soal','問'))+'</small></div><div class="mp-list">'+visible.slice(0,limit).map((e,i)=>'<button type="button" class="mp-item" data-mp-item="'+i+'"><strong>'+esc(sourceText(e.sources[0]))+'</strong><span class="mp-muted">'+esc(sourceName(e)+' · '+(e.kind==='recorded'?tr('Rujukan tercatat','Rujukan kacathet','登録済み参照'):tr('Saran topik','Saran topik','関連提案'))+(e.sources.length>1?' · +'+(e.sources.length-1):''))+'</span><span translate="no">'+esc(e.q.q.length>140?e.q.q.slice(0,140)+'…':e.q.q)+'</span></button>').join('')+'</div>'+(visible.length>limit?'<button type="button" class="chip" data-mp="more">'+esc(tr('Tampilkan lebih banyak','Tampilke liyane','さらに表示'))+'</button>':'')+(!visible.length?'<p role="status">'+esc(tr('Belum ada soal dengan referensi halaman ini untuk pilihan tersebut.','Durung ana soal kanthi referensi kaca iki ing pilihan mau.','この条件ではページに関連する問題がありません。'))+'</p>':'');
+    dialog.innerHTML=head()+'<h2>'+esc(tr('Soal terkait halaman ini','Soal sing cocog karo kaca iki','このページの関連問題'))+'</h2><p class="mp-muted">'+esc(tr('Latihan bebas tanpa timer; tidak mengubah hasil ujian. Saran topik bukan rujukan pasti.','Latihan bebas tanpa timer; ora ngowahi asil ujian. Saran topik dudu rujukan pasti.','時間制限なし。試験結果には影響しません。提案は確定参照ではありません。'))+'</p>'+topicMenu()+(privateStatus?'<p class="mp-muted" role="status">'+esc(privateStatus)+'</p>':'')+'<div class="mp-row"><button type="button" class="chip" data-mp-kind="chapter" aria-pressed="'+(category==='chapter')+'">'+esc(tr('Soal Bab','Soal Bab','章別問題'))+' ('+matches.filter(e=>e.b.kind==='chapter').length+')</button><button type="button" class="chip" data-mp-kind="simulation" aria-pressed="'+(category==='simulation')+'">'+esc(tr('Simulasi Ujian','Simulasi Ujian','模擬試験'))+' ('+matches.filter(e=>e.b.kind==='simulation').length+')</button></div><div class="mp-row"><label>'+esc(tr('Sumber','Sumber','出題元'))+' <select data-mp-access>'+[['all',tr('Semua','Kabeh','すべて')],['normal',tr('Bank reguler','Bank reguler','通常問題')],['public','V1 '+tr('Publik','Publik','共通')],...(privateOK?[['private','V1 '+tr('Pribadi','Pribadi','個人用')]]:[])].map(([k,t])=>'<option value="'+k+'" '+(access===k?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select></label><small class="mp-muted">'+visible.length+' '+esc(tr('soal','soal','問'))+'</small></div><div class="mp-list">'+visible.slice(0,limit).map((e,i)=>'<button type="button" class="mp-item" data-mp-item="'+i+'"><strong>'+esc(sourceText(e.sources[0]))+'</strong><span class="mp-muted">'+esc(sourceName(e)+' · '+(e.kind==='recorded'?tr('Rujukan tercatat','Rujukan kacathet','登録済み参照'):tr('Saran topik','Saran topik','関連提案'))+(e.sources.length>1?' · +'+(e.sources.length-1):''))+'</span><span translate="no">'+esc(e.q.q.length>140?e.q.q.slice(0,140)+'…':e.q.q)+'</span></button>').join('')+'</div>'+(visible.length>limit?'<button type="button" class="chip" data-mp="more">'+esc(tr('Tampilkan lebih banyak','Tampilke liyane','さらに表示'))+'</button>':'')+(!visible.length?'<p role="status">'+esc(tr('Belum ada soal dengan referensi halaman ini untuk pilihan tersebut.','Durung ana soal kanthi referensi kaca iki ing pilihan mau.','この条件ではページに関連する問題がありません。'))+'</p>':'');
    }
-   dialog.addEventListener('change',e=>{if(e.target.matches('[data-mp-access]')){access=e.target.value;limit=30;render();}});
+   dialog.addEventListener('change',e=>{if(e.target.matches('[data-mp-access]')){access=e.target.value;resetCategory();render();}});
    dialog.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b||!dialog.contains(b))return;
     if(b.dataset.mp==='close'){dialog.close();return;}
     if(examRunning()){dialog.close();return;}
-    if(b.dataset.mpKind){category=b.dataset.mpKind;limit=30;render();}
+    if(b.dataset.mpTopic!==undefined){topic=choices[Number(b.dataset.mpTopic)];resetCategory();render();dialog.scrollTop=0;}
+    else if(b.dataset.mpKind){category=b.dataset.mpKind;limit=30;render();}
     else if(b.dataset.mpItem!==undefined){selected=visible[Number(b.dataset.mpItem)];choice=null;render();dialog.scrollTop=0;}
     else if(b.dataset.mpAnswer!==undefined&&selected&&choice===null){choice=Number(b.dataset.mpAnswer);render();}
     else if(b.dataset.mp==='list'){selected=null;choice=null;render();dialog.scrollTop=0;}
@@ -344,8 +458,14 @@ window.tg2V1Setup=async function({client,uid}){
    try{
     if(privateOK&&(!privateBanks.length||privateLoading))await loadPrivate();
     if(closed)return;
-    all=(await getIndex()).get(p)||[];
-    if(!all.some(e=>e.b.kind==='chapter'))category='simulation';
+    const candidates=(await getIndex()).get(p)||[];
+    all=candidates.map(e=>({...e,topic:practiceTopic(e.q,e.b,ctx,e.kind==='recorded')})).filter(e=>e.topic);
+    choices=[...new Set(all.map(e=>e.topic))];
+    if(ctx.focus&&!choices.includes(topics[0][0]))choices.unshift(topics[0][0]);
+    const rank=t=>t==='page'?1e6:ctx.active.indexOf(topics.find(x=>x[0]===t));
+    choices.sort((a,b)=>ctx.focus?rank(a)-rank(b):a==='page'?1:b==='page'?-1:all.filter(e=>e.topic===b).length-all.filter(e=>e.topic===a).length);
+    topic=choices[0]||'';
+    resetCategory();
     render();
    }catch(err){console.warn('Material practice lookup failed',err);if(!closed)dialog.innerHTML=head()+'<p role="alert">'+esc(tr('Soal tidak dapat dimuat. Tutup dan coba lagi.','Soal ora bisa dimuat. Tutup lan coba maneh.','問題を読み込めません。再度お試しください。'))+'</p>';}
   });
