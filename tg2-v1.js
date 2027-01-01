@@ -57,7 +57,7 @@ window.tg2V1Setup=async function({client,uid}){
  const accessLabel=p=>p?lx('V1 Pribadi','V1 Pribadi','V1 個人用'):lx('V1 Publik','V1 Publik','V1 共通');
  const pub=window.tg2V1Public||[];
  const style=document.createElement('style');style.textContent='.v1box .v1grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:16px 0}.v1box .v1tile{text-align:left;border:1px solid var(--line);color:var(--ink);background:var(--card);padding:14px;border-radius:14px;cursor:pointer;font:inherit}.v1box .v1tile:hover{border-color:var(--accent)}.v1box .v1tile strong{display:block}.v1box .v1tile small{color:var(--muted)}.v1box .v1heading{margin:0 0 8px}.v1box .v1meta{color:var(--muted);font-size:.88rem}.v1box .v1review{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}.v1box .v1review p{margin:6px 0}.v1box .v1review .good{color:#14805c;font-weight:700}.v1box .v1review .bad{color:#cb5353;font-weight:700}.v1box .v1nums{display:flex;flex-wrap:wrap;gap:5px;margin:14px 0}.v1box .v1nums button{min-width:34px}.v1box .v1nums button[aria-pressed=true]{outline:2px solid var(--indigo)}.v1box .v1nums button.answered{background:#19765c;color:#fff}.v1box .v1import{margin:14px 0;display:grid;gap:8px}.v1box pre{white-space:pre-wrap;word-break:break-word;font-size:12px}.v1box .v1row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.v1box .v1calc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0}.v1box .v1calc input{max-width:100px;width:100%}.v1box .v1calc output{font-weight:700}';style.textContent+='.v1figure{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden}.v1figure figcaption{font-weight:700;margin-bottom:8px}.v1figure-svg{width:100%;max-height:360px;display:block}.v1figure-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}.v1figure-pair .v1figure{margin:0}.v1legend{display:flex;flex-wrap:wrap;gap:8px;font-size:.85rem}.v1table-wrap{overflow:auto}.v1figure table{border-collapse:collapse;width:100%;font-size:.95rem}.v1figure th,.v1figure td{border:1px solid var(--line);padding:7px;text-align:center;white-space:nowrap}.v1box .prompt,.v1review strong{white-space:pre-line}';style.textContent+=' .v1-private-ref{margin-top:12px}.v1-private-ref .v1-ref-main{background:var(--accent,var(--indigo,#2563eb));color:#fff;border-color:transparent;font-weight:700;padding:10px 13px;min-height:44px;text-align:left;white-space:normal}.v1-private-ref .tg2-ref-pages{gap:8px;flex-wrap:wrap}';document.head.append(style);
- let privateOK=false,privateBanks=[],active='public',privateLoading=false,privateStatus='',timer=null;
+ let privateOK=false,privateBanks=[],active='public',privateLoading=false,privateStatus='',timer=null,privateLoadPromise=null;
  const state={public:{kind:null,run:null},private:{kind:null,run:null}};
  window.tg2V1ExamModes=()=>Object.values(state).filter(s=>s.run&&!s.run.done).map(s=>s.run.chatMode||'serious');
  const notifyOren=()=>document.dispatchEvent(new Event('tg2-exam-state'));
@@ -66,9 +66,11 @@ window.tg2V1Setup=async function({client,uid}){
  const panel=document.createElement('section');panel.className='panel';panel.id='v1-'+key;if(priv){panel.setAttribute('translate','no');panel.classList.add('notranslate');}panel.setAttribute('role','tabpanel');panel.innerHTML='<div class="card v1box"></div>';main.insertBefore(panel,main.querySelector('.foot'));button.addEventListener('click',()=>{active=key;nav.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b===button));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p===panel));render(key);if(priv&&!privateBanks.length&&!privateLoading)loadPrivate();});panel.addEventListener('click',e=>click(key,e));return button;}
  add('public');render('public');
  async function loadPrivate(){
-  if(!privateOK||privateLoading)return;privateLoading=true;render('private');
+  if(!privateOK)return;if(privateLoadPromise)return privateLoadPromise;privateLoading=true;render('private');
+   privateLoadPromise=(async()=>{
   try{const {data,error}=await client.from('tg2_v1_banks').select('bank_id,kind,title,chapter,exam_date,duration_minutes,questions').eq('owner_id',uid).order('kind').order('bank_id');if(error)throw error;privateBanks=data||[];privateStatus='';}catch(_){privateStatus=lx('Tidak bisa memuat bank pribadi.','Bank pribadi ora bisa dimuat.','個人用バンクを読み込めません。');}
-  finally{privateLoading=false;render('private');}
+  finally{privateLoading=false;privateLoadPromise=null;render('private');}
+  })();return privateLoadPromise;
  }
  const ready=await client.from('tg2_v1_access').select('owner_id').eq('owner_id',uid).maybeSingle();
  if(!ready.error&&ready.data?.owner_id===uid){privateOK=true;add('private');render('private');}
@@ -224,6 +226,132 @@ window.tg2V1Setup=async function({client,uid}){
  return {owner_id:uid,bank_id:id,kind:b.kind,title:str(b.title,160),chapter:ch,exam_date:date,duration_minutes:m,questions};}
  if(privateOK)document.getElementById('v1-private').addEventListener('change',async e=>{const input=e.target.closest('[data-v1-file]');if(!input?.files?.[0])return;const file=input.files[0];if(!confirm(lx('Saya memiliki izin menyimpan file ini untuk penggunaan pribadi. Lanjutkan impor?','Aku duwe izin nyimpen file iki kanggo pribadi. Terusna impor?','個人利用の許可があります。インポートしますか？'))){input.value='';return;}
  try{if(file.size>8*1024*1024)throw Error('too large');const raw=JSON.parse(await file.text());if(!Array.isArray(raw.banks)||!raw.banks.length||raw.banks.length>100)throw Error('invalid banks');const rows=raw.banks.map(cleanBank);if(new Set(rows.map(r=>r.bank_id)).size!==rows.length)throw Error('duplicate ids');const {error}=await client.from('tg2_v1_banks').upsert(rows,{onConflict:'owner_id,bank_id'});if(error)throw error;await loadPrivate();privateStatus=lx('Impor berhasil.','Impor kasil.','インポート成功。');}catch(_){privateStatus=lx('Impor gagal. Periksa format dan ukuran file.','Impor gagal. Priksa format lan ukuran file.','インポートに失敗しました。形式とサイズを確認してください。');}render('private');});
+
+ // Bidirectional references: practice existing questions from the currently open material page.
+ function installMaterialPractice(){
+  const panel=document.getElementById('materi'),box=document.getElementById('matBox');
+  if(!panel||!box||document.getElementById('tg2-material-practice'))return;
+  const style=document.createElement('style');
+  style.textContent='#tg2-material-practice{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px 14px;margin:0 0 10px;border:1px solid var(--line,#64748b);border-radius:13px;background:var(--card,#fff);color:var(--ink,#172033)}#tg2-material-practice button{min-height:44px}#tg2-practice-dialog{box-sizing:border-box;width:min(820px,calc(100% - 24px));max-height:90vh;max-height:90dvh;overflow:auto;padding:clamp(12px,3vw,24px);border:1px solid var(--line,#64748b);border-radius:18px;background:var(--card,#fff);color:var(--ink,#172033);box-shadow:0 24px 80px #0007;overscroll-behavior:contain}#tg2-practice-dialog::backdrop{background:#081225b0}#tg2-practice-dialog .mp-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}#tg2-practice-dialog h2{margin:8px 0;font-size:1.25rem}#tg2-practice-dialog button{min-height:44px;white-space:normal}#tg2-practice-dialog .mp-list{display:grid;gap:8px;margin:12px 0}#tg2-practice-dialog .mp-item{display:grid;gap:5px;width:100%;text-align:left;border:1px solid var(--line,#64748b);border-radius:12px;padding:12px;background:var(--card,#fff);color:inherit;cursor:pointer;overflow-wrap:anywhere}#tg2-practice-dialog .mp-item:hover,#tg2-practice-dialog [aria-pressed=true]{outline:2px solid var(--accent,#16857e);outline-offset:-2px}#tg2-practice-dialog .mp-muted{color:var(--muted,#64748b);font-size:.85rem}#tg2-practice-dialog .mp-question{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1.05rem;line-height:1.7}#tg2-practice-dialog .mp-correct{border:2px solid #16845b!important}#tg2-practice-dialog .mp-wrong{border:2px solid #c34d4d!important}#tg2-practice-dialog .mp-result{padding:12px;border:1px solid var(--line,#64748b);border-radius:10px;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}#tg2-practice-dialog .qfig{max-width:100%;overflow:auto}#tg2-practice-dialog .qfig img{max-width:100%;height:auto}#tg2-practice-dialog .qfig svg{max-width:100%;height:auto}';
+  document.head.append(style);
+  const bar=document.createElement('div');bar.id='tg2-material-practice';
+  const caption=document.createElement('strong'),button=document.createElement('button');
+  button.type='button';button.className='btn';bar.append(caption,button);box.before(bar);
+  const currentPage=()=>Number(document.getElementById('mSel')?.value)||0;
+  const pageName=p=>lx('Halaman ','Kaca ','ページ ')+(p>9?p-9:p)+(p>9?' · PDF '+p:'');
+  const tr=(id,jv,ja)=>lx(id,jv,ja);
+  function syncBar(){caption.textContent=tr('Latihan terkait materi','Latihan sing cocog karo materi','教材に関連する練習');button.textContent=tr('Buka soal terkait →','Bukak soal sing cocog →','関連問題を開く →');button.disabled=!currentPage();}
+  syncBar();
+  document.addEventListener('tg2-language',syncBar);
+  document.addEventListener('change',e=>{if(e.target.id==='mSel')syncBar();});
+  const mo=new MutationObserver(syncBar);mo.observe(box,{childList:true});
+  function examRunning(){
+   try{if(typeof bab!=='undefined'&&bab.mode==='q')return true;}catch(_){}
+   try{if(typeof exam!=='undefined'&&exam.mode==='q'&&!exam.submitted)return true;}catch(_){}
+   return Object.values(state).some(s=>s.run&&!s.run.done);
+  }
+  let indexCache=null,privateSeen=null,building=null,indexGeneration=0;
+  document.addEventListener('tg2-language',()=>{indexCache=null;});
+  function banks(){
+   const rows=[];
+   // V1 banks already contain the original chapter/simulation collections. Include newer normal banks as well.
+   const addNormal=(source,kind)=>{for(const [num,qs] of Object.entries(source||{}))if(Array.isArray(qs))rows.push({key:'normal',kind,title:kind==='chapter'?tr('Bab ','Bab ','第')+num:tr('Paket ujian ','Paket ujian ','試験セット ')+num,chapter:kind==='chapter'?Number(num):null,questions:qs});};
+   try{if(typeof SOAL_BANK!=='undefined')addNormal(SOAL_BANK,'chapter');}catch(_){}
+   try{if(typeof UJIAN!=='undefined')addNormal(UJIAN,'simulation');}catch(_){}
+   for(const [key,items] of [['public',pub],['private',privateOK?privateBanks:[]]])for(const b of items)if(Array.isArray(b.questions))rows.push({...b,key});
+   return rows;
+  }
+  function resolve(q,b){
+   if(b.key==='private')return privateResolveReference(q,b.chapter);
+   try{if(typeof tg2ResolveReference==='function'){const ref=tg2ResolveReference(q,b.chapter);if(ref?.kind==='recorded'||ref?.kind==='related')return ref;}}catch(_){}
+   return privateResolveReference(q,b.chapter);
+  }
+  async function getIndex(){
+   if(indexCache&&privateSeen===privateBanks)return indexCache;
+   if(building)return building;
+   const snapshot=privateBanks,gen=++indexGeneration;
+   building=(async()=>{
+    const result=new Map(),cache=new Map(),unique=new Map();
+    let count=0;
+    for(const b of banks())for(let i=0;i<b.questions.length;i++){
+     const q=b.questions[i];if(!q||typeof q.q!=='string'||!Array.isArray(q.o)||!Number.isInteger(q.a)||q.a<0||q.a>=q.o.length)continue;
+     const sig=JSON.stringify([b.key==='private',q.q,q.o[q.a],q.srcPages||[],q.bab||b.chapter,q.figure?.title||'']);
+     let ref=cache.get(sig);if(!ref){ref=resolve(q,b);cache.set(sig,ref);}
+     if(ref?.kind==='recorded'||ref?.kind==='related'){
+      // Group equivalent questions within the same category/visibility, preserving all exact source locations.
+      const fingerprint=JSON.stringify([b.key,b.kind,q.q,q.o.slice().sort(),q.o[q.a],q.figure||q.fig||null]);
+      const source={title:b.title||b.bank_id||'',number:i+1};
+      for(const p of new Set((ref.pages||[]).map(Number))){
+       if(!Number.isInteger(p)||p<1||p>165)continue;
+       const key=p+'|'+fingerprint;
+       if(unique.has(key)){unique.get(key).sources.push(source);continue;}
+       const entry={q,b,kind:ref.kind,sources:[source]};
+       unique.set(key,entry);if(!result.has(p))result.set(p,[]);result.get(p).push(entry);
+      }
+     }
+     if(++count%40===0)await new Promise(r=>setTimeout(r,0));
+    }
+    for(const list of result.values())list.sort((a,b)=>Number(b.kind==='recorded')-Number(a.kind==='recorded'));
+    if(gen===indexGeneration){indexCache=result;privateSeen=snapshot;}
+    return result;
+   })().finally(()=>{building=null;});
+   return building;
+  }
+  function sourceName(entry){
+   const label=entry.b.key==='private'?tr('V1 Pribadi','V1 Pribadi','V1 個人用'):entry.b.key==='public'?tr('V1 Publik','V1 Publik','V1 共通'):'';
+   return (label?label+' · ':'')+(entry.b.kind==='chapter'&&entry.b.key==='public'?tr('Soal Bab','Soal Bab','章別問題'):entry.b.kind==='simulation'?tr('Simulasi','Simulasi','模擬試験'):tr('Soal Bab','Soal Bab','章別問題'));
+  }
+  const sourceText=s=>s.title+' · '+tr('No. ','No. ','第 ')+s.number;
+  button.addEventListener('click',async()=>{
+   if(examRunning()){alert(tr('Selesaikan atau keluar dari ujian yang sedang berjalan sebelum membuka latihan materi.','Rampungna utawa metu saka ujian sing lagi mlaku dhisik.','実施中の試験を終了してから教材練習を開いてください。'));return;}
+   const p=currentPage();if(!p||document.getElementById('tg2-practice-dialog'))return;
+   const dialog=document.createElement('dialog');dialog.id='tg2-practice-dialog';dialog.setAttribute('aria-label',tr('Soal terkait materi','Soal sing cocog karo materi','関連問題'));
+   document.body.append(dialog);
+   let closed=false;dialog.addEventListener('close',()=>{closed=true;dialog.remove();button.focus();},{once:true});
+   dialog.addEventListener('cancel',()=>{closed=true;});
+   const close=tr('Kembali ke materi','Bali neng materi','教材に戻る');
+   const head=()=>'<div class="mp-row"><strong>'+esc(pageName(p))+'</strong><button type="button" class="chip" data-mp="close">← '+esc(close)+'</button></div>';
+   dialog.innerHTML=head()+'<p role="status">'+esc(tr('Mencari soal berdasarkan referensi halaman…','Nggoleki soal adhedhasar referensi kaca…','ページ参照から関連問題を検索中…'))+'</p>';
+   dialog.showModal();
+   let all=[],category='chapter',access='all',limit=30,selected=null,choice=null,visible=[];
+   function render(){
+    if(closed)return;
+    if(examRunning()){dialog.close();return;}
+    if(selected){
+     const e=selected,q=e.q,checked=choice!==null;
+     const others=e.sources.slice(1);
+     let figure='';if(e.b.key==='normal'&&typeof q.fig==='string')figure='<div class="qfig">'+q.fig+'</div>';else figure=figHTML(q.figure);
+     let explanation='';if(checked){explanation=tt(q,'e')||q.ex?.id||q.e||'';if(e.b.key==='normal'){try{if(typeof expl==='function')explanation=expl(q,(e.b.kind==='chapter'?'b':'u')+String(e.b.title).match(/\d+$/)?.[0])||explanation;}catch(_){}}}
+     dialog.innerHTML=head()+'<div class="mp-row"><button type="button" class="chip" data-mp="list">← '+esc(tr('Daftar soal','Dhaptar soal','問題一覧'))+'</button><small class="mp-muted">'+esc(sourceName(e))+'</small></div><h2>'+esc(sourceText(e.sources[0]))+'</h2>'+(others.length?'<details><summary>'+esc(tr('Juga ada di ','Uga ana ing ','他の出題元 ')+others.length)+'</summary><p>'+others.map(s=>esc(sourceText(s))).join('<br>')+'</p></details>':'')+figure+'<p class="mp-question" translate="no">'+esc(q.q)+'</p><div class="mp-list">'+q.o.map((o,k)=>'<button type="button" class="mp-item '+(checked&&k===q.a?'mp-correct':checked&&k===choice?'mp-wrong':'')+'" data-mp-answer="'+k+'" '+(checked?'disabled':'')+'><span translate="no">'+String.fromCharCode(65+k)+'. '+esc(o)+'</span></button>').join('')+'</div>'+(checked?'<div class="mp-result" role="status"><strong>'+esc(choice===q.a?tr('Benar!','Bener!','正解！'):tr('Belum tepat.','Durung pas.','不正解。'))+'</strong><p>'+esc(tr('Kunci: ','Kunci: ','正解: ')+String.fromCharCode(65+q.a)+'. '+q.o[q.a])+'</p>'+(explanation?'<p>'+esc(explanation)+'</p>':'')+'</div>':'')+'<div class="mp-row"><button class="chip" type="button" data-mp="prev" '+(visible.indexOf(e)<=0?'disabled':'')+'>'+esc(tr('Soal sebelumnya','Soal sadurunge','前の問題'))+'</button><button class="btn" type="button" data-mp="next" '+(visible.indexOf(e)>=visible.length-1?'disabled':'')+'>'+esc(tr('Soal berikutnya','Soal sabanjure','次の問題'))+'</button></div>';
+     return;
+    }
+    const matches=all.filter(e=>access==='all'||e.b.key===access);
+    visible=matches.filter(e=>e.b.kind===category);
+    dialog.innerHTML=head()+'<h2>'+esc(tr('Soal terkait halaman ini','Soal sing cocog karo kaca iki','このページの関連問題'))+'</h2><p class="mp-muted">'+esc(tr('Latihan bebas tanpa timer; tidak mengubah hasil ujian. Saran topik bukan rujukan pasti.','Latihan bebas tanpa timer; ora ngowahi asil ujian. Saran topik dudu rujukan pasti.','時間制限なし。試験結果には影響しません。提案は確定参照ではありません。'))+'</p>'+(privateStatus?'<p class="mp-muted" role="status">'+esc(privateStatus)+'</p>':'')+'<div class="mp-row"><button type="button" class="chip" data-mp-kind="chapter" aria-pressed="'+(category==='chapter')+'">'+esc(tr('Soal Bab','Soal Bab','章別問題'))+' ('+matches.filter(e=>e.b.kind==='chapter').length+')</button><button type="button" class="chip" data-mp-kind="simulation" aria-pressed="'+(category==='simulation')+'">'+esc(tr('Simulasi Ujian','Simulasi Ujian','模擬試験'))+' ('+matches.filter(e=>e.b.kind==='simulation').length+')</button></div><div class="mp-row"><label>'+esc(tr('Sumber','Sumber','出題元'))+' <select data-mp-access>'+[['all',tr('Semua','Kabeh','すべて')],['normal',tr('Bank reguler','Bank reguler','通常問題')],['public','V1 '+tr('Publik','Publik','共通')],...(privateOK?[['private','V1 '+tr('Pribadi','Pribadi','個人用')]]:[])].map(([k,t])=>'<option value="'+k+'" '+(access===k?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select></label><small class="mp-muted">'+visible.length+' '+esc(tr('soal','soal','問'))+'</small></div><div class="mp-list">'+visible.slice(0,limit).map((e,i)=>'<button type="button" class="mp-item" data-mp-item="'+i+'"><strong>'+esc(sourceText(e.sources[0]))+'</strong><span class="mp-muted">'+esc(sourceName(e)+' · '+(e.kind==='recorded'?tr('Rujukan tercatat','Rujukan kacathet','登録済み参照'):tr('Saran topik','Saran topik','関連提案'))+(e.sources.length>1?' · +'+(e.sources.length-1):''))+'</span><span translate="no">'+esc(e.q.q.length>140?e.q.q.slice(0,140)+'…':e.q.q)+'</span></button>').join('')+'</div>'+(visible.length>limit?'<button type="button" class="chip" data-mp="more">'+esc(tr('Tampilkan lebih banyak','Tampilke liyane','さらに表示'))+'</button>':'')+(!visible.length?'<p role="status">'+esc(tr('Belum ada soal dengan referensi halaman ini untuk pilihan tersebut.','Durung ana soal kanthi referensi kaca iki ing pilihan mau.','この条件ではページに関連する問題がありません。'))+'</p>':'');
+   }
+   dialog.addEventListener('change',e=>{if(e.target.matches('[data-mp-access]')){access=e.target.value;limit=30;render();}});
+   dialog.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b||!dialog.contains(b))return;
+    if(b.dataset.mp==='close'){dialog.close();return;}
+    if(examRunning()){dialog.close();return;}
+    if(b.dataset.mpKind){category=b.dataset.mpKind;limit=30;render();}
+    else if(b.dataset.mpItem!==undefined){selected=visible[Number(b.dataset.mpItem)];choice=null;render();dialog.scrollTop=0;}
+    else if(b.dataset.mpAnswer!==undefined&&selected&&choice===null){choice=Number(b.dataset.mpAnswer);render();}
+    else if(b.dataset.mp==='list'){selected=null;choice=null;render();dialog.scrollTop=0;}
+    else if(b.dataset.mp==='more'){limit+=30;const y=dialog.scrollTop;render();dialog.scrollTop=y;}
+    else if(b.dataset.mp==='prev'||b.dataset.mp==='next'){const next=visible[visible.indexOf(selected)+(b.dataset.mp==='next'?1:-1)];if(next){selected=next;choice=null;render();dialog.scrollTop=0;}}
+   });
+   try{
+    if(privateOK&&(!privateBanks.length||privateLoading))await loadPrivate();
+    if(closed)return;
+    all=(await getIndex()).get(p)||[];
+    if(!all.some(e=>e.b.kind==='chapter'))category='simulation';
+    render();
+   }catch(err){console.warn('Material practice lookup failed',err);if(!closed)dialog.innerHTML=head()+'<p role="alert">'+esc(tr('Soal tidak dapat dimuat. Tutup dan coba lagi.','Soal ora bisa dimuat. Tutup lan coba maneh.','問題を読み込めません。再度お試しください。'))+'</p>';}
+  });
+ }
+ try{installMaterialPractice();if(!document.getElementById('tg2-material-practice')){const observer=new MutationObserver(()=>{if(!document.getElementById('matBox'))return;observer.disconnect();installMaterialPractice();});observer.observe(main,{childList:true,subtree:true});}}catch(err){console.warn('Material practice setup failed',err);}
+
  document.addEventListener('tg2-language',()=>{for(const key of ['public','private']){const b=nav.querySelector('[data-tab="v1-'+key+'"] span');if(b){b.textContent=accessLabel(key==='private');render(key);}}const sel=nav.querySelector('[aria-selected=true]');if(sel?.dataset.tab?.startsWith('v1-'))document.querySelector('#crumb').textContent='TG2 / '+sel.textContent.trim();});
 };
 })();
